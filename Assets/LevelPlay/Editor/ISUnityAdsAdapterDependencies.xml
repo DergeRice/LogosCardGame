@@ -12,7 +12,7 @@
     </androidPackage>
   </androidPackages>
   <iosPods>
-    <iosPod name="IronSourceUnityAdsAdapter" version="4.3.52.0">
+    <iosPod name="IronSourceUnityAdsAdapter" version="5.3.0.0">
       <sources>
         <source>https://github.com/CocoaPods/Specs</source>
       </sources>

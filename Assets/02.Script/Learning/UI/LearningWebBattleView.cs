@@ -12,7 +12,7 @@ public sealed class LearningWebBattleView : MonoBehaviour
         bridge.OpenWeb();
     }
     private void Update() { if (Input.GetKeyDown(KeyCode.Escape)) bridge?.Back(); }
-#if UNITY_EDITOR || !UNITY_ANDROID
+#if UNITY_EDITOR || (!UNITY_ANDROID && !UNITY_IOS)
     private void OnGUI() {
         var width=Math.Min(Screen.width-32,480);
         GUILayout.BeginArea(new Rect((Screen.width-width)/2f,(Screen.height-170)/2f,width,170),GUI.skin.box);

@@ -1,3 +1,4 @@
+#if !UNITY_IOS || UNITY_EDITOR
 ﻿// <copyright file="GoogleSignInConfiguration.cs" company="Google Inc.">
 // Copyright (C) 2017 Google Inc. All Rights Reserved.
 //
@@ -60,4 +61,4 @@ namespace Google {
     public IEnumerable<string> AdditionalScopes = null;
   }
 }
-
+#endif

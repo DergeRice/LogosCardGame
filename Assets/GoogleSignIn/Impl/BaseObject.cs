@@ -1,3 +1,4 @@
+#if !UNITY_IOS || UNITY_EDITOR
 ﻿// <copyright file="BaseObject.cs" company="Google Inc.">
 // Copyright (C) 2017 Google Inc. All Rights Reserved.
 //
@@ -68,3 +69,4 @@ namespace Google.Impl {
     }
   }
 }
+#endif

@@ -1,1 +1,1 @@
-{"name":"Logos.Native","rootNamespace":"Logos.Native","references":["Unity.LevelPlay"],"autoReferenced":true}
+{"name":"Logos.Native","rootNamespace":"Logos.Native","references":["Unity.LevelPlay","Unity.Purchasing"],"autoReferenced":true}

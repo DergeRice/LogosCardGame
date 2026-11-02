@@ -8,7 +8,7 @@ using GooglePlayGames;
 using GooglePlayGames.BasicApi;
 #endif
 
-#if UNITY_IOS
+#if UNITY_IOS && LOGOS_LEGACY_IOS_GOOGLE_SIGNIN
 using Google;
 #endif
 
@@ -90,7 +90,7 @@ public class LearningGoogleLoginProvider : MonoBehaviour
     {
 #if UNITY_ANDROID
         return SignInWithGooglePlayGamesAsync();
-#elif UNITY_IOS
+#elif UNITY_IOS && LOGOS_LEGACY_IOS_GOOGLE_SIGNIN
         return SignInWithGoogleIdTokenAsync();
 #else
         SetStatus("Google login is only available on Android/iOS builds.");
@@ -148,7 +148,7 @@ public class LearningGoogleLoginProvider : MonoBehaviour
     }
 #endif
 
-#if UNITY_IOS
+#if UNITY_IOS && LOGOS_LEGACY_IOS_GOOGLE_SIGNIN
     private async Task<bool> SignInWithGoogleIdTokenAsync()
     {
         string clientId = ResolveWebClientId();
@@ -229,7 +229,7 @@ public class LearningGoogleLoginProvider : MonoBehaviour
 
     public void SignOutGooglePluginOnly()
     {
-#if UNITY_IOS
+#if UNITY_IOS && LOGOS_LEGACY_IOS_GOOGLE_SIGNIN
         GoogleSignIn.DefaultInstance.SignOut();
 #endif
         SetStatus("Google plugin signed out locally.");

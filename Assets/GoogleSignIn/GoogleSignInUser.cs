@@ -1,3 +1,4 @@
+#if !UNITY_IOS || UNITY_EDITOR
 ﻿// <copyright file="GoogleSignInUser.cs" company="Google Inc.">
 // Copyright (C) 2017 Google Inc. All Rights Reserved.
 //
@@ -74,3 +75,4 @@ namespace Google {
     }
   }
 }
+#endif

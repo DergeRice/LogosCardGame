@@ -9,8 +9,9 @@ import {adminAuthorized} from '../server/audit.js';
 import {verifyAppleCredential} from '../server/appleAuth.js';
 import {verifyLevelPlayCallback} from '../server/levelPlayCallback.js';
 import {playAccessToken,verifyPlayPurchase,consumePlayPurchase} from '../server/googlePlayPurchase.js';
+import {verifyApplePurchase} from '../server/applePurchase.js';
 import {diamondPack} from '../shared/store.js';
-interface Env { GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
+interface Env { GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;LEVELPLAY_IOS_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string;APPLE_IAP_KEY_ID?:string;APPLE_IAP_ISSUER_ID?:string;APPLE_IAP_PRIVATE_KEY?:string }
 type Attachment={googleReturn?:{identity:{sub:string;name?:string};expires:number};appleNonce?:{value:string;expires:number;audience:string};googleNonce?:{value:string;expires:number};id?:string;opened:number;tokens:number;at:number};
 type Player=ReturnType<Game['newPlayer']>;
 const bounded=(v:string,def:number,min:number,max:number)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):def;
@@ -20,7 +21,7 @@ export default {
   const url=new URL(request.url);
   if(url.pathname==='/auth/apple/android')return appleAndroidCallback(request);
   if(url.pathname==='/ads/levelplay/callback'){
-   const callback=request.method==='GET'?verifyLevelPlayCallback(url,env.LEVELPLAY_S2S_PRIVATE_KEY??''):null;
+   const callback=request.method==='GET'?(verifyLevelPlayCallback(url,env.LEVELPLAY_S2S_PRIVATE_KEY??'')??verifyLevelPlayCallback(url,env.LEVELPLAY_IOS_S2S_PRIVATE_KEY??'')):null;
    // Dashboard test callbacks have no real ad ticket and must never grant one.
    if(callback?.ticket==='a4c9d2e81b7f4036a57c912e2f04b830'&&!url.searchParams.has('dynamicUserId'))return new Response(`${callback.eventId}:OK`);
    return env.BATTLE.getByName('public-arena-v1').fetch(request);
@@ -53,16 +54,18 @@ export class BattleArena extends DurableObject<Env>{
  private connectionsCleanedAt=0;
  private pendingAdEvents:{id:string;ticket:string;at:number}[]=[];
  private pendingIapEvents:{hash:string;account:string;product:string;at:number}[]=[];
+ private pendingAppleIapEvents:{transaction:string;account:string;product:string;at:number}[]=[];
  queue:Promise<unknown>=Promise.resolve();outbox:(()=>void)[]|null=null;
  constructor(ctx:DurableObjectState,env:Env){
   super(ctx,env);
   this.audit=new AuditStore(ctx.storage.sql,env.CAPTURE_DIAGNOSTICS==='1');
-  this.game=new Game({adRewardsEnabled:Boolean(env.LEVELPLAY_S2S_PRIVATE_KEY),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
+  this.game=new Game({adRewardsEnabled:Boolean(env.LEVELPLAY_S2S_PRIVATE_KEY||env.LEVELPLAY_IOS_S2S_PRIVATE_KEY),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
   ctx.blockConcurrencyWhile(async()=>{
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY,value TEXT NOT NULL)');
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS connections (ip TEXT PRIMARY KEY,count INTEGER NOT NULL,expires INTEGER NOT NULL)');
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS ad_events (event_id TEXT PRIMARY KEY,ticket_id TEXT NOT NULL,at INTEGER NOT NULL)');
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS iap_events (token_hash TEXT PRIMARY KEY,account_id TEXT NOT NULL,product_id TEXT NOT NULL,at INTEGER NOT NULL)');
+   ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS apple_iap_events (transaction_id TEXT PRIMARY KEY,account_id TEXT NOT NULL,product_id TEXT NOT NULL,at INTEGER NOT NULL)');
    for(const row of ctx.storage.sql.exec<{key:string;value:string}>('SELECT key,value FROM records'))this.cache.set(row.key,row.value);
    this.scheduledAlarm=await ctx.storage.getAlarm();
    const players=restore(this.game,this.cache);
@@ -102,8 +105,9 @@ export class BattleArena extends DurableObject<Env>{
    for(const key of this.cache.keys())if(!next.has(key))this.ctx.storage.sql.exec('DELETE FROM records WHERE key=?',key);
    for(const event of this.pendingAdEvents)this.ctx.storage.sql.exec('INSERT INTO ad_events(event_id,ticket_id,at) VALUES(?,?,?)',event.id,event.ticket,event.at);
    for(const event of this.pendingIapEvents)this.ctx.storage.sql.exec('INSERT INTO iap_events(token_hash,account_id,product_id,at) VALUES(?,?,?,?)',event.hash,event.account,event.product,event.at);
+   for(const event of this.pendingAppleIapEvents)this.ctx.storage.sql.exec('INSERT INTO apple_iap_events(transaction_id,account_id,product_id,at) VALUES(?,?,?,?)',event.transaction,event.account,event.product,event.at);
    if(now-this.connectionsCleanedAt>=60000){this.ctx.storage.sql.exec('DELETE FROM connections WHERE expires<=?',now);this.connectionsCleanedAt=now;}
-  });this.cache=next;this.pendingAdEvents=[];this.pendingIapEvents=[];
+  });this.cache=next;this.pendingAdEvents=[];this.pendingIapEvents=[];this.pendingAppleIapEvents=[];
   if(deadline!==this.scheduledAlarm){if(deadline!==null)await this.ctx.storage.setAlarm(deadline);else await this.ctx.storage.deleteAlarm();this.scheduledAlarm=deadline;}
  }
  async fetch(request:Request):Promise<Response>{
@@ -111,8 +115,8 @@ export class BattleArena extends DurableObject<Env>{
   if(url.pathname==='/health')return Response.json({status:'ok',provider:'cloudflare',storage:'sqlite',rooms:this.game.rooms.size});
   if(url.pathname==='/ads/levelplay/callback'){
    if(request.method!=='GET')return new Response('GET required',{status:405});
-   if(!this.env.LEVELPLAY_S2S_PRIVATE_KEY)return new Response('Ad rewards unavailable',{status:503});
-   const callback=verifyLevelPlayCallback(url,this.env.LEVELPLAY_S2S_PRIVATE_KEY);
+   if(!this.env.LEVELPLAY_S2S_PRIVATE_KEY&&!this.env.LEVELPLAY_IOS_S2S_PRIVATE_KEY)return new Response('Ad rewards unavailable',{status:503});
+   const callback=verifyLevelPlayCallback(url,this.env.LEVELPLAY_S2S_PRIVATE_KEY??'')??verifyLevelPlayCallback(url,this.env.LEVELPLAY_IOS_S2S_PRIVATE_KEY??'');
    if(!callback)return new Response('Invalid callback',{status:403});
    // The LevelPlay dashboard sends a signed test with no issued ad ticket.
    // Acknowledge only this dedicated synthetic ID, without granting a box.
@@ -219,6 +223,24 @@ export class BattleArena extends DurableObject<Env>{
       if(!challenge||challenge.expires<Date.now())throw Error('Apple 로그인 시간이 만료됐어요. 다시 시도해 주세요.');
       const identity=await verifyAppleCredential(challenge.audience,msg.credential,challenge.value);
       if(p.socket===adapter)this.game.loginApple(p,identity,msg.name);
+     }else if(msg.type==='appleIapPurchase'){
+      if(!this.env.APPLE_IAP_KEY_ID||!this.env.APPLE_IAP_ISSUER_ID||!this.env.APPLE_IAP_PRIVATE_KEY||!this.env.APPLE_APP_ID)throw Error('App Store 구매 검증을 준비 중이에요.');
+      if(!p.accountId||p.room)throw Error('구매 전에 로그인하고 홈 상점에서 다시 시도해 주세요.');
+      const productId=typeof msg.productId==='string'?msg.productId:'',transactionId=typeof msg.transactionId==='string'?msg.transactionId:'',signedTransaction=typeof msg.signedTransaction==='string'?msg.signedTransaction:'',requestId=typeof msg.requestId==='string'?msg.requestId:'';
+      const pack=diamondPack(productId);
+      if(!pack||!/^\d{8,30}$/.test(transactionId)||!requestId||requestId.length>80)throw Error('Apple 구매 정보가 잘못됐어요.');
+      const prior=this.ctx.storage.sql.exec<{account_id:string;product_id:string}>('SELECT account_id,product_id FROM apple_iap_events WHERE transaction_id=?',transactionId).toArray()[0];
+      if(prior){
+       if(prior.account_id!==p.accountId||prior.product_id!==productId)throw Error('이미 다른 계정에서 처리한 구매예요.');
+       this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:pack.amount,duplicate:true,store:'apple',transactionId});
+      }else{
+       const verified=await verifyApplePurchase({keyId:this.env.APPLE_IAP_KEY_ID,issuerId:this.env.APPLE_IAP_ISSUER_ID,privateKey:this.env.APPLE_IAP_PRIVATE_KEY,bundleId:this.env.APPLE_APP_ID},productId,transactionId,signedTransaction,p.accountId);
+       const record=this.game.community.record(p);
+       if(record.store.diamonds>100_000_000-verified.amount)throw Error('다이아몬드 보유 한도를 초과했어요.');
+       record.store.diamonds+=verified.amount;record.store.revision=(record.store.revision??0)+1;
+       this.pendingAppleIapEvents.push({transaction:transactionId,account:p.accountId,product:productId,at:Date.now()});
+       this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:verified.amount,duplicate:false,store:'apple',transactionId});
+      }
      }else if(msg.type==='iapPurchase'){
       if(!this.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)throw Error('Google Play 구매 검증을 준비 중이에요.');
       if(!p.accountId)throw Error('구매 전 Google 계정으로 로그인해 주세요.');
