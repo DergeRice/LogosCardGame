@@ -32,11 +32,15 @@ export function snapshot(game:Game):Map<string,string>{
  for(const [hash,session] of game.accountSessions)records.set('auth:'+hash,JSON.stringify(session));
  for(const [id,invite]of game.community.invites)if(invite.expiresAt>Date.now())records.set('invite:'+id,JSON.stringify(invite));
  for(const [id,r]of game.community.records)records.set('community:'+id,JSON.stringify(r));
+ records.set('user-stats:since',String(game.userStatsSince));
+ for(const [day,stats]of game.userStats)records.set('user-stats:'+day,JSON.stringify(stats));
  return records;
 }
 export function restore(game:Game,records:Map<string,string>):Map<string,Player>{
- game.community.records.clear();game.community.invites.clear();game.rooms.clear();game.sessions.clear();game.accounts.clear();game.accountSessions.clear();const players=new Map<string,Player>();
+ game.community.records.clear();game.community.invites.clear();game.rooms.clear();game.sessions.clear();game.accounts.clear();game.accountSessions.clear();game.userStats.clear();const players=new Map<string,Player>();
  for(const [key,json] of records){
+  if(key==='user-stats:since'){const since=Number(json);if(Number.isFinite(since)&&since>0)game.userStatsSince=since;}
+  else if(key.startsWith('user-stats:')){const stats=JSON.parse(json);if(Number.isSafeInteger(stats.newGuestSessions)&&Number.isSafeInteger(stats.newAccounts)&&stats.newGuestSessions>=0&&stats.newAccounts>=0)game.userStats.set(key.slice(11),stats);}
   if(key.startsWith('invite:')){const invite=JSON.parse(json) as CommunityInvite;if(invite.expiresAt>Date.now())game.community.invites.set(key.slice(7),invite);}
   if(key.startsWith('community:')){const record=JSON.parse(json) as CommunityRecord;migrateProfiles(record.store,record.id);game.community.records.set(key.slice(10),record);}
   if(key.startsWith('account:'))game.accounts.set(key.slice(8),JSON.parse(json));
@@ -46,7 +50,7 @@ export function restore(game:Game,records:Map<string,string>):Map<string,Player>
   const p=JSON.parse(json) as StoredPlayer;
   // Ignore old runtime-only fields too; legacy rows migrate on the next commit.
   const player:Player={...p,seen:new Set(p.seen),nextAI:p.ai?Date.now()+thinkMs(p.ai):0,reaction:undefined,reactionAt:Date.now(),lastAction:undefined};
-  const keep=(c:typeof p.hand[number])=>c.kind!=='to-infinitive'&&cardEffect(c).add!==-2;
+  const keep=(c:typeof p.hand[number])=>cardEffect(c).add!==-2;
   const hand=player.hand.filter(keep);
   if(hand.length!==player.hand.length){player.hand=hand;player.handVersion++;player.draftIds=(player.draftIds??[]).filter(id=>hand.some(c=>c.id===id));}
   const before=(player.playedSentences??[]).flat().length+(player.lastPlayed??[]).length;
@@ -88,8 +92,8 @@ export function restore(game:Game,records:Map<string,string>):Map<string,Player>
    if(r.finalRound||exhausted||hasGo){r.countdownStartedAt=Date.now();r.endsAt=r.endsAt>0?Math.min(r.endsAt,Date.now()+MATCH_COUNTDOWN_MS):Date.now()+MATCH_COUNTDOWN_MS;if(exhausted){r.finalRound=true;r.nextDealAt=0;r.drawVote=undefined;}}
    r.countdownVersion=1;
   }
-  r.deck=r.deck.filter(c=>c.kind!=='to-infinitive'&&cardEffect(c).add!==-2);
-  r.discard=r.discard.filter(c=>c.kind!=='to-infinitive'&&cardEffect(c).add!==-2);
+  r.deck=r.deck.filter(c=>cardEffect(c).add!==-2);
+  r.discard=r.discard.filter(c=>cardEffect(c).add!==-2);
   if(r.exchange){const owners=[players.get(r.exchange.fromId),players.get(r.exchange.toId)];if(owners.some((p,i)=>!p||![...p.hand,...(p.playedSentences??[]).flat(),...(p.lastPlayed??[])].some(c=>c.id===(i?r.exchange!.wantedId:r.exchange!.offerId))))r.exchange=undefined;}
   game.rooms.set(r.code,{...r,log:[],players:r.players.map(id=>players.get(id)!).filter(Boolean)});
  }
