@@ -1,6 +1,6 @@
 # Logos Card Game: Unity iOS IAP, rewarded ads, WebView
 
-Updated: 2026-11-02. This is an implementation and release checklist for the **original** Unity project. A code path is not considered released until App Store Connect configuration and an iPhone/TestFlight purchase and reward have been observed.
+Updated: 2026-11-03. This is an implementation and release checklist for the **original** Unity project. A code path is not considered released until App Store Connect configuration and an iPhone/TestFlight purchase and reward have been observed.
 
 ## 현재 상태 (한국어 요약)
 
@@ -40,6 +40,8 @@ All four items are consumable. The amount is decided by the server catalog, neve
 4. The server creates a short lived App Store Server API JWT from its **IAP API key** and asks Apple Get Transaction Info, trying Production then Sandbox only for Apple's transaction-not-found code. It takes the transaction JWS returned by Apple's authenticated HTTPS API, checks bundle ID, product ID, transaction ID, environment, consumable type, quantity, revocation, purchase date, and `appAccountToken`. It does not trust the decoded client JWS as proof. This implementation currently relies on TLS/authenticated Apple Server API for the returned JWS; a separate local x5c certificate-chain verifier has not been added.
 5. The Durable Object writes the transaction ID unique ledger entry and diamond balance in the same SQLite transaction. It responds with the server balance and `iapResult`. Only after receiving that result does the web request `confirmPurchase` from Unity.
 6. On restart Unity fetches pending StoreKit orders. Once the web knows the signed-in account, the shop resubmits them. A duplicate transaction for the same account returns its existing grant; a different account is rejected.
+
+The web shop keeps a separate server-verification state after the StoreKit window closes. It blocks another purchase while that request is active, matches success/error replies by request ID, and offers a pending-purchase retry after an error or a 45-second server timeout. The generic 8-second box-operation timeout no longer releases an in-progress IAP button.
 
 Server secrets must be added to the Cloudflare Worker, not the repository or Unity bundle: `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`. These refer to the **App Store Connect In-App Purchase API key** and are separate from Apple Sign In and APNs keys. The public `APPLE_APP_ID` must equal the iOS bundle ID. Do not log full JWS, account token, or private key.
 

@@ -183,11 +183,13 @@ export class BattleArena extends DurableObject<Env>{
   await this.serial(async()=>{
    const adapter=this.adapter(ws),a=ws.deserializeAttachment() as Attachment;
    let p:Player|undefined=a.id?[...this.game.sessions.values()].find(p=>p.id===a.id):undefined;
+   let iapRequestId='';
    try{
     if(typeof raw!=='string'||new TextEncoder().encode(raw).byteLength>4096){ws.close(1009,'Message too large');return;}
     const now=Date.now();a.tokens=Math.min(20,a.tokens+(now-a.at)/250)-1;a.at=now;ws.serializeAttachment(a);
     if(a.tokens<0){this.game.audit(p,'rate_limit','warn',{code:'RATE_LIMIT'});this.game.send(adapter,{type:'error',message:'요청이 너무 빨라요. 잠시 기다려 주세요.'});if(a.tokens< -20)ws.close(4008,'rate limit');return;}
     const msg=JSON.parse(raw);if(!msg||typeof msg!=='object'||Array.isArray(msg))throw Error('잘못된 메시지예요.');
+    if((msg.type==='appleIapPurchase'||msg.type==='iapPurchase')&&typeof msg.requestId==='string'&&msg.requestId.length<=80)iapRequestId=msg.requestId;
     if(!p){if(msg.type!=='hello')throw Error('게스트 세션이 필요해요.');p=this.game.hello(adapter,msg.token,msg.name,msg.authToken,msg.readableGuest);this.game.audit(p,'connected');a.id=p.id;ws.serializeAttachment(a);}
     else if(p.socket===adapter){
      if(msg.type==='googleBegin'){
@@ -265,7 +267,7 @@ export class BattleArena extends DurableObject<Env>{
       }
      }else this.game.handle(p,msg);
     }
-   }catch(e){const message=e instanceof SyntaxError?'읽을 수 없는 요청이에요.':e instanceof Error?e.message:'요청 오류';this.game.audit(p,'server_error','error',{code:'SERVER_ERROR',reason:message});this.game.send(adapter,{type:'error',message});}
+   }catch(e){const message=e instanceof SyntaxError?'읽을 수 없는 요청이에요.':e instanceof Error?e.message:'요청 오류';this.game.audit(p,'server_error','error',{code:'SERVER_ERROR',reason:message});this.game.send(adapter,{type:iapRequestId?'iapError':'error',requestId:iapRequestId||undefined,message});}
   },!telemetryOnly);
  }
  async webSocketClose(ws:WebSocket,code:number,reason:string){await this.disconnected(ws);try{ws.close(code,reason);}catch{/* already closed */}}
