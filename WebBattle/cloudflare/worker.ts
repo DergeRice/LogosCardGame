@@ -11,6 +11,7 @@ import {verifyLevelPlayCallback} from '../server/levelPlayCallback.js';
 import {playAccessToken,verifyPlayPurchase,consumePlayPurchase} from '../server/googlePlayPurchase.js';
 import {COSMETICS,defaultHubSave,diamondPack} from '../shared/store.js';
 import {kstDay,validKstDay} from '../server/userStats.js';
+import {MAX_FLIGHT_SUBMISSION_BYTES,socketMessageAllowed,socketMessageCost} from '../shared/socketLimits.js';
 interface Env { GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
 type Attachment={googleReturn?:{identity:{sub:string;name?:string};expires:number};appleNonce?:{value:string;expires:number;audience:string};googleNonce?:{value:string;expires:number};id?:string;opened:number;tokens:number;at:number};
 type Player=ReturnType<Game['newPlayer']>;
@@ -200,10 +201,14 @@ export class BattleArena extends DurableObject<Env>{
    const adapter=this.adapter(ws),a=ws.deserializeAttachment() as Attachment;
    let p:Player|undefined=a.id?[...this.game.sessions.values()].find(p=>p.id===a.id):undefined;
    try{
-    if(typeof raw!=='string'||new TextEncoder().encode(raw).byteLength>4096){ws.close(1009,'Message too large');return;}
-    const now=Date.now();a.tokens=Math.min(20,a.tokens+(now-a.at)/250)-1;a.at=now;ws.serializeAttachment(a);
+    if(typeof raw!=='string'){ws.close(1009,'Message too large');return;}
+    const bytes=new TextEncoder().encode(raw).byteLength;
+    if(bytes>MAX_FLIGHT_SUBMISSION_BYTES){ws.close(1009,'Message too large');return;}
+    const msg=JSON.parse(raw);
+    if(!msg||typeof msg!=='object'||Array.isArray(msg))throw Error('잘못된 메시지예요.');
+    if(!socketMessageAllowed(msg.type,bytes)){ws.close(1009,'Message too large');return;}
+    const now=Date.now();a.tokens=Math.min(20,a.tokens+(now-a.at)/250)-socketMessageCost(msg.type);a.at=now;ws.serializeAttachment(a);
     if(a.tokens<0){this.game.audit(p,'rate_limit','warn',{code:'RATE_LIMIT'});this.game.send(adapter,{type:'error',message:'요청이 너무 빨라요. 잠시 기다려 주세요.'});if(a.tokens< -20)ws.close(4008,'rate limit');return;}
-    const msg=JSON.parse(raw);if(!msg||typeof msg!=='object'||Array.isArray(msg))throw Error('잘못된 메시지예요.');
     if(!p){if(msg.type!=='hello')throw Error('게스트 세션이 필요해요.');p=this.game.hello(adapter,msg.token,msg.name,msg.authToken,msg.readableGuest);this.game.audit(p,'connected');a.id=p.id;ws.serializeAttachment(a);}
     else if(p.socket===adapter){
      if(msg.type==='googleBegin'){

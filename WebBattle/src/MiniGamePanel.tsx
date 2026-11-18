@@ -15,7 +15,8 @@ export function MiniGamePanel({data,flight,connected,myId,send}:Props){
  const [open,setOpen]=useState(false),[clock,setClock]=useState(Date.now()),[pending,setPending]=useState<MiniPendingPick[]>([]);
  const [flightOpen,setFlightOpen]=useState(false);
  const [flying,setFlying]=useState<FlyingCard[]>([]),[comboBurst,setComboBurst]=useState({serial:0,value:0});
- const expiryRequested=useRef(''),seqRef=useRef(0),offset=useMemo(()=>(data?.serverNow??Date.now())-Date.now(),[data?.serverNow]),now=clock+offset,run=data?.run,shown=run?predictMiniRun(run,pending):null;
+ const seqRef=useRef(0),sendRef=useRef(send),offset=useMemo(()=>(data?.serverNow??Date.now())-Date.now(),[data?.serverNow]),now=clock+offset,run=data?.run,shown=run?predictMiniRun(run,pending):null;
+ sendRef.current=send;
  const startsAt=run?.startsAt??now,countdown=run?Math.max(0,startsAt-now):0,playing=Boolean(run&&countdown===0);
  const seconds=run?Math.max(0,Math.ceil((run.endsAt-Math.max(now,startsAt))/1000)):60;
  const locked=Boolean(shown&&now<shown.lockedUntil);
@@ -24,7 +25,7 @@ export function MiniGamePanel({data,flight,connected,myId,send}:Props){
  useEffect(()=>{if(open&&run)preloadMiniClips(run.audioWords??[run.card.word,...(run.upcoming??[]).map(card=>card.word)]);},[open,run?.id,run?.card.id]);
  useEffect(()=>{if(locked)stopMiniAudio();},[locked]);
  useEffect(()=>{if(open&&playing&&shown?.card&&!locked)void playMiniAudio(shown.card.word);},[open,playing,locked,run?.id,shown?.card?.id]);
- useEffect(()=>{if(!open||!run||seconds!==0||expiryRequested.current===run.id)return;expiryRequested.current=run.id;send('miniGameStatus');},[open,run?.id,seconds,send]);
+ useEffect(()=>{if(!open||!run||seconds!==0||!connected)return;sendRef.current('miniGameStatus');const retry=setInterval(()=>sendRef.current('miniGameStatus'),2000);return()=>clearInterval(retry);},[open,run?.id,seconds,connected]);
  useEffect(()=>{setPending(old=>old.filter(pick=>pick.runId===run?.id&&pick.seq>(run?.lastClientSeq??0)));},[run?.id,run?.lastClientSeq]);
  useEffect(()=>{setFlying([]);setComboBurst({serial:0,value:0});},[run?.id]);
  useEffect(()=>()=>stopMiniAudio(),[]);

@@ -49,6 +49,20 @@ test('a wrong tap advances after one second, rejects stale taps and survives res
  assert.equal(restored.community.records.get(p.id)?.miniGame?.best,1);
 });
 
+test('an expired disconnected sorting run enters the ranking when another player checks it',()=>{
+ const game=new Game(),first=player(game,'분류 참가자'),second=player(game,'랭킹 조회자');
+ game.community.miniStart(first.player);
+ const progress=game.community.record(first.player).miniGame!;
+ progress.run!.correct=12;progress.run!.endsAt=Date.now()-1;
+ game.community.miniStatus(second.player);
+ assert.equal(progress.run,undefined);
+ assert.equal(progress.best,12);
+ assert.equal(progress.plays,1);
+ assert.equal(mini(second.messages).ranking[0].id,first.player.id);
+ game.community.miniStatus(second.player);
+ assert.equal(progress.plays,1);
+});
+
 test('18 supplied verb categories keep their order and accept correct taps 50 ms apart',t=>{
  assert.equal(VERB_CATEGORIES.length,18);
  assert.deepEqual(VERB_CATEGORIES.map(category=>category.line),[...Array(9).fill(1),...Array(9).fill(2)]);

@@ -18,6 +18,7 @@ import {AdminDashboard} from './AdminDashboard.js';
 import {randomGuestName} from '../shared/guestNames.js';
 import type {MiniGameView} from '../shared/miniGame.js';
 import type {FlightView} from '../shared/flightGame.js';
+import {acknowledgePendingFlight,resendPendingFlight} from './flightSubmission.js';
 import {readSfxLevel,setSfxLevel as applySfxLevel,sfxGain} from './audioSettings.js';
 import {PracticeVoice} from './PracticeVoice.js';
 import {AudioDiagnostics} from './AudioDiagnostics.js';
@@ -202,7 +203,7 @@ function App() {
  },[]);
  useEffect(() => { const t = setInterval(() => { setNow(Date.now() + offset.current); if (pendingAt.current && Date.now() - pendingAt.current > 6000) { setPending(false); pendingAt.current = 0; trace('submit_timeout',{code:'SUBMIT_TIMEOUT',requestId:pendingId.current??''});pendingId.current=null;submission.current=null;setError('제출 응답이 늦습니다. 다시 제출하거나 새로고침으로 복귀해 주세요.'); } }, 1000); return () => clearInterval(t); }, []);
  useEffect(() => {
-  let stopped = false, retry: ReturnType<typeof setTimeout>, resumeCheck:ReturnType<typeof setTimeout>, attempts = 0, responseSerial=0;
+  let stopped = false, retry: ReturnType<typeof setTimeout>, resumeCheck:ReturnType<typeof setTimeout>, attempts = 0, responseSerial=0, sessionPlayerId='';
   const heartbeats=new Set<ReturnType<typeof setInterval>>();
   function connect() {
    if (stopped) return; setStatus(attempts ? '재연결 중 · 무료 서버를 깨우는 데 잠시 걸릴 수 있어요' : '서버 연결 중');
@@ -217,14 +218,14 @@ function App() {
     if(msg.type==='ranking')setRankings(old=>({...old,[msg.tier]:msg.players}));
     if(msg.type==='community'){setCommunity(msg.community);setProfile(old=>({...old,coins:msg.community.store.gold}));}
     if(msg.type==='miniGameState')setMiniGame(msg.data);
-    if(msg.type==='flightState')setFlight(msg.data);
+    if(msg.type==='flightState'){setFlight(msg.data);acknowledgePendingFlight(sessionPlayerId,msg.data?.lastSubmittedRunId);}
     if(msg.type==='seasonReset'){setProfile(old=>({...old,rating:msg.rating}));setRankings({});}
     if(msg.type==='storeResult')setStoreResult({requestId:msg.requestId,source:msg.source,box:msg.box,rewards:msg.rewards});
     if(msg.type==='iapResult')window.dispatchEvent(new CustomEvent('logos-iap-result',{detail:msg}));
     if(msg.type==='adTicket')setAdTicket(old=>({ticket:msg.ticket,box:msg.box,expiresAt:msg.expiresAt,serial:(old?.serial??0)+1}));
     if(msg.type==='accountDeleted'){for(const key of Object.keys(localStorage))if(key.startsWith('logos-'))localStorage.removeItem(key);for(const key of Object.keys(sessionStorage))if(key.startsWith('logos-'))sessionStorage.removeItem(key);location.replace('/account-deleted.html');return;}
     if(msg.type==='notice')setNotice(msg.message);
-    if (msg.type === 'session') { if(localStorage.getItem('logos-account-token')&&!msg.account){localStorage.removeItem('logos-account-token');sessionStorage.removeItem('logos-entry');location.replace('/?intro');return;}const previousName=localStorage.getItem('logos-guest-name')||sessionStorage.getItem('logos-name');if(!msg.account&&previousName&&previousName!==msg.name){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(previousName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),oldValue=localStorage.getItem(oldKey);if(oldValue&&!localStorage.getItem(newKey))localStorage.setItem(newKey,oldValue);}setUuid(msg.uuid??msg.id??'');setAccountProvider(msg.account?.provider??null);setLinkedProviders(msg.account?.linkedProviders??(msg.account?.provider?[msg.account.provider]:[])); sessionStorage.setItem('logos-token', msg.token); sessionStorage.setItem('logos-name', msg.name); if(!msg.account){localStorage.setItem('logos-guest-token',msg.token);localStorage.setItem('logos-guest-name',msg.name);}setName(msg.name); setAccount(msg.account?.username??null); setProfile({avatar:msg.avatar, rating:msg.rating, points:msg.points, coins:msg.coins??0}); setConnected(true); setStatus('서버 연결됨'); attempts = 0; }
+    if (msg.type === 'session') { if(localStorage.getItem('logos-account-token')&&!msg.account){localStorage.removeItem('logos-account-token');sessionStorage.removeItem('logos-entry');location.replace('/?intro');return;}const previousName=localStorage.getItem('logos-guest-name')||sessionStorage.getItem('logos-name');if(!msg.account&&previousName&&previousName!==msg.name){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(previousName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),oldValue=localStorage.getItem(oldKey);if(oldValue&&!localStorage.getItem(newKey))localStorage.setItem(newKey,oldValue);}sessionPlayerId=msg.uuid??msg.id??'';setUuid(sessionPlayerId);setAccountProvider(msg.account?.provider??null);setLinkedProviders(msg.account?.linkedProviders??(msg.account?.provider?[msg.account.provider]:[])); sessionStorage.setItem('logos-token', msg.token); sessionStorage.setItem('logos-name', msg.name); if(!msg.account){localStorage.setItem('logos-guest-token',msg.token);localStorage.setItem('logos-guest-name',msg.name);}setName(msg.name); setAccount(msg.account?.username??null); setProfile({avatar:msg.avatar, rating:msg.rating, points:msg.points, coins:msg.coins??0}); setConnected(true); setStatus('서버 연결됨'); attempts = 0;resendPendingFlight(sessionPlayerId,(type,data)=>ws.send(JSON.stringify({type,...data}))); }
     if (msg.type === 'auth') { if(msg.authToken){localStorage.setItem('logos-account-token',msg.authToken);setAccount(msg.username);setAuthMode(null);setAuthPassword('');setNotice('계정이 연결됐어요. 이제 레이팅이 저장됩니다.');}else{localStorage.removeItem('logos-account-token');sessionStorage.removeItem('logos-token');location.reload();} }
     if (msg.type === 'state') {
      const r = msg.room as RoomView, previous = roomRef.current;if(r.phase!=='battle'||(previous&&previous.matchId!==r.matchId)||r.judgment?.submissionId===pendingId.current){pendingId.current=null;pendingAt.current=0;setPending(false);} offset.current = r.serverNow - Date.now();

@@ -4,13 +4,14 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Game } from './game.js';
+import {MAX_FLIGHT_SUBMISSION_BYTES,socketMessageAllowed,socketMessageCost} from '../shared/socketLimits.js';
 import {verifyAppleCredential} from './appleAuth.js';
 export function createBattleServer(options: ConstructorParameters<typeof Game>[0] = {}) {
  const game = new Game(options);
  const googleChallenges=new GoogleChallenges(),appleChallenges=new GoogleChallenges();
  const appleAudiences=new Map<string,string>();
  const server = createServer(async(req, res) => { if(req.url==='/auth/apple/android'){const chunks:Buffer[]=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>16384){res.writeHead(413);res.end();return;}chunks.push(Buffer.from(chunk));}const response=await appleAndroidCallback(new Request('http://localhost/auth/apple/android',{method:req.method,headers:{'Content-Type':String(req.headers['content-type']??'')},...(req.method==='POST'?{body:Buffer.concat(chunks).toString('utf8')}:{})}));res.writeHead(response.status,Object.fromEntries(response.headers));res.end(await response.text());return;} res.setHeader('Content-Type', 'application/json'); if (req.url === '/health') { res.end(JSON.stringify({ status: 'ok', rooms: game.rooms.size })); } else { res.writeHead(404); res.end('{"error":"not_found"}'); } });
- const wss = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
+ const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FLIGHT_SUBMISSION_BYTES, perMessageDeflate: false });
  const origins = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173').split(',').map(s => s.trim());
  const ips = new Map<string, { count: number; at: number }>();
  server.on('upgrade', (req, socket, head) => {
@@ -27,9 +28,11 @@ export function createBattleServer(options: ConstructorParameters<typeof Game>[0
   ws.on('pong', () => { alive = true; });
   ws.on('message', async raw => {
    try {
-    const now = Date.now(); tokens = Math.min(20, tokens + (now - at) / 250); at = now;
-    if (--tokens < 0) { game.audit(player,'rate_limit','warn',{code:'RATE_LIMIT'});game.send(ws, { type: 'error', message: '요청이 너무 빨라요. 잠시 기다려 주세요.' }); if (tokens < -20) ws.close(4008, 'rate limit'); return; }
-    const msg = JSON.parse(raw.toString()); if (!msg || typeof msg !== 'object' || Array.isArray(msg)) throw Error('잘못된 메시지예요.');
+    const rawText=Buffer.isBuffer(raw)?raw.toString():Array.isArray(raw)?Buffer.concat(raw).toString():Buffer.from(raw).toString();
+    const msg = JSON.parse(rawText); if (!msg || typeof msg !== 'object' || Array.isArray(msg)) throw Error('잘못된 메시지예요.');
+    if(!socketMessageAllowed(msg.type,Buffer.byteLength(rawText))){ws.close(1009,'Message too large');return;}
+    const now = Date.now(); tokens = Math.min(20, tokens + (now - at) / 250)-socketMessageCost(msg.type); at = now;
+    if (tokens < 0) { game.audit(player,'rate_limit','warn',{code:'RATE_LIMIT'});game.send(ws, { type: 'error', message: '요청이 너무 빨라요. 잠시 기다려 주세요.' }); if (tokens < -20) ws.close(4008, 'rate limit'); return; }
     if (!player) { if (msg.type !== 'hello') throw Error('게스트 세션이 필요해요.'); player = game.hello(ws, msg.token, msg.name,msg.authToken,msg.readableGuest); clearTimeout(helloTimeout);game.audit(player,'connected'); }
     else if (player.socket === ws){
      if(msg.type==='googleBegin'){

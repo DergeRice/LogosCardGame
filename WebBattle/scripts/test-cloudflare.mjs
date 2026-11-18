@@ -29,6 +29,17 @@ try{
  assert.deepEqual([(await userStats()).newGuestSessions,(await userStats()).newAccounts],[0,0]);
  clients=await Promise.all(['A','B','C','D'].map(n=>new Client(url).hello(n)));
  assert.equal((await userStats()).newGuestSessions,4);
+ const flightRunId=randomUUID(),largeFlight={runId:flightRunId,steps:[],padding:'x'.repeat(5000)};
+ clients[0].send('flightSubmit',largeFlight);
+ await clients[0].until(()=>clients[0].messages.some(m=>m.type==='flightState'&&m.data.lastSubmittedRunId===flightRunId));
+ assert.equal(clients[0].messages.filter(m=>m.type==='flightState').at(-1).data.plays,1);
+ clients[0].send('flightSubmit',largeFlight);
+ await clients[0].until(()=>clients[0].messages.filter(m=>m.type==='flightState'&&m.data.lastSubmittedRunId===flightRunId).length===2);
+ assert.equal(clients[0].messages.filter(m=>m.type==='flightState').at(-1).data.plays,1);
+ const miniReplies=clients[0].messages.filter(m=>m.type==='miniGameState').length;
+ for(let i=0;i<30;i++)clients[0].send('miniGameChoose',{runId:'rate-check',cardId:i,side:'left',seq:i+1});
+ await clients[0].until(()=>clients[0].messages.filter(m=>m.type==='miniGameState').length===miniReplies+30);
+ assert.equal(clients[0].messages.some(m=>m.type==='error'&&m.message==='요청이 너무 빨라요. 잠시 기다려 주세요.'),false);
  clients[1].send('adRewardTicket',{box:'silver'});
  await clients[1].until(()=>clients[1].messages.some(m=>m.type==='adTicket'));
  const adTicket=clients[1].messages.find(m=>m.type==='adTicket').ticket,adEvent='WorkerAd123',adTimestamp='202610221234',adUserId='LevelPlayUser123';

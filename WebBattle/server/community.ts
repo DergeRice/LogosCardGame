@@ -110,6 +110,7 @@ export class Community {
   this.game.audit(p,'admin_items_grant','info',{reason:`관리자 아이템 ${added.length}개 지급`,requestId:grantId});this.send(p);return response(added,false);
  }
  private finishMiniRun(progress:MiniGameProgress){const run=progress.run;if(!run)return;progress.best=Math.max(progress.best,run.correct);progress.plays++;progress.correct+=run.correct;progress.wrong+=run.wrong;progress.run=undefined;}
+ private finishExpiredMiniRuns(now=Date.now()){for(const record of this.records.values())if(record.miniGame?.run&&record.miniGame.run.endsAt<=now)this.finishMiniRun(record.miniGame);}
  rollMiniSeason(now=Date.now()){
   const season=seasonAt(now);
   const ending=[...this.records.values()].filter(r=>r.miniGame&&r.miniGame.season!==season.id);
@@ -118,7 +119,7 @@ export class Community {
   const ranked=ending.filter(r=>(r.miniGame?.best??0)>0).sort((a,b)=>(b.miniGame?.best??0)-(a.miniGame?.best??0)||a.id.localeCompare(b.id));
   for(const record of ending){const progress=record.miniGame!,rank=ranked.findIndex(r=>r.id===record.id);progress.history=[...progress.history,{season:progress.season,best:progress.best,rank:rank<0?null:rank+1,plays:progress.plays,correct:progress.correct,wrong:progress.wrong}].slice(-12);progress.season=season.id;progress.best=0;progress.plays=0;progress.correct=0;progress.wrong=0;}
  }
- private miniProgress(p:Player){this.rollMiniSeason();const record=this.record(p),season=seasonAt();return record.miniGame??(record.miniGame={season:season.id,best:0,plays:0,correct:0,wrong:0,history:[]});}
+ private miniProgress(p:Player){this.rollMiniSeason();this.finishExpiredMiniRuns();const record=this.record(p),season=seasonAt();return record.miniGame??(record.miniGame={season:season.id,best:0,plays:0,correct:0,wrong:0,history:[]});}
  private nextMiniPair(run:MiniGameRun){
   const pairs=VERB_CATEGORIES.flatMap((a,index)=>VERB_CATEGORIES.slice(index+1).map(b=>[a,b] as const));
   const choices=pairs.filter(([a,b])=>run.lastPair!==a.id+':'+b.id);
@@ -127,6 +128,7 @@ export class Community {
   run.queue=interleaveVerbCards(a,b,run.nextCardId);run.nextCardId+=run.queue.length;
  }
  private miniView(progress:MiniGameProgress):MiniGameView{
+  this.finishExpiredMiniRuns();
   const season=seasonAt(),run=progress.run;
   const visibleCategory=(id:string)=>{const category=VERB_CATEGORIES.find(c=>c.id===id)!;return {id:category.id,label:category.label,line:category.line};};
   const ranking=[...this.records.values()].filter(r=>r.miniGame?.season===season.id&&(r.miniGame?.best??0)>0).map(r=>({id:r.id,name:r.name,profileId:r.store.profile,frameId:r.store.frame,score:r.miniGame!.best})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,100);
@@ -159,7 +161,7 @@ export class Community {
  private flightView(progress:FlightProgress):FlightView{
   const season=seasonAt(),ranking=[...this.records.values()].filter(record=>record.flight?.season===season.id&&(record.flight?.bestScore??0)>0).map(record=>({id:record.id,name:record.name,profileId:record.store.profile,frameId:record.store.frame,distance:record.flight!.bestDistance,score:record.flight!.bestScore})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,100);
   const run=progress.run,publicRun=run?(()=>{const {correctLane:_secret,...challenge}=run.challenge,{verbIndex:_index,verbOrder:_order,verbPosition:_position,...visible}=run,verb=FLIGHT_VERBS[run.verbIndex%FLIGHT_VERBS.length];return {...visible,challenge,verb:{base:verb.base,meaning:verb.meaning}};})():undefined;
-  return {serverNow:Date.now(),season:season.id,seasonEndsAt:season.endAt,bestDistance:progress.bestDistance,bestScore:progress.bestScore,plays:progress.plays,history:progress.history,ranking,...(publicRun?{run:publicRun}:{}),...(progress.lastResult?{lastResult:progress.lastResult}:{})};
+  return {serverNow:Date.now(),season:season.id,seasonEndsAt:season.endAt,bestDistance:progress.bestDistance,bestScore:progress.bestScore,plays:progress.plays,history:progress.history,ranking,...(publicRun?{run:publicRun}:{}),...(progress.lastResult?{lastResult:progress.lastResult}:{}),...(progress.lastSubmittedRunId?{lastSubmittedRunId:progress.lastSubmittedRunId}:{})};
  }
  private flightCollision(progress:FlightProgress,now=Date.now(),reason:'gate'|'hazard'|'timeout'='gate'){
   const run=progress.run;if(!run)return;

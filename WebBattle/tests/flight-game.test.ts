@@ -7,6 +7,7 @@ import {flightLaneAt,flightSpeed,flightSpeedForStreak,flightWindow,flightWindowF
 import {FLIGHT_VERBS} from '../server/flightWords.js';
 import {descendingFlightTile,flightGateCenterY} from '../shared/flightVisual.js';
 import {advanceLocalFlight,startLocalFlight,verifyFlightSteps} from '../shared/flightLocal.js';
+import {MAX_FLIGHT_SUBMISSION_BYTES,MAX_SOCKET_MESSAGE_BYTES,socketMessageAllowed,socketMessageCost} from '../shared/socketLimits.js';
 
 test('local flight advances gates without any server response',()=>{
  const started=startLocalFlight(1000),first=started.challenge,side=first.correctLane;
@@ -100,6 +101,25 @@ test('only the final local transcript is submitted and duplicate uploads do not 
  assert.equal(view(messages).plays,1);
  game.handle(p,{type:'flightSubmit',runId:'invalid-run-id',steps:[{...after.steps[0],left:'fake',right:'fake'}]});
  assert.equal(view(messages).plays,1);
+});
+
+test('a high score transcript passes the flight socket limit and persists exactly once',()=>{
+ let run=startLocalFlight(1000);
+ for(let i=0;i<50;i++)run=advanceLocalFlight(run,run.challenge.correctLane,run.challenge.deadline).run;
+ const request={type:'flightSubmit',runId:run.id,steps:run.steps},bytes=Buffer.byteLength(JSON.stringify(request));
+ assert.ok(bytes>MAX_SOCKET_MESSAGE_BYTES,`expected a transcript above 4 KB, got ${bytes}`);
+ assert.ok(bytes<MAX_FLIGHT_SUBMISSION_BYTES);
+ assert.equal(socketMessageAllowed(request.type,bytes),true);
+ assert.equal(socketMessageAllowed('miniGameChoose',bytes),false);
+ assert.equal(socketMessageAllowed('flightSubmit',MAX_FLIGHT_SUBMISSION_BYTES+1),false);
+ const game=new Game(),{player:p,messages}=player(game);
+ game.handle(p,request);
+ assert.equal(view(messages).bestScore,1500);
+ assert.equal(view(messages).lastSubmittedRunId,run.id);
+ assert.equal(view(messages).plays,1);
+ game.handle(p,request);
+ assert.equal(view(messages).plays,1);
+ assert.ok(socketMessageCost('miniGameChoose')*20<=4,'50 ms sorting inputs must stay within refill rate');
 });
 
 test('54 supplied verbs have four distinct plausible wrong forms for each gate',()=>{
