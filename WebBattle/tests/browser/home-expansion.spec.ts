@@ -38,7 +38,10 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await page.getByRole('button',{name:'빠른 시작',exact:true}).click();
   expect(sent.some(m=>m.type==='sessionQuick'&&m.tier==='platinum')).toBe(true);
   await page.getByRole('button',{name:'랭킹',exact:true}).click();
-  await dismiss(page.getByRole('dialog',{name:'리그 랭킹'}));
+  const ranking=page.getByRole('dialog',{name:'리그 랭킹'});
+  await expect(ranking.getByText('예시',{exact:true})).toHaveCount(12);
+  await expect(ranking.getByRole('listitem').first()).toContainText('집 주인');
+  await dismiss(ranking);
   const online=await page.getByLabel('현재 접속 7명').boundingBox();
   const practice=await page.getByRole('button',{name:'AI 연습',exact:true}).boundingBox();
   expect(online!.y+online!.height).toBeLessThan(practice!.y);

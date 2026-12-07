@@ -6,3 +6,19 @@ test('five cosmetic categories validate ownership, equip and persist boards and 
 test('admin gold grant targets one exact existing name and is idempotent without touching ranking',()=>{const g=new Game(),a=create(g,'부지런한 아기땃쥐'),b=create(g,'다른 사용자');g.community.grantGold(a.p.name,99999999,'test-gold');assert.equal(a.p.coins,99999999);assert.equal(b.p.coins,0);assert.equal(a.p.rating,1000);a.p.coins-=1000;assert.equal(g.community.grantGold(a.p.name,99999999,'test-gold').duplicate,true);assert.equal(a.p.coins,99998999);const next=new Game();restore(next,snapshot(g));assert.equal([...next.sessions.values()].find(p=>p.id===a.p.id)?.coins,99998999);assert.throws(()=>g.community.grantGold('missing',5,'missing'));});
 
 test('two real WebSocket sessions enter ranking only after three timed completed matches',async()=>{const {createBattleServer}=await import('../server/index.js'),{WebSocket}=await import('ws');const app=createBattleServer({durationMs:80,revealMs:10,dealingMs:10}),clients:{ws:InstanceType<typeof WebSocket>;room:any;community:any;ranking:any}[]=[];await new Promise<void>(r=>app.server.listen(0,'127.0.0.1',r));const url=`ws://127.0.0.1:${(app.server.address() as {port:number}).port}/socket`;const wait=async(fn:()=>boolean)=>{const end=Date.now()+5000;while(!fn()){if(Date.now()>end)throw Error('placement wire timeout');await new Promise(r=>setTimeout(r,10));}};try{for(const name of ['PlacementA','PlacementB']){const ws=new WebSocket(url),c={ws,room:null as any,community:null as any,ranking:null as any};clients.push(c);ws.on('message',raw=>{const m=JSON.parse(String(raw));if(m.type==='state')c.room=m.room;if(m.type==='home')c.room=null;if(m.type==='community')c.community=m.community;if(m.type==='ranking')c.ranking=m.players;});await new Promise<void>(r=>ws.on('open',r));ws.send(JSON.stringify({type:'hello',name}));await wait(()=>!!c.community);}const [a,b]=clients,send=(c:typeof a,type:string,extra={})=>c.ws.send(JSON.stringify({type,...extra}));for(let round=1;round<=3;round++){send(a,'createRoom');await wait(()=>a.room?.phase==='lobby');send(b,'joinRoom',{code:a.room.code});await wait(()=>a.room?.players.length===2);send(a,'startRoom');await wait(()=>a.room?.phase==='result'&&b.room?.phase==='result');assert.equal(a.community.rankGames,round);a.ranking=null;send(a,'ranking',{tier:1});await wait(()=>a.ranking!==null);assert.equal(a.ranking.length,round<3?0:2);send(a,'leave');send(b,'leave');await wait(()=>!a.room&&!b.room);}}finally{for(const c of clients)c.ws.terminate();await app.close();}});
+
+test('qualified players remain ranked at their new rating after the monthly reset',()=>{
+ const game=new Game(),veteran=create(game,'Veteran'),newcomer=create(game,'Newcomer');
+ veteran.p.rating=2600;
+ Object.assign(game.community.record(veteran.p),{rankGames:5,seasonGames:5,rating:2600});
+ game.community.record(newcomer.p).rankGames=2;
+ game.rankingSeasonId='2026-11-01';
+ game.rollRankingSeason(Date.parse('2026-12-01T00:00:00+09:00'));
+ assert.equal(game.community.record(veteran.p).seasonGames,0);
+ const restarted=new Game();restore(restarted,snapshot(game));
+ const observer=create(restarted,'Observer');
+ restarted.community.ranking(observer.p,1);
+ const result=observer.messages.at(-1);
+ assert.equal(result.season,'2026-12-01');
+ assert.deepEqual(result.players.map(({id,rating}:{id:string;rating:number})=>({id,rating})),[{id:veteran.p.id,rating:1040}]);
+});
