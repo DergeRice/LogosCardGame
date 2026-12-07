@@ -1,4 +1,7 @@
-import {DAILY_QUESTS,koreanDay} from '../shared/homeProgress.js';
+import {dailyQuest} from '../shared/dailyQuests.js';
+import {advanceQuest,dailyQuests} from './dailyQuests.js';
+import {studyAction} from './study.js';
+import {koreanDay} from '../shared/homeProgress.js';
 import {emptyTickets,isMatchTier,MATCH_TIERS,MEMBERSHIPS,MINI_TICKET_PRICE} from '../shared/commerce.js';
 import {COSMETICS} from '../shared/store.js';
 import {dailyProgress,type HomeProgress,type HomePlacement} from '../shared/homeProgress.js';
@@ -6,6 +9,7 @@ import type {Game} from './game.js';
 type Player=ReturnType<Game['newPlayer']>;
 export function homeState(game:Game,p:Player):HomeProgress{
  const record=game.community.record(p);record.home??={};record.home.materials??={wood:0,fabric:0};const daily=dailyProgress(record.home);
+ dailyQuests(record.home);
  record.home.tickets??=emptyTickets();
  const membership=record.home.membership;
  if(membership){
@@ -25,6 +29,7 @@ export function homeState(game:Game,p:Player):HomeProgress{
 export function homeAction(game:Game,p:Player,msg:Record<string,unknown>){
  if(p.room)return game.fail(p,'홈에서 이용해 주세요.');
  const record=game.community.record(p),home=homeState(game,p);
+ if(msg.type==='studyStart'||msg.type==='studySubmit')return studyAction(game,p,home,msg);
  if(msg.type==='buyTicket'){
   const ticket=msg.ticket;
   if(ticket!=='mini'&&!isMatchTier(ticket))return game.fail(p,'티켓을 선택해 주세요.');
@@ -34,12 +39,14 @@ export function homeAction(game:Game,p:Player,msg:Record<string,unknown>){
   changeCoins(game,p,-price);
   home.tickets![ticket]++;
   record.store.revision=(record.store.revision??0)+1;
+  advanceQuest(home,'purchase');
  }else if(msg.type==='claimDaily'){
-  const quest=DAILY_QUESTS.find(q=>q.id===msg.id),day=dailyProgress(home);
-  if(!quest||msg.day!==day.day||day[quest.id]<quest.target||home.claimedQuests?.includes(quest.id))return game.fail(p,'받을 수 있는 퀘스트 보상이 없어요.');
-  (home.claimedQuests??=[]).push(quest.id);
-  changeCoins(game,p,quest.id==='matches'?500:200);
-  home.tickets![quest.id==='matches'?'silver':'mini']++;
+  const quest=typeof msg.id==='string'?dailyQuest(msg.id):undefined,state=dailyQuests(home);
+  if(!quest||msg.day!==state.day||!state.ids.includes(quest.id)||(state.progress[quest.id]??0)<quest.target||state.claimed.includes(quest.id))
+   return game.fail(p,'받을 수 있는 퀘스트 보상이 없어요.');
+  state.claimed.push(quest.id);
+  if('gold' in quest.reward)changeCoins(game,p,quest.reward.gold);
+  else home.tickets![quest.reward.ticket]++;
  }else if(msg.type==='tutorialComplete'){
   if(!p.accountId)return game.fail(p,'계정 로그인 후 튜토리얼을 완료해 주세요.');
   home.tutorialCompletedAt??=Date.now();

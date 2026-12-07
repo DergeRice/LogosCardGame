@@ -1,3 +1,5 @@
+import {advanceQuest,dailyQuests} from './dailyQuests.js';
+import {DAILY_QUESTS} from '../shared/dailyQuests.js';
 import {isMatchTier,sessionPrize,type MatchTier} from '../shared/commerce.js';
 import {homeAction,homeState,changeCoins} from './homeProgress.js';
 import {dailyProgress} from '../shared/homeProgress.js';
@@ -216,7 +218,7 @@ export class Game {
   let code:string;do{code=String(randomInt(100000,1000000));}while(this.rooms.has(code));
   this.resetPlayer(p);p.room=code;
   const r:Room={tier,boost:false,code,aiSetting:normalizeAIDifficulty(p.rating,'normal'),custom:true,name:`${p.name}님의 방`,hostId:p.id,phase:'lobby',matchId:randomUUID(),players:[p],deck:[],discard:[],dealCursor:0,stageEndsAt:0,nextDealAt:0,dealSerial:0,goCount:0,highScore:0,endsAt:0,expiresAt:0,log:[]};
-  this.rooms.set(code,r);this.broadcast(r);this.publishRoomList();
+  this.rooms.set(code,r);advanceQuest(homeState(this,p),'room');this.community.send(p);this.broadcast(r);this.publishRoomList();
  }
  joinRoom(p:Player,code:unknown){
   if(p.room)return this.fail(p,'먼저 현재 방에서 나가 주세요.');
@@ -325,7 +327,7 @@ export class Game {
   if(r.countdownStartedAt===undefined){const now=Date.now();r.countdownStartedAt=now;r.countdownVersion=1;r.endsAt=r.endsAt>0?Math.min(r.endsAt,now+MATCH_COUNTDOWN_MS):now+MATCH_COUNTDOWN_MS;this.log(r,reason==='deck'?'공용 덱 배분 완료 · 제한 시간 60초 시작':'첫 1GO 성공 · 제한 시간 60초 시작');}
  }
  deckCountdown(r:Room){if(r.phase==='battle'&&r.deck.length<r.players.length&&!r.finalRound){r.finalRound=true;r.drawVote=undefined;r.nextDealAt=0;this.startCountdown(r,'deck');return true;}return false;}
- begin(r: Room) { const now = Date.now(); r.phase = 'battle'; r.startedAt=now; r.endsAt = this.durationMs > 0 ? now + this.durationMs : 0; r.nextDealAt = now + this.dealMs; r.drawVote=this.newDrawVote(r); for (const p of r.players) { p.actionAt = now; p.nextAI = now + thinkMs(p.ai ?? 'normal');this.botEmotion(p,'hello'); } this.deckCountdown(r);this.log(r, '대전 시작 · 30초마다 전원 1장, 전원이 먼저 동의하면 즉시 배분'); this.broadcast(r); }
+ begin(r: Room) { const now = Date.now(); r.phase = 'battle'; r.startedAt=now; r.endsAt = this.durationMs > 0 ? now + this.durationMs : 0; r.nextDealAt = now + this.dealMs; r.drawVote=this.newDrawVote(r); for (const p of r.players) { if(!p.ai&&!r.testMode)advanceQuest(homeState(this,p),'match'); p.actionAt = now; p.nextAI = now + thinkMs(p.ai ?? 'normal');this.botEmotion(p,'hello'); } this.deckCountdown(r);this.log(r, '대전 시작 · 30초마다 전원 1장, 전원이 먼저 동의하면 즉시 배분'); this.broadcast(r); }
  finish(r: Room, reason: string, forfeiter?: string) {
   if (!['battle', 'dealing', 'reveal'].includes(r.phase)) return;
   r.forfeiterId=forfeiter;r.phase = 'result'; r.decision = undefined;r.drawVote=undefined;r.exchange=undefined; r.reason = reason; r.expiresAt = Date.now()+this.resultMs;
@@ -333,6 +335,12 @@ export class Game {
   if(r.tier&&(!r.startedAt||!r.winner||r.testMode))this.refundTickets(r);
   const ratings = new Map(r.players.map(p => [p.id, p.rating]));
    for (const p of r.players) {
+    if(!p.ai&&!r.testMode&&r.startedAt&&r.winner===p.id&&p.id!==forfeiter){
+     const home=homeState(this,p),go=p.goHits??0;
+     advanceQuest(home,'win');
+     if(go===2)advanceQuest(home,'win2');
+     if(go>=3)advanceQuest(home,'win3');
+    }
     if(r.testMode||r.mode==='pve'){p.ratingDelta=0;p.reward=0;p.baseReward=0;p.coinReward=0;p.coinBase=0;continue;}
    let delta = 0; for (const other of r.players) if (other !== p) {
     const actual = p.id===forfeiter ? 0 : other.id===forfeiter ? 1 : debugWinner&&p.id===debugWinner.id ? 1 : debugWinner&&other.id===debugWinner.id ? 0 : p.score===other.score ? .5 : p.score>other.score ? 1 : 0;
@@ -482,6 +490,7 @@ export class Game {
   this.removeOwnedCard(r,p,card.id);p.storage=[...(p.storage??[]),card];p.storageVersion=(p.storageVersion??0)+1;
   p.handVersion++;p.actionAt=Date.now()+RULES.actionCooldownMs;
   if(r.exchange&&((r.exchange.fromId===p.id&&r.exchange.offerId===card.id)||(r.exchange.toId===p.id&&r.exchange.wantedId===card.id)))r.exchange=undefined;
+  if(!p.ai&&!r.testMode)advanceQuest(homeState(this,p),'storage');
   this.audit(p,'card_stored','info',{requestId:id,cardId:card.id,source:hand?'hand':'field'},r,[card]);
   this.log(r,`${p.name} 님이 카드를 보관했어요.`,p);this.send(p.socket,{type:'ack',requestId:id});this.broadcast(r);
  }
@@ -500,7 +509,7 @@ export class Game {
   if(!p.emoteLoadout)p.emoteLoadout=emoteSlots(this.community.record(p).store).filter((id):id is string=>Boolean(id));
   if(!p.emoteLoadout.includes(String(msg.emoji)))return this.fail(p,'장착하지 않은 감정표현이에요.');
   const now=Date.now();if(now-(p.reactionAt??0)<1800)return this.fail(p,'감정표현은 잠시 후 다시 보낼 수 있어요.');
-  p.reactionAt=now;p.reaction={id:randomUUID(),emoji:msg.emoji as Reaction,at:now};this.broadcast(r);
+  p.reactionAt=now;p.reaction={id:randomUUID(),emoji:msg.emoji as Reaction,at:now};if(!r.testMode)advanceQuest(homeState(this,p),'emote');this.broadcast(r);
  }
  syncDraft(p:Player,msg:Record<string,unknown>){
   const r=p.room&&this.rooms.get(p.room);
@@ -650,6 +659,16 @@ export class Game {
    p.lastPlayed=(selected as Card[]).filter(c=>accepted.has(c.id));
    p.playedSentences=(p.playedSentences??[]).map(sentence=>sentence.filter(c=>!accepted.has(c.id))).filter(sentence=>sentence.length);
    p.playedSentences.push(p.lastPlayed);
+   if(!p.ai&&!r.testMode){
+    const home=homeState(this,p),state=dailyQuests(home),pattern=p.judgment.patternType;
+    advanceQuest(home,'sentences');
+    for(const quest of DAILY_QUESTS){
+     if(quest.kind&&p.lastPlayed.some(card=>card.kind===quest.kind))advanceQuest(home,quest.id);
+    }
+    if(state.ids.includes('patterns')&&state.patterns.length<3&&!state.patterns.includes(pattern)){
+     state.patterns.push(pattern);advanceQuest(home,'patterns');
+    }
+   }
    p.fieldVersion=(p.fieldVersion??0)+1;
    r.discard.push(...p.hand.filter(c => accepted.has(c.id))); p.hand = p.hand.filter(c => !accepted.has(c.id)); p.handVersion++;
    p.draftIds=msg.cards as string[];
@@ -693,7 +712,7 @@ export class Game {
   if(msg.type==='flightPickup')return this.community.flightPickup(p,msg);
   if(msg.type==='flightChoose')return this.community.flightChoose(p,msg);
   if(msg.type==='renameNickname')return renameNickname(this,p,msg);
-  if(msg.type==='tutorialComplete'||msg.type==='homeSave'||msg.type==='homeVisit'||msg.type==='buyTicket'||msg.type==='claimDaily')return homeAction(this,p,msg);
+  if(msg.type==='tutorialComplete'||msg.type==='homeSave'||msg.type==='homeVisit'||msg.type==='buyTicket'||msg.type==='claimDaily'||msg.type==='studyStart'||msg.type==='studySubmit')return homeAction(this,p,msg);
   if(msg.type==='community')return this.community.send(p);
   if(msg.type==='adRewardTicket')return this.community.issueAdTicket(p,msg);
   if(msg.type==='adRewardStatus')return this.community.adStatus(p,msg);
@@ -708,7 +727,7 @@ export class Game {
   if(msg.type==='storeEquip')return this.community.equip(p,msg);
   if(msg.type==='register'||msg.type==='login')return this.authenticate(p,msg);
   if(msg.type==='logout')return this.logout(p);
-  if(msg.type==='setAvatar'){if(p.room)return this.fail(p,'프로필은 홈에서 변경해 주세요.');if(typeof msg.avatar!=='string'||!avatars.includes(msg.avatar as Kind))return this.fail(p,'사용할 수 없는 프로필입니다.');p.avatar=msg.avatar as Kind;const account=p.accountId&&[...this.accounts.values()].find(account=>account.id===p.accountId);if(account)account.avatar=p.avatar;this.send(p.socket,{type:'profileUpdated',avatar:p.avatar});return;}
+  if(msg.type==='setAvatar'){if(p.room)return this.fail(p,'프로필은 홈에서 변경해 주세요.');if(typeof msg.avatar!=='string'||!avatars.includes(msg.avatar as Kind))return this.fail(p,'사용할 수 없는 프로필입니다.');if(p.avatar!==msg.avatar)advanceQuest(homeState(this,p),'profile');p.avatar=msg.avatar as Kind;const account=p.accountId&&[...this.accounts.values()].find(account=>account.id===p.accountId);if(account)account.avatar=p.avatar;this.send(p.socket,{type:'profileUpdated',avatar:p.avatar});return;}
   if(msg.type==='robNoticeRead'){const room=p.room&&this.rooms.get(p.room);if(room&&msg.matchId===room.matchId&&typeof msg.noticeId==='string'){p.robNotices=(p.robNotices??[]).filter(n=>n.id!==msg.noticeId);this.send(p.socket,{type:'state',room:this.view(room,p)});}return;}
   if (msg.type === 'ping') {this.community.send(p);const r=p.room&&this.rooms.get(p.room);if(r&&r.phase==='result')this.send(p.socket,{type:'state',room:this.view(r,p)});return this.send(p.socket, { type: 'pong', now: Date.now() });}
   if(msg.type==='roomDifficulty')return this.setRoomDifficulty(p,msg.difficulty,msg.id);

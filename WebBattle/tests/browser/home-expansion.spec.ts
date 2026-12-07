@@ -6,8 +6,8 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
  const context=await guestContext(browser,{viewport:size,hasTouch:true});
  await context.addInitScript(({width,height,version})=>{localStorage.setItem('logos-assets-ready',version);localStorage.setItem('logos-account-token','test-account');Object.defineProperty(window,'visualViewport',{value:Object.assign(new EventTarget(),{width,height:height-60,offsetTop:20,offsetLeft:0,scale:1})})},{...size,version:BUILD_VERSION});
  const page=await context.newPage(),errors:string[]=[],sent:any[]=[];page.on('pageerror',e=>errors.push(e.message));
- const community={home:{daily:{day:'2026-12-07',login:1,sentences:2,matches:0},placements:[] as any[],tutorialCompletedAt:undefined as number|undefined},onlinePlayers:7,friends:[],incoming:[],outgoing:[],invites:[],store:defaultHubSave()};
- await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const msg=JSON.parse(String(raw));sent.push(msg);if(msg.type==='hello'){ws.send(JSON.stringify({type:'session',name:'집 주인',uuid:'home-owner',token:'home-test',account:{username:'home-owner'},avatar:'pronoun',rating:1000,coins:0,points:0}));ws.send(JSON.stringify({type:'community',community}));}if(msg.type==='tutorialComplete'){community.home.tutorialCompletedAt=Date.now();ws.send(JSON.stringify({type:'community',community}));}if(msg.type==='homeSave'){community.home.placements=msg.placements;ws.send(JSON.stringify({type:'community',community}));}}));
+ const community={home:{daily:{day:'2026-12-07',login:1,sentences:2,matches:0},quests:{day:'2026-12-07',ids:['login','sentences','profile','card-do'],claimed:[],progress:{login:1,sentences:2}},tutorialCompletedAt:undefined as number|undefined},onlinePlayers:7,friends:[],incoming:[],outgoing:[],invites:[],store:defaultHubSave()};
+ await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const msg=JSON.parse(String(raw));sent.push(msg);if(msg.type==='studyStart')ws.send(JSON.stringify({type:'studyRound',id:'study-1',bookId:msg.bookId,questions:[{word:'apple',choices:['사과','배']}]}));if(msg.type==='studySubmit')ws.send(JSON.stringify({type:'studyResult',id:msg.id,correct:[0],score:100}));if(msg.type==='hello'){ws.send(JSON.stringify({type:'session',name:'집 주인',uuid:'home-owner',token:'home-test',account:{username:'home-owner'},avatar:'pronoun',rating:1000,coins:0,points:0}));ws.send(JSON.stringify({type:'community',community}));}if(msg.type==='tutorialComplete'){community.home.tutorialCompletedAt=Date.now();ws.send(JSON.stringify({type:'community',community}));}}));
  try{
   await page.goto('/',{waitUntil:'domcontentloaded'});const tutorial=page.getByRole('dialog',{name:'튜토리얼',exact:true});await expect(tutorial).toBeVisible();for(let i=0;i<3;i++)await tutorial.getByRole('button',{name:'다음',exact:true}).click();await tutorial.getByRole('button',{name:'시작할게요'}).click();await expect(tutorial).toBeHidden();expect(sent.some(m=>m.type==='tutorialComplete')).toBe(true);
   await expect(page.getByLabel('현재 접속 7명')).toBeVisible();await expect(page.getByRole('button',{name:'빠른 시작',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'AI 연습',exact:true})).toBeVisible();
@@ -23,7 +23,15 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   expect(online!.y+online!.height).toBeLessThan(practice!.y);
   await page.screenshot({path:info.outputPath('home.png'),animations:'disabled'});
   await expect(page.getByRole('button',{name:'내 집 꾸미기'})).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'학습모드'})).toHaveCount(0);
+  await expect(page.getByRole('tab',{name:'학습',exact:true})).toBeVisible();
+  await page.getByRole('tab',{name:'학습',exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'단어장'}).locator('option')).toHaveCount(100);
+  await page.getByRole('button',{name:'학습 시작'}).click();
+  await page.getByRole('radio',{name:'사과'}).check();
+  await page.getByRole('button',{name:'답안 제출'}).click();
+  await expect(page.getByText('100점 · 학습 완료')).toBeVisible();
+  await page.emulateMedia({colorScheme:'dark'});
+  expect(await page.locator('html').evaluate(el=>getComputedStyle(el).colorScheme)).toMatch(/only light|light only/);
   await page.getByRole('tab',{name:'상점',exact:true}).click();
   const tabs=page.getByRole('tablist',{name:'상점 상품'});
   await expect(tabs.getByRole('tab')).toHaveText(['멤버십','박스','재화','티켓','교환소']);

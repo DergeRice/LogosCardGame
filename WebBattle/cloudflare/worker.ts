@@ -1,3 +1,5 @@
+import {advanceQuest} from '../server/dailyQuests.js';
+import {homeState} from '../server/homeProgress.js';
 import {findAccounts,grantSuperAccount} from '../server/superAccount.js';
 import {appleAndroidCallback} from '../server/appleCallback.js';
 import {verifyGoogleCredential} from '../server/googleAuth.js';
@@ -282,7 +284,7 @@ export class BattleArena extends DurableObject<Env>{
        if(plan)this.game.community.grantMembership(p.accountId,plan,30);
        else record.store.diamonds+=verified.amount;record.store.revision=(record.store.revision??0)+1;
        this.pendingIapEvents.push({hash,account:p.accountId,product:productId,at:Date.now()});
-       this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:verified.amount,membership:plan,duplicate:false});
+       advanceQuest(homeState(this.game,p),'purchase');this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:verified.amount,membership:plan,duplicate:false});
        // serial() flushes the credit and token ledger in one SQLite transaction.
        this.outbox?.push(()=>this.ctx.waitUntil(consumePlayPurchase(verified.accessToken,productId,purchaseToken).catch(()=>{})));
       }

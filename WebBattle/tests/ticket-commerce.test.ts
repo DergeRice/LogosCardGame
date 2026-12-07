@@ -30,7 +30,9 @@ test('quest rewards, membership daily gifts and flight tickets are single-use',t
  now+=2*86400000;
  assert.equal(homeState(game,player).tickets?.silver,15);
  assert.equal(homeState(game,player).tickets?.silver,15);
- const claim={type:'claimDaily',id:'login',day:home.daily?.day};
+ home.quests!.ids=['profile','login','sentences','card-do'];
+ home.quests!.progress.profile=1;
+ const claim={type:'claimDaily',id:'profile',day:home.quests!.day};
  game.handle(player,claim);game.handle(player,claim);
  assert.equal(home.tickets?.mini,1);
  game.community.flightPermit(player,{runId:'test-flight-1'});game.community.flightPermit(player,{runId:'test-flight-1'});
