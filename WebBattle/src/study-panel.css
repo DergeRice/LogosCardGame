@@ -11,3 +11,10 @@
 
 .game-hub .hub-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:480px){.game-hub .hub-tabs button{padding-inline:0;min-width:0}}
+
+.study-catalog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.study-catalog section{display:grid;align-content:start;gap:6px;padding:8px;border-radius:12px;background:#eef2e7;min-width:0}
+.study-catalog h2{margin:0 0 4px}
+.game-hub .study-catalog button{background:#fffdf7;color:#274438;border:1px solid #d2ddcb;text-align:left;overflow-wrap:anywhere}
+.game-hub .study-catalog button[aria-pressed=true]{background:#365f49;color:white}
+@media(max-width:650px){.study-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}

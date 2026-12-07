@@ -24,12 +24,23 @@ test('four-player session prize and host boost settle once, draws refund',()=>{
 test('quest rewards, membership daily gifts and flight tickets are single-use',t=>{
  let now=Date.parse('2026-12-08T10:00:00+09:00');t.mock.method(Date,'now',()=>now);
  const game=new Game({ticketEconomy:true}),player=game.hello(socket(),null,'test');
+ player.accountId="membership-tester";
  const home=homeState(game,player);
  game.community.grantMembership(game.community.id(player),'membership_dudu',30);
- assert.equal(homeState(game,player).tickets?.silver,5);
+ const first=homeState(game,player).mail![0];
+ assert.equal(first.silver,5);
+ assert.equal(home.tickets?.silver,0);
  now+=2*86400000;
- assert.equal(homeState(game,player).tickets?.silver,15);
- assert.equal(homeState(game,player).tickets?.silver,15);
+ const claimMail=(day:string)=>game.handle(player,{type:'claimMail',day});
+ homeState(game,player);
+ assert.equal(home.mail?.length,2);
+ const latest=home.mail![0];
+ assert.notEqual(latest.day,first.day);
+ assert.equal(latest.silver,5);
+ claimMail(first.day);claimMail(first.day);
+ claimMail(latest.day);claimMail(latest.day);
+ assert.equal(home.mail?.length,0);
+ assert.equal(home.tickets?.silver,10);
  home.quests!.ids=['profile','login','sentences','card-do'];
  home.quests!.progress.profile=1;
  const claim={type:'claimDaily',id:'profile',day:home.quests!.day};

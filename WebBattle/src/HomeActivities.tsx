@@ -1,5 +1,3 @@
-import {createPortal} from 'react-dom';
-import {useState} from 'react';
 import {dailyQuest,type DailyQuest} from '../shared/dailyQuests.js';
 import type {CommunityView} from '../shared/community.js';
 import './home-activities.css';
@@ -11,21 +9,12 @@ type Props = {
 };
 
 export function HomeActivities({community,send,connected}:Props){
- const [open,setOpen]=useState(false);
  const daily=community?.home?.quests;
  const quests=(daily?.ids??[]).map(dailyQuest).filter((quest):quest is DailyQuest=>Boolean(quest));
  const completed=quests.filter(quest=>(daily?.progress[quest.id]??0)>=quest.target).length;
- return <>
-  <button disabled={!daily} aria-expanded={open} onClick={()=>setOpen(true)}>
-   일일 퀘스트 {completed}/{quests.length||4}
-  </button>
-  {open&&createPortal(
-   <div className="hub-modal-backdrop home-activity-backdrop" onClick={()=>setOpen(false)}>
-    <section className="home-activity-panel" role="dialog" aria-modal="true" aria-label="일일 퀘스트"
-     onClick={event=>event.stopPropagation()} onKeyDown={event=>{if(event.key==='Escape')setOpen(false)}}>
-     <button autoFocus onClick={()=>setOpen(false)}>닫기</button>
-     <h2>일일 퀘스트</h2>
-     <p>한국 시간 자정에 새로 시작해요.</p>
+ return <section className="inline-quests" aria-label="일일 퀘스트">
+   <h2>일일 퀘스트 {completed}/{quests.length||4}</h2>
+   <div className="inline-quest-list">
      {quests.map(quest=>{
       const count=Math.min(quest.target,daily?.progress[quest.id]??0);
       const claimed=daily?.claimed.includes(quest.id);
@@ -38,7 +27,6 @@ export function HomeActivities({community,send,connected}:Props){
        </button>
       </article>;
      })}
-    </section>
-   </div>,document.body)}
- </>;
+   </div>
+ </section>;
 }

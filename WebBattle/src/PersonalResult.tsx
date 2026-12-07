@@ -24,7 +24,7 @@ export function PersonalResult({player,room,connected,retry,home,children}:{play
  function collect(){if(phase!=='ready')return;playGameSfx('score');setPhase('flight')}
  function arrive(){setBalance(player.coins??0);setPhase('credited')}
  const winner=(room.resultPlayers??room.players).find(p=>p.id===room.winner)?.name??'상대';
- return <main className={`result result-stage ${won?'result-victory':'result-defeat'} result-${phase==='rank'?'intro':phase}`} onClick={collect}>
+ return <main className={`result result-stage ${won?'result-victory':'result-defeat'} result-${phase==='rank'?'intro':phase}`} onClick={()=>{if(peopleOpen)setPeopleOpen(false);else collect();}}>
   {won&&<PixiResultCelebration/>}
   <button className="result-people-trigger" aria-label="함께한 플레이어 보기" aria-expanded={peopleOpen} onClick={event=>{event.stopPropagation();setPeopleOpen(open=>!open)}}><ControlIcon name="friends"/><span>참가자</span></button>
   <div className="result-wallet" ref={wallet} aria-label="내 재화" aria-hidden={phase==='rank'||phase==='ready'}>
@@ -41,7 +41,7 @@ export function PersonalResult({player,room,connected,retry,home,children}:{play
   <button className="result-tap" disabled={phase!=='ready'} onClick={e=>{e.stopPropagation();collect()}}>{phase==='rank'?'티어 결과를 정리 중…':phase==='ready'?'터치해서 코인 받기':phase==='flight'?'코인을 받는 중…':'보상 받음'}</button>
   <div className="result-actions" onClick={e=>e.stopPropagation()}><button className="primary" disabled={!connected||Boolean(room.custom&&player.rematch)} onClick={retry}>다시 하기</button><button className="secondary" disabled={!connected} onClick={home}>시작화면으로</button></div>
   {room.custom&&player.rematch&&<p className="result-wait" role="status">다른 플레이어를 기다리는 중</p>}
-  {peopleOpen&&<section className="result-people-panel" role="dialog" aria-label="함께한 플레이어" onClick={event=>event.stopPropagation()}><header><b>함께한 플레이어</b><button aria-label="참가자 목록 닫기" onClick={()=>setPeopleOpen(false)}>×</button></header>{children}</section>}
+  {peopleOpen&&<section className="result-people-panel" role="dialog" aria-label="함께한 플레이어" onClick={event=>event.stopPropagation()}><header><b>함께한 플레이어</b></header>{children}</section>}
   {phase==='flight'&&<PixiResultGold origin={origin} target={wallet} onArrival={arrive}/>}
  </main>;
 }

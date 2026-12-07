@@ -1,5 +1,5 @@
 import {advanceQuest} from '../server/dailyQuests.js';
-import {homeState} from '../server/homeProgress.js';
+import {changeCoins,homeState} from '../server/homeProgress.js';
 import {findAccounts,grantSuperAccount} from '../server/superAccount.js';
 import {appleAndroidCallback} from '../server/appleCallback.js';
 import {verifyGoogleCredential} from '../server/googleAuth.js';
@@ -15,7 +15,7 @@ import {playAccessToken,verifyPlayPurchase,consumePlayPurchase} from '../server/
 import {COSMETICS,defaultHubSave,diamondPack} from '../shared/store.js';
 import {kstDay,validKstDay} from '../server/userStats.js';
 import {MAX_FLIGHT_SUBMISSION_BYTES,socketMessageAllowed,socketMessageCost} from '../shared/socketLimits.js';
-interface Env { PLAY_MEMBERSHIPS_ENABLED?:string;GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
+interface Env { COUPONS_JSON?:string; PLAY_MEMBERSHIPS_ENABLED?:string;GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
 type Attachment={googleReturn?:{identity:{sub:string;name?:string};expires:number};appleNonce?:{value:string;expires:number;audience:string};googleNonce?:{value:string;expires:number};id?:string;opened:number;tokens:number;at:number};
 type Player=ReturnType<Game['newPlayer']>;
 const bounded=(v:string,def:number,min:number,max:number)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):def;
@@ -264,6 +264,24 @@ export class BattleArena extends DurableObject<Env>{
       if(!challenge||challenge.expires<Date.now())throw Error('Apple 로그인 시간이 만료됐어요. 다시 시도해 주세요.');
       const identity=await verifyAppleCredential(challenge.audience,msg.credential,challenge.value);
       if(p.socket===adapter)this.game.loginApple(p,identity,msg.name);
+     }else if(msg.type==='redeemCoupon'){
+      if(!p.accountId||p.room)throw Error('로그인 후 홈에서 쿠폰을 등록해 주세요.');
+      const code=typeof msg.code==='string'?msg.code.trim().toUpperCase():'';
+      if(!/^[A-Z0-9-]{4,40}$/.test(code))throw Error('쿠폰 코드를 확인해 주세요.');
+      const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
+      const hash=Array.from(new Uint8Array(raw),byte=>byte.toString(16).padStart(2,'0')).join('');
+      type Coupon={gold?:number;silver?:number;mini?:number;expiresAt:number};
+      const coupons=JSON.parse(this.env.COUPONS_JSON??'{}') as Record<string,Coupon>;
+      const coupon=coupons[hash],home=homeState(this.game,p);
+      if(!coupon||!Number.isFinite(coupon.expiresAt)||Date.now()>=coupon.expiresAt)throw Error('유효한 쿠폰이 아니에요.');
+      if(home.usedCoupons?.includes(hash))throw Error('이미 등록한 쿠폰이에요.');
+      const {gold=0,silver=0,mini=0}=coupon;
+      if(![gold,silver,mini].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=100000)||gold+silver+mini===0)throw Error('쿠폰 보상 설정을 확인해 주세요.');
+      (home.usedCoupons??=[]).push(hash);
+      changeCoins(this.game,p,gold);
+      home.tickets!.silver+=silver;home.tickets!.mini+=mini;
+      this.game.community.send(p);
+      this.game.send(adapter,{type:'notice',message:'쿠폰 보상을 받았어요.'});
      }else if(msg.type==='iapPurchase'){
       if(!this.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)throw Error('Google Play 구매 검증을 준비 중이에요.');
       if(!p.accountId)throw Error('구매 전 Google 계정으로 로그인해 주세요.');

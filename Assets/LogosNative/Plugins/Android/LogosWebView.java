@@ -25,6 +25,10 @@ public final class LogosWebView {
         activity.runOnUiThread(() -> {
             if (view != null) return;
             view = new WebView(activity);
+            if (android.os.Build.VERSION.SDK_INT >= 33)
+                view.getSettings().setAlgorithmicDarkeningAllowed(false);
+            else if (android.os.Build.VERSION.SDK_INT >= 29)
+                view.getSettings().setForceDark(WebSettings.FORCE_DARK_OFF);
             view.getSettings().setUserAgentString(view.getSettings().getUserAgentString() + " LogosUnityWebView/1");
             view.getSettings().setJavaScriptEnabled(true);
             view.getSettings().setDomStorageEnabled(true);

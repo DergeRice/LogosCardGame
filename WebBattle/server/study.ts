@@ -16,7 +16,7 @@ function shuffled<T>(items:T[]):T[]{
 export function studyAction(game:Game,p:ReturnType<Game['newPlayer']>,home:HomeProgress,msg:Record<string,unknown>){
  if(msg.type==='studyStart'){
   const book=curriculum.books.find(b=>b.id===msg.bookId);
-  if(!book)return game.fail(p,'단어장을 선택해 주세요.');
+  if(!book?.words.length)return game.fail(p,'공개 단어가 있는 단어장을 선택해 주세요.');
   const meanings=[...new Set(book.words.map(w=>w.kor))];
   const rows=shuffled(book.words.map((_,index)=>index)).slice(0,5).map(index=>{
    const answer=book.words[index].kor;

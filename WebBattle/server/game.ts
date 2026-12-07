@@ -712,7 +712,7 @@ export class Game {
   if(msg.type==='flightPickup')return this.community.flightPickup(p,msg);
   if(msg.type==='flightChoose')return this.community.flightChoose(p,msg);
   if(msg.type==='renameNickname')return renameNickname(this,p,msg);
-  if(msg.type==='tutorialComplete'||msg.type==='homeSave'||msg.type==='homeVisit'||msg.type==='buyTicket'||msg.type==='claimDaily'||msg.type==='studyStart'||msg.type==='studySubmit')return homeAction(this,p,msg);
+  if(msg.type==='tutorialComplete'||msg.type==='homeSave'||msg.type==='homeVisit'||msg.type==='buyTicket'||msg.type==='claimDaily'||msg.type==='claimMail'||msg.type==='studyStart'||msg.type==='studySubmit')return homeAction(this,p,msg);
   if(msg.type==='community')return this.community.send(p);
   if(msg.type==='adRewardTicket')return this.community.issueAdTicket(p,msg);
   if(msg.type==='adRewardStatus')return this.community.adStatus(p,msg);

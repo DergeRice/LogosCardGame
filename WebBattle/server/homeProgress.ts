@@ -12,16 +12,15 @@ export function homeState(game:Game,p:Player):HomeProgress{
  dailyQuests(record.home);
  record.home.tickets??=emptyTickets();
  const membership=record.home.membership;
- if(membership){
-  const lastEligible=koreanDay(Math.min(Date.now(),membership.endAt-1));
-  const toDay=(value:string)=>Date.parse(value+'T00:00:00Z')/86400000;
-  const first=membership.startAt===undefined?toDay(daily.day):toDay(koreanDay(membership.startAt));
-  const afterPrevious=membership.lastGiftDay?toDay(membership.lastGiftDay)+1:first;
-  const last=membership.startAt===undefined?toDay(lastEligible):Math.min(toDay(lastEligible),first+Math.round((membership.endAt-membership.startAt)/86400000)-1);
-  const days=last-Math.max(first,afterPrevious)+1;
-  if(days>0){
-   record.home.tickets.silver+=days*MEMBERSHIPS[membership.id].silver;
-   membership.lastGiftDay=lastEligible;
+ const today=Date.now();
+ if(p.accountId&&p.socket?.readyState===1&&membership&&membership.endAt>today&&membership.lastGiftDay!==daily.day){
+  const dayNumber=(day:string)=>Date.parse(day+'T00:00:00Z')/86400000;
+  const first=membership.startAt===undefined?dayNumber(daily.day):dayNumber(koreanDay(membership.startAt));
+  const duration=membership.startAt===undefined?Infinity:Math.round((membership.endAt-membership.startAt)/86400000);
+  if(dayNumber(daily.day)-first<duration){
+   const plan=MEMBERSHIPS[membership.id];
+   (record.home.mail??=[]).unshift({day:daily.day,title:plan.label+' 일일 보상',silver:plan.silver});
+   membership.lastGiftDay=daily.day;
   }
  }
  return record.home;
@@ -30,7 +29,12 @@ export function homeAction(game:Game,p:Player,msg:Record<string,unknown>){
  if(p.room)return game.fail(p,'홈에서 이용해 주세요.');
  const record=game.community.record(p),home=homeState(game,p);
  if(msg.type==='studyStart'||msg.type==='studySubmit')return studyAction(game,p,home,msg);
- if(msg.type==='buyTicket'){
+ if(msg.type==='claimMail'){
+  const index=home.mail?.findIndex(mail=>mail.day===msg.day)??-1;
+  if(!p.accountId||index<0)return game.fail(p,'받을 수 있는 우편이 없어요.');
+  const [mail]=home.mail!.splice(index,1);
+  home.tickets!.silver+=mail.silver;
+ }else if(msg.type==='buyTicket'){
   const ticket=msg.ticket;
   if(ticket!=='mini'&&!isMatchTier(ticket))return game.fail(p,'티켓을 선택해 주세요.');
   const price=ticket==='mini'?MINI_TICKET_PRICE:MATCH_TIERS[ticket].price;
