@@ -77,6 +77,11 @@
 @media(orientation:landscape) and (max-height:540px){
  .game-hub[data-hub-tab=home][data-compact=true] .hub-hero{padding-top:105px}
  .inline-quests{width:min(330px,80%)}
+ .inline-quest-list{gap:1px}
+ .inline-quests .daily-quest{padding:0}
+ .game-hub .inline-quests .daily-quest button{min-height:18px}
 }
 
-.overlaid-hub>.home-activity-panel{max-height:calc(var(--game-height,100dvh) - 24px);overflow:auto}
+.hub-wallet>.hub-mail-button{position:relative}
+.hub-wallet .hub-mail-badge{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;
+ min-width:16px;height:16px;padding-inline:2px;border-radius:20px;background:#365f49;color:white;font-size:10px}
