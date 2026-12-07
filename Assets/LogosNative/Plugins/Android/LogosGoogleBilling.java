@@ -49,7 +49,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
             emitFailure(callbackObject, callbackMethod, productId, "현재 화면을 찾지 못했어요.");
             return;
         }
-        if (productId == null || !java.util.Arrays.asList("diamonds_100", "diamonds_300", "diamonds_1000", "diamonds_3000").contains(productId)) {
+        if (productId == null || !java.util.Arrays.asList("diamonds_100", "diamonds_300", "diamonds_1000", "diamonds_3000", "membership_naro", "membership_dudu", "membership_corish").contains(productId)) {
             emitFailure(callbackObject, callbackMethod, productId, "상품 ID가 비어있어요.");
             return;
         }

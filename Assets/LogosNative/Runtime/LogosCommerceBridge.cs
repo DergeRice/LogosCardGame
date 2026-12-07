@@ -77,7 +77,7 @@ namespace Logos.Native
             // Consumption is performed server-side after verified durable credit. No client confirm endpoint.
             Fail(request, "지원하지 않는 앱 요청이에요.");
         }
-        private static bool ValidProduct(string product) => product == "diamonds_100" || product == "diamonds_300" || product == "diamonds_1000" || product == "diamonds_3000";
+        private static bool ValidProduct(string product) => product == "diamonds_100" || product == "diamonds_300" || product == "diamonds_1000" || product == "diamonds_3000" || product == "membership_naro" || product == "membership_dudu" || product == "membership_corish";
         private void Buy(Request request) {
             if (!ValidProduct(request.productId) || string.IsNullOrEmpty(request.accountHash) || request.accountHash.Length != 64 || activePurchase != null) { Fail(request, "상품이나 로그인 정보가 잘못됐거나 다른 결제가 진행 중이에요."); return; }
 #if UNITY_ANDROID && !UNITY_EDITOR

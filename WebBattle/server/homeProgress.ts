@@ -1,14 +1,46 @@
+import {DAILY_QUESTS,koreanDay} from '../shared/homeProgress.js';
+import {emptyTickets,isMatchTier,MATCH_TIERS,MEMBERSHIPS,MINI_TICKET_PRICE} from '../shared/commerce.js';
 import {COSMETICS} from '../shared/store.js';
 import {dailyProgress,type HomeProgress,type HomePlacement} from '../shared/homeProgress.js';
 import type {Game} from './game.js';
 type Player=ReturnType<Game['newPlayer']>;
 export function homeState(game:Game,p:Player):HomeProgress{
- const record=game.community.record(p);record.home??={};record.home.materials??={wood:0,fabric:0};dailyProgress(record.home);return record.home;
+ const record=game.community.record(p);record.home??={};record.home.materials??={wood:0,fabric:0};const daily=dailyProgress(record.home);
+ record.home.tickets??=emptyTickets();
+ const membership=record.home.membership;
+ if(membership){
+  const lastEligible=koreanDay(Math.min(Date.now(),membership.endAt-1));
+  const toDay=(value:string)=>Date.parse(value+'T00:00:00Z')/86400000;
+  const first=membership.startAt===undefined?toDay(daily.day):toDay(koreanDay(membership.startAt));
+  const afterPrevious=membership.lastGiftDay?toDay(membership.lastGiftDay)+1:first;
+  const last=membership.startAt===undefined?toDay(lastEligible):Math.min(toDay(lastEligible),first+Math.round((membership.endAt-membership.startAt)/86400000)-1);
+  const days=last-Math.max(first,afterPrevious)+1;
+  if(days>0){
+   record.home.tickets.silver+=days*MEMBERSHIPS[membership.id].silver;
+   membership.lastGiftDay=lastEligible;
+  }
+ }
+ return record.home;
 }
 export function homeAction(game:Game,p:Player,msg:Record<string,unknown>){
  if(p.room)return game.fail(p,'홈에서 이용해 주세요.');
  const record=game.community.record(p),home=homeState(game,p);
- if(msg.type==='tutorialComplete'){
+ if(msg.type==='buyTicket'){
+  const ticket=msg.ticket;
+  if(ticket!=='mini'&&!isMatchTier(ticket))return game.fail(p,'티켓을 선택해 주세요.');
+  const price=ticket==='mini'?MINI_TICKET_PRICE:MATCH_TIERS[ticket].price;
+  if((record.store.revision??0)!==msg.revision)return game.fail(p,'잔액을 새로고침한 뒤 다시 시도해 주세요.');
+  if(p.coins<price)return game.fail(p,'골드가 부족해요.');
+  changeCoins(game,p,-price);
+  home.tickets![ticket]++;
+  record.store.revision=(record.store.revision??0)+1;
+ }else if(msg.type==='claimDaily'){
+  const quest=DAILY_QUESTS.find(q=>q.id===msg.id),day=dailyProgress(home);
+  if(!quest||msg.day!==day.day||day[quest.id]<quest.target||home.claimedQuests?.includes(quest.id))return game.fail(p,'받을 수 있는 퀘스트 보상이 없어요.');
+  (home.claimedQuests??=[]).push(quest.id);
+  changeCoins(game,p,quest.id==='matches'?500:200);
+  home.tickets![quest.id==='matches'?'silver':'mini']++;
+ }else if(msg.type==='tutorialComplete'){
   if(!p.accountId)return game.fail(p,'계정 로그인 후 튜토리얼을 완료해 주세요.');
   home.tutorialCompletedAt??=Date.now();
  }else if(msg.type==='homeSave'){
@@ -28,4 +60,13 @@ export function homeAction(game:Game,p:Player,msg:Record<string,unknown>){
   game.send(p.socket,{type:'homeVisit',home:{ownerId,ownerName:owner.name,background:owner.store.background,placements:owner.home?.placements??[]}});return;
  }
  game.community.send(p);
+}
+
+export function changeCoins(game:Game,p:Player,delta:number){
+ p.coins+=delta;
+ if(p.accountId){
+  const account=[...game.accounts.values()].find(account=>account.id===p.accountId);
+  if(account)account.coins=p.coins;
+  for(const session of game.sessions.values())if(session.accountId===p.accountId)session.coins=p.coins;
+ }
 }

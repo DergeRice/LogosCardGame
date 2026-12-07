@@ -22,7 +22,19 @@ export function FlightPanel({data,connected,myId,send,onBack}:Props){
  useEffect(()=>{let active=true;Promise.all([preloadFlightArt(),preloadFlightAudio()]).then(()=>{if(active)setReady(true)}).catch(()=>{if(active)setReady(true)});return()=>{active=false;};},[]);
  useEffect(()=>{if(connected)resendPendingFlight(myId,sendRef.current);},[connected,myId]);
  const finish=(value:LocalFlightRun)=>{if(submitted.current.has(value.id))return;submitted.current.add(value.id);runRef.current=null;setRun(null);setFinished({id:value.id,score:value.score});const submission={runId:value.id,steps:value.steps};savePendingFlight(myId,submission);if(connected)sendRef.current('flightSubmit',submission);};
- const start=()=>{if(!connected||pendingFlight(myId))return;prepareFlightAudio();const next=startLocalFlight();runRef.current=next;setRun(next);setFinished(null);setCue(null);setSpeedUpAt(undefined);planeRef.current=.5;setPlaneX(.5);void playFlightAudioSequence([FLIGHT_VERBS[next.verbIndex].base]);};
+ const awaiting=useRef<string|null>(null);
+ const begin=(id:string)=>{const next={...startLocalFlight(),id};runRef.current=next;setRun(next);setFinished(null);setCue(null);setSpeedUpAt(undefined);planeRef.current=.5;setPlaneX(.5);void playFlightAudioSequence([FLIGHT_VERBS[next.verbIndex].base]);};
+ const beginRef=useRef(begin);beginRef.current=begin;
+ useEffect(()=>{
+  const accepted=(event:Event)=>{const id=(event as CustomEvent<string>).detail;if(awaiting.current!==id)return;awaiting.current=null;beginRef.current(id);};
+  addEventListener('logos-flight-permit',accepted);return()=>removeEventListener('logos-flight-permit',accepted);
+ },[]);
+ const start=()=>{
+  if(!connected||pendingFlight(myId)||runRef.current)return;
+  prepareFlightAudio();
+  const id=awaiting.current??crypto.randomUUID();
+  if(send('flightPermit',{runId:id}))awaiting.current=id;
+ };
  useEffect(()=>{if(!run)return;const now=Date.now();if(now>=run.endsAt){finish(run);return;}
   if(run.gameOverAt!==undefined){const timer=window.setTimeout(()=>finish(run),Math.max(0,run.gameOverAt+1700-now));return()=>clearTimeout(timer);}
   const id=run.challenge.id,timer=window.setTimeout(()=>{const current=runRef.current;if(!current||current.id!==run.id||current.challenge.id!==id||Date.now()>=current.endsAt)return;

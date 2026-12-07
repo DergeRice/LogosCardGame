@@ -8,11 +8,12 @@ import {AuditStore} from './audit-store.js';
 import {adminAuthorized} from '../server/audit.js';
 import {verifyAppleCredential} from '../server/appleAuth.js';
 import {verifyLevelPlayCallback} from '../server/levelPlayCallback.js';
+import {isMembership} from '../shared/commerce.js';
 import {playAccessToken,verifyPlayPurchase,consumePlayPurchase} from '../server/googlePlayPurchase.js';
 import {COSMETICS,defaultHubSave,diamondPack} from '../shared/store.js';
 import {kstDay,validKstDay} from '../server/userStats.js';
 import {MAX_FLIGHT_SUBMISSION_BYTES,socketMessageAllowed,socketMessageCost} from '../shared/socketLimits.js';
-interface Env { GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
+interface Env { PLAY_MEMBERSHIPS_ENABLED?:string;GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
 type Attachment={googleReturn?:{identity:{sub:string;name?:string};expires:number};appleNonce?:{value:string;expires:number;audience:string};googleNonce?:{value:string;expires:number};id?:string;opened:number;tokens:number;at:number};
 type Player=ReturnType<Game['newPlayer']>;
 const bounded=(v:string,def:number,min:number,max:number)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):def;
@@ -27,7 +28,7 @@ export default {
    if(callback?.ticket==='a4c9d2e81b7f4036a57c912e2f04b830'&&!url.searchParams.has('dynamicUserId'))return new Response(`${callback.eventId}:OK`);
    return env.BATTLE.getByName('public-arena-v1').fetch(request);
   }
-  if(url.pathname.startsWith('/admin/logs')||url.pathname==='/admin/accounts'||url.pathname==='/admin/grants/super'||(url.pathname==='/admin/grants/gold'||url.pathname==='/admin/grants/test-friends'||url.pathname==='/admin/grants/items')){
+  if(url.pathname==='/admin/grants/membership'||url.pathname.startsWith('/admin/logs')||url.pathname==='/admin/accounts'||url.pathname==='/admin/grants/super'||(url.pathname==='/admin/grants/gold'||url.pathname==='/admin/grants/test-friends'||url.pathname==='/admin/grants/items')){
    const origin=request.headers.get('Origin'),allowed=!origin||env.ALLOWED_ORIGINS.split(',').includes(origin);
    const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin'});
    if(origin&&allowed){headers.set('Access-Control-Allow-Origin',origin);headers.set('Access-Control-Allow-Headers','Authorization,Content-Type');headers.set('Access-Control-Allow-Methods','GET,POST,OPTIONS');}
@@ -59,7 +60,7 @@ export class BattleArena extends DurableObject<Env>{
  constructor(ctx:DurableObjectState,env:Env){
   super(ctx,env);
   this.audit=new AuditStore(ctx.storage.sql,env.CAPTURE_DIAGNOSTICS==='1');
-  this.game=new Game({adRewardsEnabled:Boolean(env.LEVELPLAY_S2S_PRIVATE_KEY),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
+  this.game=new Game({ticketEconomy:true,membershipSales:env.PLAY_MEMBERSHIPS_ENABLED==='1',adRewardsEnabled:Boolean(env.LEVELPLAY_S2S_PRIVATE_KEY),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
   ctx.blockConcurrencyWhile(async()=>{
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY,value TEXT NOT NULL)');
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS connections (ip TEXT PRIMARY KEY,count INTEGER NOT NULL,expires INTEGER NOT NULL)');
@@ -168,6 +169,21 @@ export class BattleArena extends DurableObject<Env>{
    if(request.method!=='POST')return new Response('POST required',{status:405});const text=await request.text();if(text.length>4096)return new Response('Too large',{status:413});
    try{const body=JSON.parse(text);return await this.serial(()=>{try{return Response.json(this.game.community.grantItems(body.name,body.items,body.grantId,body.playerId));}catch(error){return Response.json({error:error instanceof Error?error.message:'지급 실패'},{status:400});}});}catch(error){return Response.json({error:error instanceof Error?error.message:'지급 실패'},{status:400});}
   }
+  if(url.pathname==='/admin/grants/membership'){
+   if(!adminAuthorized(request.headers.get('Authorization'),this.env.ADMIN_LOG_TOKEN))return new Response('Unauthorized',{status:401});
+   if(request.method!=='POST')return new Response('GET not supported',{status:405});
+   const raw=await request.text();
+   if(raw.length>1024)return new Response('Too large',{status:413});
+   try{
+    const {accountId,orderId}=JSON.parse(raw);
+    if(typeof accountId!=='string'||typeof orderId!=='string'||!/^[-A-Za-z0-9_]{4,64}$/.test(orderId))throw Error('Invalid account or order');
+    return await this.serial(()=>{
+     const grantId='grammar-card:'+orderId;
+     if([...this.game.community.records.values()].some(r=>r.id!==accountId&&r.grants?.includes(grantId)))throw Error('Order already redeemed');
+     return Response.json(this.game.community.grantMembership(accountId,'membership_naro',183,grantId));
+    });
+   }catch(error){return Response.json({error:error instanceof Error?error.message:'Grant failed'},{status:400});}
+  }
   if(new URL(request.url).pathname==='/admin/grants/gold'){
    if(!adminAuthorized(request.headers.get('Authorization'),this.env.ADMIN_LOG_TOKEN))return Response.json({error:'관리자 인증 필요'},{status:401});
    if(request.method!=='POST')return new Response('POST required',{status:405});const text=await request.text();if(text.length>1024)return new Response('Too large',{status:413});
@@ -251,20 +267,22 @@ export class BattleArena extends DurableObject<Env>{
       if(!p.accountId)throw Error('구매 전 Google 계정으로 로그인해 주세요.');
       if(p.room)throw Error('상점은 홈에서 이용해 주세요.');
       const productId=typeof msg.productId==='string'?msg.productId:'',purchaseToken=typeof msg.purchaseToken==='string'?msg.purchaseToken:'',requestId=typeof msg.requestId==='string'?msg.requestId:'';
-      const pack=diamondPack(productId);
-      if(!pack||purchaseToken.length<8||purchaseToken.length>4096||!requestId||requestId.length>80)throw Error('구매 정보가 잘못됐어요.');
+      const pack=diamondPack(productId),plan=isMembership(productId)?productId:null;
+      if((!pack&&!plan)||purchaseToken.length<8||purchaseToken.length>4096||!requestId||requestId.length>80)throw Error('구매 정보가 잘못됐어요.');
       const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(purchaseToken))),b=>b.toString(16).padStart(2,'0')).join('');
       const prior=this.ctx.storage.sql.exec<{account_id:string;product_id:string}>('SELECT account_id,product_id FROM iap_events WHERE token_hash=?',hash).toArray()[0];
       if(prior){if(prior.account_id!==p.accountId||prior.product_id!==productId)throw Error('이미 다른 계정에서 처리한 구매예요.');
-       this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:pack.amount,duplicate:true});
+       this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:pack?.amount??0,membership:plan,duplicate:true});
        this.ctx.waitUntil(playAccessToken(this.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON).then(token=>consumePlayPurchase(token,productId,purchaseToken)).catch(()=>{}));
       }else{
+       if(plan&&!this.game.membershipSales)throw Error('멤버십 판매 준비 중이에요.');
        const verified=await verifyPlayPurchase(this.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON,productId,purchaseToken,p.accountId);
        const record=this.game.community.record(p);
        if(record.store.diamonds>100_000_000-verified.amount)throw Error('다이아몬드 보유 한도를 초과했어요.');
-       record.store.diamonds+=verified.amount;record.store.revision=(record.store.revision??0)+1;
+       if(plan)this.game.community.grantMembership(p.accountId,plan,30);
+       else record.store.diamonds+=verified.amount;record.store.revision=(record.store.revision??0)+1;
        this.pendingIapEvents.push({hash,account:p.accountId,product:productId,at:Date.now()});
-       this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:verified.amount,duplicate:false});
+       this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:verified.amount,membership:plan,duplicate:false});
        // serial() flushes the credit and token ledger in one SQLite transaction.
        this.outbox?.push(()=>this.ctx.waitUntil(consumePlayPurchase(verified.accessToken,productId,purchaseToken).catch(()=>{})));
       }

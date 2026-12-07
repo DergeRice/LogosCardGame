@@ -1,3 +1,4 @@
+import {isMembership} from '../shared/commerce.js';
 import {diamondPack} from '../shared/store.js';
 
 type Credentials={client_email:string;private_key:string};
@@ -22,7 +23,7 @@ export async function playAccessToken(secret:string):Promise<string>{
 
 export async function verifyPlayPurchase(secret:string,productId:string,purchaseToken:string,accountId:string){
  const pack=diamondPack(productId);
- if(!pack||!purchaseToken||purchaseToken.length>4096)throw Error('유효한 상품 또는 구매 토큰이 아니에요.');
+ if((!pack&&!isMembership(productId))||!purchaseToken||purchaseToken.length>4096)throw Error('유효한 상품 또는 구매 토큰이 아니에요.');
  const accessToken=await playAccessToken(secret);
  const packageName='com.baragames.logoscardgame';
  const response=await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/productsv2/tokens/${encodeURIComponent(purchaseToken)}`,{headers:{authorization:`Bearer ${accessToken}`}});
@@ -31,7 +32,7 @@ export async function verifyPlayPurchase(secret:string,productId:string,purchase
  const expectedAccount=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(accountId))),b=>b.toString(16).padStart(2,'0')).join('');
  const line=purchase.productLineItem;
  if(purchase.purchaseStateContext?.purchaseState!=='PURCHASED'||!purchase.purchaseCompletionTime||purchase.obfuscatedExternalAccountId!==expectedAccount||line?.length!==1||line[0].productId!==productId||line[0].productOfferDetails?.purchaseOptionId!=='standard'||line[0].productOfferDetails?.quantity!==1||line[0].productOfferDetails?.consumptionState!=='CONSUMPTION_STATE_YET_TO_BE_CONSUMED')throw Error('구매 상태, 계정 또는 상품 정보가 일치하지 않아요.');
- return {accessToken,amount:pack.amount};
+ return {accessToken,amount:pack?.amount??0};
 }
 
 export async function consumePlayPurchase(accessToken:string,productId:string,purchaseToken:string):Promise<void>{

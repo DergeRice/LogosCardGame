@@ -107,18 +107,33 @@ function guestName() {
  const name=saved&&saved.length<=16?saved:randomGuestName();sessionStorage.setItem('logos-name',name);return name;
 }
 function ViewportPage({children}:{children:React.ReactNode}){useGameViewport();return children;}
+function useEntryAssets(){
+ const [cardLoad,setCardLoad]=useState(()=>({percent:localStorage.getItem('logos-assets-ready')===BUILD_VERSION?100:0,ready:localStorage.getItem('logos-assets-ready')===BUILD_VERSION,failed:0}));
+ useEffect(()=>{
+  if(cardLoad.ready)return;
+  let active=true,finishTimer:ReturnType<typeof setTimeout>|undefined;
+  const groups={cards:{done:0,total:CARD_FACE_URLS.length},art:{done:0,total:GAME_ASSET_URLS.length}};
+  const progress=(key:keyof typeof groups,done:number,total:number)=>{groups[key]={done,total};const all=Object.values(groups),percent=Math.min(99,Math.floor(all.reduce((n,g)=>n+g.done,0)/all.reduce((n,g)=>n+g.total,0)*100));if(active)setCardLoad(old=>({...old,percent:Math.max(old.percent,percent)}))};
+  void Promise.all([preloadCardFaces((done,total)=>progress('cards',done,total)),preloadGameAssets((done,total)=>progress('art',done,total))]).then(([cards,art])=>{
+   if(!active)return;const failed=cards.failed+art.failed;setCardLoad(old=>({...old,percent:failed?Math.min(99,old.percent):100,failed}));
+   if(!failed)finishTimer=setTimeout(()=>{if(active){localStorage.setItem('logos-assets-ready',BUILD_VERSION);setCardLoad(old=>({...old,ready:true}));}},500);
+  });return()=>{active=false;clearTimeout(finishTimer)};
+ },[]);
+ return cardLoad;
+}
 function GameEntry({practice=false}:{practice?:boolean}){
  const [entered,setEntered]=useState(()=>Boolean(localStorage.getItem('logos-account-token'))||(!new URLSearchParams(location.search).has('intro')&&sessionStorage.getItem('logos-entry')==='guest'));
+ const loading=useEntryAssets();
  const [departing,setDeparting]=useState(false);
  const finishEntry=()=>{setDeparting(true);setTimeout(()=>setEntered(true),580);};
  const onGuest=()=>{sessionStorage.setItem('logos-entry','guest');const saved=localStorage.getItem('logos-guest-name');if(saved)sessionStorage.setItem('logos-name',saved);finishEntry();};
- return entered?(practice?<ViewportPage><PracticeMode/></ViewportPage>:<App/>):<ViewportPage><LoginLanding onGuest={onGuest} departing={departing}/></ViewportPage>;
+ return entered&&loading.ready?(practice?<ViewportPage><PracticeMode/></ViewportPage>:<App/>):<ViewportPage><LoginLanding onGuest={onGuest} departing={departing} loading={loading} restoring={entered}/></ViewportPage>;
 }
 function App() {
  const [name, setName] = useState(guestName);
  const [connected, setConnected] = useState(false), [status, setStatus] = useState('연결 준비 중');
  const [room, setRoom] = useState<RoomView | null>(null), roomRef = useRef<RoomView | null>(null);
- const [aiSetting,setAiSetting]=useState<Difficulty>(()=>{const value=localStorage.getItem('logos-ai-difficulty');return value==='easy'||value==='hard'||value==='veryHard'?value:'normal'});
+
  const [profile, setProfile] = useState({avatar:'pronoun' as Kind, rating:1000, points:0, coins:0});
  const [rankings,setRankings]=useState<Record<number,RankedPeer[]>>({});
  const [nicknameResult,setNicknameResult]=useState<NicknameResult|null>(null);
@@ -138,11 +153,12 @@ function App() {
  const [pending, setPending] = useState(false), pendingAt = useRef(0), pendingId=useRef<string|null>(null), uiActions=useRef<string[]>([]), recalling=useRef<string[]>([]), selectedLive=useRef<string[]>([]), uiContext=useRef<Record<string,unknown>>({});
  const socketRef = useRef<WebSocket | null>(null);
  const [notice, setNotice] = useState('');
- const [cardLoad,setCardLoad]=useState(()=>({percent:localStorage.getItem('logos-assets-ready')===BUILD_VERSION?100:0,ready:localStorage.getItem('logos-assets-ready')===BUILD_VERSION,failed:0}));
+
  const [rooms,setRooms]=useState<RoomListing[]>([]),[roomBrowserOpen,setRoomBrowserOpen]=useState(false);
  const lastEvent = useRef('');
  const [correct,setCorrect]=useState<ScoreReveal|null>(null);
  const [exampleVoice,setExampleVoice]=useState(localStorage.getItem('logos-example-voice')!=='off');
+ useEffect(()=>{if(exampleVoice)void preloadSentenceVoice();},[exampleVoice]);
  const [example,setExample]=useState<SentenceExample|null>(null);
  const exampleShown=useRef('');
  const [failedJudgment,setFailedJudgment]=useState<{id:string;reason:string}|null>(null);
@@ -190,17 +206,7 @@ function App() {
   if(document.fullscreenElement||doc.webkitFullscreenElement){await exitGameFullscreen();return;}
   await enterGameFullscreen();
  }
- useEffect(()=>{
-  if(cardLoad.ready)return;
-  let active=true,finishTimer:ReturnType<typeof setTimeout>|undefined;
-  const groups={cards:{done:0,total:CARD_FACE_URLS.length},art:{done:0,total:GAME_ASSET_URLS.length}};
-  const progress=(key:keyof typeof groups,done:number,total:number)=>{groups[key]={done,total};const all=Object.values(groups),percent=Math.min(99,Math.floor(all.reduce((n,g)=>n+g.done,0)/all.reduce((n,g)=>n+g.total,0)*100));if(active)setCardLoad(old=>({...old,percent:Math.max(old.percent,percent)}))};
-  if(exampleVoice)void preloadSentenceVoice();
-  void Promise.all([preloadCardFaces((done,total)=>progress('cards',done,total)),preloadGameAssets((done,total)=>progress('art',done,total))]).then(([cards,art])=>{
-   if(!active)return;const failed=cards.failed+art.failed;setCardLoad(old=>({...old,percent:failed?Math.min(99,old.percent):100,failed}));
-   if(!failed)finishTimer=setTimeout(()=>{if(active){localStorage.setItem('logos-assets-ready',BUILD_VERSION);setCardLoad(old=>({...old,ready:true}));}},500);
-  });return()=>{active=false;clearTimeout(finishTimer)};
- },[]);
+
  useEffect(() => { const t = setInterval(() => { setNow(Date.now() + offset.current); if (pendingAt.current && Date.now() - pendingAt.current > 6000) { setPending(false); pendingAt.current = 0; trace('submit_timeout',{code:'SUBMIT_TIMEOUT',requestId:pendingId.current??''});pendingId.current=null;submission.current=null;setError('제출 응답이 늦습니다. 다시 제출하거나 새로고침으로 복귀해 주세요.'); } }, 1000); return () => clearInterval(t); }, []);
  useEffect(() => {
   let stopped = false, retry: ReturnType<typeof setTimeout>, resumeCheck:ReturnType<typeof setTimeout>, attempts = 0, responseSerial=0, sessionPlayerId='';
@@ -219,6 +225,7 @@ function App() {
     if(msg.type==='homeVisit')window.dispatchEvent(new CustomEvent('logos-home-visit',{detail:msg.home}));
     if(msg.type==='community'){setCommunity(msg.community);setProfile(old=>({...old,coins:msg.community.store.gold}));}
     if(msg.type==='miniGameState')setMiniGame(msg.data);
+    if(msg.type==='flightPermit')window.dispatchEvent(new CustomEvent('logos-flight-permit',{detail:msg.runId}));
     if(msg.type==='flightState'){setFlight(msg.data);acknowledgePendingFlight(sessionPlayerId,msg.data?.lastSubmittedRunId);}
     if(msg.type==='seasonReset'){setProfile(old=>({...old,rating:msg.rating}));setRankings({});}
     if(msg.type==='storeResult')setStoreResult({requestId:msg.requestId,source:msg.source,box:msg.box,rewards:msg.rewards});
@@ -306,7 +313,7 @@ function App() {
  const playerRanks=new Map((room?.players??[]).slice().sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).map((player,index)=>[player.id,index+1]));
  const hasScore=Boolean(room?.players.some(player=>player.score!==0));
  const renderCard = (c: Card, style?: CSSProperties) => <button key={c.id} style={style} data-card-id={c.id} data-kind={c.kind} data-variant={c.variant??''} title={CATALOG[c.kind].name+' '+(['get2','get3','rob','exchange','protect','nothing'].includes(c.kind)?CATALOG[c.kind].example:effectLabel(c)||'카드당 1점')} className={'game-card '+CATALOG[c.kind].tone+(dealt.arriving.has(c.id)?' card-arriving':'')+(drag.preview?.id===c.id?' drag-source':'')+(drag.holdingId===c.id?' drag-holding':'')+(inspectMode?' inspect-mode':'')} aria-label={CATALOG[c.kind].name+(inspectMode?' 카드 확대':' 카드 선택')} disabled={(!interactionEnabled&&!inspectMode)||dealt.arriving.has(c.id)} draggable={false} onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()} onPointerDown={e=>{if(!inspectMode)drag.start(e,c.id,['get2','get3','rob','exchange','protect','nothing'].includes(c.kind));}} onClick={()=>{if(inspectMode){queueAction('card_inspect',c.id);setInspectCard(c);return;}drag.click(()=>['get2','get3','rob','exchange','protect','nothing'].includes(c.kind)?playSpecial(c):add(c.id));}}><Illustration kind={c.kind} card={c}/><CardLabel card={c}/></button>;
- if(!cardLoad.ready||cardLoad.failed)return <main className="card-preload-screen card-fill-loading"><PixiLoading progress={cardLoad.percent}/><strong className="loading-percent" role="progressbar" aria-label="리소스 로딩" aria-valuemin={0} aria-valuemax={100} aria-valuenow={cardLoad.percent}>{cardLoad.percent}%</strong><p className="loading-caption" role="status">{cardLoad.failed?'리소스를 모두 불러오지 못했어요':'리소스 불러오는 중'}</p>{cardLoad.failed>0&&<button className="primary preload-retry" onClick={()=>location.reload()}>다시 불러오기</button>}</main>;
+
  if(!community&&!room)return <main className="card-preload-screen card-fill-loading"><PixiLoading progress={100}/><p className="loading-caption" role="status">내 홈 불러오는 중 · {status}</p></main>;
  return <div className="shell" style={{'--equipped-board':`url(${JSON.stringify(COSMETICS.find(c=>c.id===(community?.store.board??'board-classic'))?.image??'/brand-ui/game-back.png')})` } as CSSProperties} data-fullscreen={fullscreen} data-viewport-height={Math.min(innerHeight,visualViewport?.height??innerHeight)}>
   <button className="settings-trigger" aria-label="설정 열기" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(open=>!open)}><AtlasIcon icon="settings"/></button>
@@ -315,7 +322,7 @@ function App() {
   {error && <div className="toast error" role="alert">{error}<button aria-label="알림 닫기" onClick={() => setError('')}>×</button></div>}
   {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
   {!room&&<InviteNotice data={community} send={send}/>}
-  {(!room||room.phase==='lobby') && <GameHub adTicket={adTicket} nicknameResult={nicknameResult} communityId={uuid} rankings={rankings} community={community} miniGame={miniGame} flight={flight} storeResult={storeResult} name={name} account={account} profile={profile} rooms={rooms} connected={connected} aiSetting={normalizeAIDifficulty(profile.rating,aiSetting)} onDifficulty={value=>{setAiSetting(value);localStorage.setItem('logos-ai-difficulty',value)}} onQuick={()=>{tone();if(matchMedia('(pointer:coarse)').matches)void enterGameFullscreen(true);sessionStorage.setItem('logos-entry','guest');send('quick',{difficulty:normalizeAIDifficulty(profile.rating,aiSetting)});}} send={send} onSettings={()=>setSettingsOpen(true)} onLogin={()=>setAuthMode('login')} onRegister={()=>setAuthMode('register')} onLogout={()=>send('logout')}/>}
+  {(!room||room.phase==='lobby') && <GameHub adTicket={adTicket} nicknameResult={nicknameResult} communityId={uuid} rankings={rankings} community={community} miniGame={miniGame} flight={flight} storeResult={storeResult} name={name} account={account} profile={profile} rooms={rooms} connected={connected} send={send} onSettings={()=>setSettingsOpen(true)} onLogin={()=>setAuthMode('login')} onRegister={()=>setAuthMode('register')} onLogout={()=>send('logout')}/>}
   {!room&&roomBrowserOpen&&<RoomBrowser rooms={rooms} connected={connected} onClose={()=>setRoomBrowserOpen(false)} send={send}/>}
   {room?.phase==='lobby'&&<RoomLobby community={community} room={room} connected={connected} send={send}/>}
   {authMode&&!room&&<div className="account-backdrop" onClick={()=>setAuthMode(null)}><form className="account-dialog" role="dialog" aria-label={authMode==='register'?'계정 만들기':'계정 로그인'} onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();send(authMode,{username:authName,password:authPassword});}}><h2>{authMode==='register'?'계정 만들기':'계정 로그인'}</h2><p>같은 계정으로 웹과 Unity 웹뷰에서 레이팅을 이어갑니다.</p><label htmlFor="account-name">아이디</label><input id="account-name" autoComplete="username" minLength={3} maxLength={16} value={authName} onChange={e=>setAuthName(e.target.value)} required/><label htmlFor="account-password">비밀번호</label><input id="account-password" type="password" autoComplete={authMode==='register'?'new-password':'current-password'} minLength={10} maxLength={128} value={authPassword} onChange={e=>setAuthPassword(e.target.value)} required/><div className="account-dialog-actions"><button type="button" onClick={()=>setAuthMode(null)}>취소</button><button className="primary" disabled={!connected} type="submit">{authMode==='register'?'만들고 연동':'로그인'}</button></div></form></div>}
