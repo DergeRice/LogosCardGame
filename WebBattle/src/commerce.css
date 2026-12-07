@@ -1,6 +1,7 @@
 
-.entry-preload{margin:auto;width:min(380px,92vw);display:grid;gap:.5rem;text-align:center;padding:12px;background:#fffc;border-radius:14px;color:#213e34}
-.entry-preload progress{width:100%;accent-color:#3f7358}
+.entry-preload{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#fffc;color:#213e34;font-variant-numeric:tabular-nums}
+.entry-preload progress{display:block;width:100%;min-width:0;accent-color:#3f7358}
+.entry-preload button{grid-column:1/-1}
 .session-quick{display:flex;align-items:center;border-radius:16px;background:#fff9;max-width:100%}
 .session-quick .hub-quick{flex:1}.session-quick>button:last-child{min-width:44px;padding:8px}.session-quick svg{width:24px;height:24px}
 .overlaid-hub{position:fixed;inset:0;display:grid;place-items:center;z-index:900;background:#17312688;padding:12px}
@@ -10,6 +11,12 @@
 .store-zones button[aria-pressed=true]{background:#315c46;color:white}
 .commerce-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
 .commerce-products article{padding:12px;background:#fffdf5;border:1px solid #c4d4bd;border-radius:14px}
-.commerce-products small{display:block}.physical-card-shop img{display:block;max-width:min(230px,100%);max-height:45dvh;object-fit:contain;margin:0 auto}
+.commerce-products small{display:block}
+.shop-ticket-art{display:block;width:100%;height:clamp(70px,15vw,125px);object-fit:contain}
+.match-ticket-art{width:26px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:5px}
+.physical-card-shop{width:min(880px,100%);padding:12px 16px}
+.physical-card-shop .physical-card-banner{display:block;clear:both;width:100%;max-height:calc(var(--game-height,100dvh) * .62);object-fit:contain;margin:0 auto}
+.physical-card-shop .store-zones{justify-content:center;margin-bottom:0}
 .hub-shop [hidden]{display:none!important}.room-ticket-rule{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.daily-quest button{grid-column:1/-1;justify-self:start}
-.login-landing .landing-cta-preloading{opacity:1;animation:none}
+.login-landing .landing-cta-preloading{opacity:1;animation:none;width:min(100%,520px);max-width:100%;min-width:0}
+@media(orientation:landscape) and (max-height:650px){.login-landing .landing-cta-preloading{flex:1 1 0;max-width:480px}}

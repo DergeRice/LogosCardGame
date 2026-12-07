@@ -78,7 +78,6 @@ import {CardViewer} from './CardViewer.js';
 import {MotionDiagnostics} from './MotionDiagnostics.js';
 import {RoomBrowser,RoomLobby} from './RoomPanels.js';
 import {AtlasIcon,NineSlicePanel} from './BrandSprites.js';
-import {PixiLoading} from './PixiLoading.js';
 import './brand-ui.css';
 
 function Illustration({ kind, card, className = '' }: { kind: Kind; card?: Card; className?: string }) {
@@ -131,7 +130,7 @@ function GameEntry({practice=false}:{practice?:boolean}){
 }
 function App() {
  const [name, setName] = useState(guestName);
- const [connected, setConnected] = useState(false), [status, setStatus] = useState('연결 준비 중');
+ const [connected, setConnected] = useState(false), [, setStatus] = useState('연결 준비 중');
  const [room, setRoom] = useState<RoomView | null>(null), roomRef = useRef<RoomView | null>(null);
 
  const [profile, setProfile] = useState({avatar:'pronoun' as Kind, rating:1000, points:0, coins:0});
@@ -314,7 +313,6 @@ function App() {
  const hasScore=Boolean(room?.players.some(player=>player.score!==0));
  const renderCard = (c: Card, style?: CSSProperties) => <button key={c.id} style={style} data-card-id={c.id} data-kind={c.kind} data-variant={c.variant??''} title={CATALOG[c.kind].name+' '+(['get2','get3','rob','exchange','protect','nothing'].includes(c.kind)?CATALOG[c.kind].example:effectLabel(c)||'카드당 1점')} className={'game-card '+CATALOG[c.kind].tone+(dealt.arriving.has(c.id)?' card-arriving':'')+(drag.preview?.id===c.id?' drag-source':'')+(drag.holdingId===c.id?' drag-holding':'')+(inspectMode?' inspect-mode':'')} aria-label={CATALOG[c.kind].name+(inspectMode?' 카드 확대':' 카드 선택')} disabled={(!interactionEnabled&&!inspectMode)||dealt.arriving.has(c.id)} draggable={false} onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()} onPointerDown={e=>{if(!inspectMode)drag.start(e,c.id,['get2','get3','rob','exchange','protect','nothing'].includes(c.kind));}} onClick={()=>{if(inspectMode){queueAction('card_inspect',c.id);setInspectCard(c);return;}drag.click(()=>['get2','get3','rob','exchange','protect','nothing'].includes(c.kind)?playSpecial(c):add(c.id));}}><Illustration kind={c.kind} card={c}/><CardLabel card={c}/></button>;
 
- if(!community&&!room)return <main className="card-preload-screen card-fill-loading"><PixiLoading progress={100}/><p className="loading-caption" role="status">내 홈 불러오는 중 · {status}</p></main>;
  return <div className="shell" style={{'--equipped-board':`url(${JSON.stringify(COSMETICS.find(c=>c.id===(community?.store.board??'board-classic'))?.image??'/brand-ui/game-back.png')})` } as CSSProperties} data-fullscreen={fullscreen} data-viewport-height={Math.min(innerHeight,visualViewport?.height??innerHeight)}>
   <button className="settings-trigger" aria-label="설정 열기" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(open=>!open)}><AtlasIcon icon="settings"/></button>
   {settingsOpen&&<GameSettings inGame={Boolean(room)} nickname={name} socket={socketRef.current} canLink={!room&&connected} onSurrender={room?.phase==='battle'?()=>{if(send('surrender')){setSettingsOpen(false);setEmoteOpen(false);}}:undefined} canSurrender={connected} uuid={uuid} account={account} provider={accountProvider} providers={linkedProviders} volume={volume} onVolume={value=>{setVolume(value);applySfxLevel(value);tone();}} showExamples={showExamples} onShowExamples={value=>{setShowExamples(value);setExampleVoice(value);localStorage.setItem('logos-show-examples',value?'on':'off');localStorage.setItem('logos-example-voice',value?'on':'off');}} onClose={()=>setSettingsOpen(false)} onLogout={()=>{if(send('logout'))setSettingsOpen(false)}}/>}
@@ -322,7 +320,7 @@ function App() {
   {error && <div className="toast error" role="alert">{error}<button aria-label="알림 닫기" onClick={() => setError('')}>×</button></div>}
   {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
   {!room&&<InviteNotice data={community} send={send}/>}
-  {(!room||room.phase==='lobby') && <GameHub adTicket={adTicket} nicknameResult={nicknameResult} communityId={uuid} rankings={rankings} community={community} miniGame={miniGame} flight={flight} storeResult={storeResult} name={name} account={account} profile={profile} rooms={rooms} connected={connected} send={send} onSettings={()=>setSettingsOpen(true)} onLogin={()=>setAuthMode('login')} onRegister={()=>setAuthMode('register')} onLogout={()=>send('logout')}/>}
+  {(!room||room.phase==='lobby') && <GameHub adTicket={adTicket} nicknameResult={nicknameResult} communityId={uuid} rankings={rankings} community={community} miniGame={miniGame} flight={flight} storeResult={storeResult} name={name} account={account} profile={profile} rooms={rooms} connected={connected&&Boolean(community)} send={send} onSettings={()=>setSettingsOpen(true)} onLogin={()=>setAuthMode('login')} onRegister={()=>setAuthMode('register')} onLogout={()=>send('logout')}/>}
   {!room&&roomBrowserOpen&&<RoomBrowser rooms={rooms} connected={connected} onClose={()=>setRoomBrowserOpen(false)} send={send}/>}
   {room?.phase==='lobby'&&<RoomLobby community={community} room={room} connected={connected} send={send}/>}
   {authMode&&!room&&<div className="account-backdrop" onClick={()=>setAuthMode(null)}><form className="account-dialog" role="dialog" aria-label={authMode==='register'?'계정 만들기':'계정 로그인'} onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();send(authMode,{username:authName,password:authPassword});}}><h2>{authMode==='register'?'계정 만들기':'계정 로그인'}</h2><p>같은 계정으로 웹과 Unity 웹뷰에서 레이팅을 이어갑니다.</p><label htmlFor="account-name">아이디</label><input id="account-name" autoComplete="username" minLength={3} maxLength={16} value={authName} onChange={e=>setAuthName(e.target.value)} required/><label htmlFor="account-password">비밀번호</label><input id="account-password" type="password" autoComplete={authMode==='register'?'new-password':'current-password'} minLength={10} maxLength={128} value={authPassword} onChange={e=>setAuthPassword(e.target.value)} required/><div className="account-dialog-actions"><button type="button" onClick={()=>setAuthMode(null)}>취소</button><button className="primary" disabled={!connected} type="submit">{authMode==='register'?'만들고 연동':'로그인'}</button></div></form></div>}

@@ -11,8 +11,8 @@ export function LoginLanding({onGuest,departing=false,loading,restoring=false}:{
    <h1 className="landing-visually-hidden">로고스 카드게임</h1>
    <div className={loading&&!loading.ready?"landing-cta landing-cta-preloading":"landing-cta"}>
     {loading&&!loading.ready?<div className="entry-preload" role="status">
-     <label htmlFor="entry-progress">{loading.failed?'리소스를 불러오지 못했어요.':'게임 리소스를 불러오는 중'} · {loading.percent}%</label>
-     <progress id="entry-progress" max={100} value={loading.percent}/>
+     <progress aria-label="리소스 로딩" max={100} value={loading.percent}/>
+     <span aria-hidden="true">{loading.percent}%</span>
      {!!loading.failed&&<button onClick={()=>location.reload()}>다시 불러오기</button>}
     </div>:!restoring&&<><p>어떤 방식으로 로그인할까요?</p><div className="entry-login-options" aria-label="로그인 방식">
      <AccountLoginButtons onSuccess={()=>{const url=new URL(location.href);url.searchParams.delete('intro');location.replace(url);}}/>
