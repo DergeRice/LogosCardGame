@@ -221,7 +221,6 @@ function App() {
     const msg = JSON.parse(event.data);
     if(msg.type==='nicknameResult'){setNicknameResult(msg);if(msg.ok){const oldName=sessionStorage.getItem('logos-name');if(msg.guest&&oldName){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(oldName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),stored=localStorage.getItem(oldKey);if(stored)localStorage.setItem(newKey,stored);}setName(msg.name);sessionStorage.setItem('logos-name',msg.name);if(msg.guest)localStorage.setItem('logos-guest-name',msg.name);setProfile(old=>({...old,coins:msg.coins}));setNotice('닉네임을 변경했어요.');}}
     if(msg.type==='ranking')setRankings(old=>({...old,[msg.tier]:msg.players}));
-    if(msg.type==='homeVisit')window.dispatchEvent(new CustomEvent('logos-home-visit',{detail:msg.home}));
     if(msg.type==='community'){setCommunity(msg.community);setProfile(old=>({...old,coins:msg.community.store.gold}));}
     if(msg.type==='miniGameState')setMiniGame(msg.data);
     if(msg.type==='flightPermit')window.dispatchEvent(new CustomEvent('logos-flight-permit',{detail:msg.runId}));

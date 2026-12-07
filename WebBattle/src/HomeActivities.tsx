@@ -1,31 +1,43 @@
 import {createPortal} from 'react-dom';
-import {useEffect,useState} from 'react';
-import {COSMETICS,type HubSave} from '../shared/store.js';
-import {DAILY_QUESTS,type HomePlacement,type HomeVisit} from '../shared/homeProgress.js';
+import {useState} from 'react';
+import {DAILY_QUESTS} from '../shared/homeProgress.js';
 import type {CommunityView} from '../shared/community.js';
 import './home-activities.css';
-type Props={community:CommunityView|null;account:string|null;save:HubSave;send:(type:string,data?:Record<string,unknown>)=>boolean;connected:boolean};
-export function HomeActivities({community,account,save,send,connected}:Props){
- const [panel,setPanel]=useState<'quests'|'house'|'learn'|null>(null),[placements,setPlacements]=useState<HomePlacement[]>([]),[selected,setSelected]=useState(''),[visit,setVisit]=useState<HomeVisit|null>(null),[dirty,setDirty]=useState(false);
- useEffect(()=>{if(!dirty)setPlacements(community?.home?.placements??[])},[community?.home?.placements,dirty]);
- useEffect(()=>{const receive=(event:Event)=>{const home=(event as CustomEvent<HomeVisit>).detail;setVisit(home);setPanel('house')};addEventListener('logos-home-visit',receive);return()=>removeEventListener('logos-home-visit',receive)},[]);
- useEffect(()=>{setDirty(false);setVisit(null);setSelected('')},[account]);
- const characters=COSMETICS.filter(c=>c.type==='character'&&save.owned.includes(c.id));
- const active=placements.find(item=>item.id===selected);
- const update=(next:HomePlacement[])=>{setPlacements(next);setDirty(true)};
- const background=COSMETICS.find(c=>c.id===(visit?.background??save.background));
- return <><div className="home-activities"><button disabled={!community?.home} aria-expanded={panel==='quests'} onClick={()=>setPanel('quests')}>일일 퀘스트 {DAILY_QUESTS.filter(q=>(community?.home?.daily?.[q.id]??0)>=q.target).length}/{DAILY_QUESTS.length}</button><button disabled={!community?.home} onClick={()=>{setVisit(null);setPanel('house')}}>내 집 꾸미기</button><button onClick={()=>setPanel('learn')}>학습모드</button></div>
- {panel&&createPortal(<div className="hub-modal-backdrop home-activity-backdrop"><section className="home-activity-panel" role="dialog" aria-modal="true" onKeyDown={event=>{if(event.key==='Escape')setPanel(null)}} aria-label={panel==='quests'?'일일 퀘스트':panel==='learn'?'학습모드':'하우징'}><button autoFocus onClick={()=>setPanel(null)}>닫기</button>
- {panel==='quests'&&<><h2>일일 퀘스트</h2><p>한국 시간 자정에 새로 시작해요.</p>{DAILY_QUESTS.map(quest=>{const count=Math.min(quest.target,community?.home?.daily?.[quest.id]??0);return <article className="daily-quest" key={quest.id}><b>{quest.label}</b><progress max={quest.target} value={count}/><span>{count}/{quest.target} </span><button disabled={!connected||count<quest.target||community?.home?.claimedQuests?.includes(quest.id)} onClick={()=>send('claimDaily',{id:quest.id,day:community?.home?.daily?.day})}>{community?.home?.claimedQuests?.includes(quest.id)?'받기 완료':`골드 ${quest.id==='matches'?500:200} + ${quest.id==='matches'?'실버':'미니게임'} 티켓 1장 받기`}</button></article>})}</>}
- {panel==='learn'&&<LearningMode/>}
- {panel==='house'&&<><h2>{visit?`${visit.ownerName}님의 집`:'나의 집'}</h2><div className="home-room-canvas" style={{backgroundImage:`url(${JSON.stringify(background?.image??'')})`}}>{(visit?.placements??placements).map(item=>{const art=COSMETICS.find(c=>c.id===item.itemId);return <button key={item.id} aria-label={`${art?.name??'캐릭터'} 배치 선택`} aria-pressed={selected===item.id} style={{left:`${item.x}%`,top:`${item.y}%`}} onClick={()=>!visit&&setSelected(item.id)}>{art&&<img src={art.image} alt={art.name} draggable={false}/>}</button>})}</div>
- {!visit&&<><label>배치할 캐릭터<select aria-label="배치할 캐릭터" onChange={e=>{if(!e.target.value)return;const id=crypto.randomUUID();update([...placements,{id,itemId:e.target.value,x:50,y:60}]);setSelected(id)}} value="" disabled={placements.length>=6||!account}><option value="">선택 (최대 6개)</option>{characters.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>{active&&<div className="home-placement-controls"><label>가로<input aria-label="가로 위치" type="range" min={5} max={95} value={active.x} onChange={e=>update(placements.map(item=>item.id===active.id?{...item,x:Number(e.target.value)}:item))}/></label><label>세로<input aria-label="세로 위치" type="range" min={10} max={90} value={active.y} onChange={e=>update(placements.map(item=>item.id===active.id?{...item,y:Number(e.target.value)}:item))}/></label><button onClick={()=>{update(placements.filter(item=>item.id!==active.id));setSelected('')}}>배치 해제</button></div>}<button disabled={!account||!connected||!dirty} onClick={()=>{if(send('homeSave',{placements}))setDirty(false)}}>배치 저장</button>{!account&&<p>계정을 연결하면 집을 저장할 수 있어요.</p>}<p>보유한 홈 배경과 캐릭터로 꾸밀 수 있어요. 가구와 제작 재화는 추후 추가됩니다.</p><p>목재 {community?.home?.materials?.wood??0} · 원단 {community?.home?.materials?.fabric??0} (획득·사용처 준비 중)</p><h3>친구 집 방문</h3>{community?.friends.map(friend=><button key={friend.id} disabled={!connected} onClick={()=>send('homeVisit',{ownerId:friend.id})}>{friend.name}님의 집</button>)}{!community?.friends.length&&<p>친구를 추가하면 집을 방문할 수 있어요.</p>}</>}{visit&&<button onClick={()=>setVisit(null)}>내 집으로 돌아가기</button>}</>}
- </section></div>,document.body)}</>;
-}
-type Book={id:string;title:string;words:{eng:string;kor:string}[]};
-function LearningMode(){
- const [books,setBooks]=useState<Book[]>([]),[error,setError]=useState(false),[bookId,setBookId]=useState(''),[index,setIndex]=useState(0),[revealed,setRevealed]=useState(false),[known,setKnown]=useState(0);
- useEffect(()=>{const controller=new AbortController();void fetch('/learning/logosvoca.json',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{setBooks(data.books);setBookId(data.books[0]?.id??'')}).catch(()=>{if(!controller.signal.aborted)setError(true)});return()=>controller.abort()},[]);
- const book=books.find(b=>b.id===bookId),word=book?.words[index];
- return <><h2>LogosVoca 학습모드</h2>{error?<p role="alert">단어장을 불러오지 못했어요. 창을 닫고 다시 열어 주세요.</p>:!books.length?<p>단어장을 불러오는 중…</p>:<><label>단어장<select aria-label="단어장" value={bookId} onChange={e=>{setBookId(e.target.value);setIndex(0);setKnown(0);setRevealed(false)}}>{books.map(b=><option key={b.id} value={b.id}>{b.title} ({b.words.length})</option>)}</select></label>{word?<><p>{index+1}/{book!.words.length} · 기억한 단어 {known}</p><div className="learning-word"><h3>{word.eng}</h3><button onClick={()=>setRevealed(true)} disabled={revealed}>뜻 보기</button>{revealed&&<p>{word.kor}</p>}</div><div className="home-learning-actions">{[false,true].map(ok=><button key={String(ok)} disabled={!revealed} onClick={()=>{if(ok)setKnown(n=>n+1);setIndex(n=>n+1);setRevealed(false)}}>{ok?'기억했어요':'다시 볼게요'}</button>)}</div></>:<><h3>학습 완료</h3><p>{book?.words.length}개 중 {known}개를 기억했어요.</p><button onClick={()=>{setIndex(0);setKnown(0);setRevealed(false)}}>다시 학습</button></>}</>}<small>LogosVoca 공개 단어장을 게임 안으로 가져왔어요. 기존 학생 계정과 학습 이력은 연동하지 않습니다.</small></>;
+
+type Props = {
+ community:CommunityView|null;
+ send:(type:string,data?:Record<string,unknown>)=>boolean;
+ connected:boolean;
+};
+
+export function HomeActivities({community,send,connected}:Props){
+ const [open,setOpen]=useState(false);
+ const daily=community?.home?.daily;
+ const completed=DAILY_QUESTS.filter(quest=>(daily?.[quest.id]??0)>=quest.target).length;
+ return <>
+  <button disabled={!daily} aria-expanded={open} onClick={()=>setOpen(true)}>
+   일일 퀘스트 {completed}/{DAILY_QUESTS.length}
+  </button>
+  {open&&createPortal(
+   <div className="hub-modal-backdrop home-activity-backdrop" onClick={()=>setOpen(false)}>
+    <section className="home-activity-panel" role="dialog" aria-modal="true" aria-label="일일 퀘스트"
+     onClick={event=>event.stopPropagation()} onKeyDown={event=>{if(event.key==='Escape')setOpen(false)}}>
+     <button autoFocus onClick={()=>setOpen(false)}>닫기</button>
+     <h2>일일 퀘스트</h2>
+     <p>한국 시간 자정에 새로 시작해요.</p>
+     {DAILY_QUESTS.map(quest=>{
+      const count=Math.min(quest.target,daily?.[quest.id]??0);
+      const claimed=community?.home?.claimedQuests?.includes(quest.id);
+      return <article className="daily-quest" key={quest.id}>
+       <b>{quest.label}</b><progress aria-label={quest.label} max={quest.target} value={count}/>
+       <span>{count}/{quest.target}</span>
+       <button disabled={!connected||count<quest.target||claimed}
+        onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>
+        {claimed?'받기 완료':`골드 ${quest.id==='matches'?500:200} + ${quest.id==='matches'?'실버':'미니게임'} 티켓 1장 받기`}
+       </button>
+      </article>;
+     })}
+    </section>
+   </div>,document.body)}
+ </>;
 }
