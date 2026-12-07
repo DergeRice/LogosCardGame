@@ -126,11 +126,11 @@ test('active days count distinct Korean calendar dates, not reconnects or play t
  assert.equal(snapshot(migrated).get('community:'+p.id)?.includes('playTimeMs'),false);
 });
 
-test('the November 15 KST season carries 40 percent with the requested floors',()=>{
- const boundary=Date.parse('2026-11-15T00:00:00+09:00');
+test('the December 1 KST monthly season carries 40 percent with the requested floors',()=>{
+ const boundary=Date.parse('2026-12-01T00:00:00+09:00');
  assert.equal(seasonAt(boundary-1).id,'2026-11-01');
- assert.equal(seasonAt(boundary).id,'2026-11-15');
- assert.equal(seasonAt(boundary+14*86400000).id,'2026-11-29');
+ assert.equal(seasonAt(boundary).id,'2026-12-01');
+ assert.equal(seasonAt(boundary+31*86400000).id,'2027-01-01');
  assert.equal(seasonStartingRating(2600),1040);
  assert.equal(seasonStartingRating(1200),1000);
  assert.equal(seasonStartingRating(999),900);
@@ -138,7 +138,7 @@ test('the November 15 KST season carries 40 percent with the requested floors',(
  high.rating=2600;low.rating=950;
  for(const p of [high,low]){const record=game.community.record(p);record.rating=p.rating;record.rankGames=3;record.seasonGames=2;}
  game.rankingSeasonId='2026-11-01';game.rollRankingSeason(boundary);
- assert.equal(game.rankingSeasonId,'2026-11-15');
+ assert.equal(game.rankingSeasonId,'2026-12-01');
  assert.equal(high.rating,1040);assert.equal(low.rating,900);
  assert.equal(game.community.records.get(high.id)?.ratingHistory?.[0].rating,2600);
  assert.equal(game.community.records.get(high.id)?.seasonGames,0);
@@ -150,7 +150,7 @@ test('mini-game season starts from zero and retains the previous best in profile
  game.community.miniStart(p);
  const progress=game.community.record(p).miniGame!;
  progress.run=undefined;progress.season='2026-11-01';progress.best=12;progress.plays=3;
- game.community.rollMiniSeason(Date.parse('2026-11-15T00:00:00+09:00'));
- assert.equal(progress.season,'2026-11-15');assert.equal(progress.best,0);
+ game.community.rollMiniSeason(Date.parse('2026-12-01T00:00:00+09:00'));
+ assert.equal(progress.season,'2026-12-01');assert.equal(progress.best,0);
  assert.deepEqual(progress.history.map(item=>[item.season,item.best,item.plays]),[['2026-11-01',12,3]]);
 });

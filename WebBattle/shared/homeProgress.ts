@@ -1,0 +1,11 @@
+export type DailyProgress={day:string;login:number;sentences:number;matches:number};
+export const DAILY_QUESTS=[{id:'login',label:'오늘 접속하기',target:1},{id:'sentences',label:'문장 3번 완성하기',target:3},{id:'matches',label:'대전 1회 완료하기',target:1}] as const;
+export type HomePlacement={id:string;itemId:string;x:number;y:number};
+export type HomeProgress={tutorialCompletedAt?:number;daily?:DailyProgress;placements?:HomePlacement[];materials?:{wood:number;fabric:number}};
+export type HomeVisit={ownerId:string;ownerName:string;background:string;placements:HomePlacement[]};
+export type SeasonReward={season:string;rating:number;rank:number|null;status:'awaiting-design'};
+export function koreanDay(now=Date.now()){return new Date(now+9*3600000).toISOString().slice(0,10);}
+export function dailyProgress(home:HomeProgress,now=Date.now()):DailyProgress{
+ const day=koreanDay(now);if(home.daily?.day!==day)home.daily={day,login:1,sentences:0,matches:0};
+ return home.daily!;
+}

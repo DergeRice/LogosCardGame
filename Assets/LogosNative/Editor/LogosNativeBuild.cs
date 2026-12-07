@@ -13,6 +13,10 @@ namespace Logos.Native.Editor
         public static void AndroidDeviceTest() => Build(false);
 
         private static void Build(bool appBundle) {
+            // Require an explicit release choice instead of silently disabling purchases.
+            var commerceMode=Environment.GetEnvironmentVariable("LOGOS_COMMERCE_ENABLED");
+            if(appBundle && commerceMode!="1" && commerceMode!="0")
+                throw new InvalidOperationException("Set LOGOS_COMMERCE_ENABLED=1 for the verified Play store, or explicitly set 0 for a release without purchases.");
             var settingsPath="Assets/LogosNative/Resources/LogosNativeSettings.json";
             var original=File.ReadAllText(settingsPath);
             var originalPlayerSettings=File.ReadAllBytes("ProjectSettings/ProjectSettings.asset");
@@ -27,7 +31,7 @@ namespace Logos.Native.Editor
                 var config=JsonUtility.FromJson<LogosCommerceBridge.Settings>(original);
                 config.levelPlayAppKey=Environment.GetEnvironmentVariable("LOGOS_LEVELPLAY_APP_KEY")??config.levelPlayAppKey;
                 config.rewardedAdUnitId=Environment.GetEnvironmentVariable("LOGOS_LEVELPLAY_REWARDED_ID")??config.rewardedAdUnitId;
-                config.commerceEnabled=Environment.GetEnvironmentVariable("LOGOS_COMMERCE_ENABLED")=="1";
+                config.commerceEnabled=commerceMode=="1";
                 File.WriteAllText(settingsPath,JsonUtility.ToJson(config));AssetDatabase.ImportAsset(settingsPath);
                 // Play-installed apps use Google's app-signing certificate, so a locally
                 // signed APK needs a separate package to preserve the installed app/data.

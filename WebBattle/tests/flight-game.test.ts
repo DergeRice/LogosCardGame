@@ -200,7 +200,7 @@ test('flight ends at exactly two minutes and the completed score is ranked',t=>{
  now=run.challenge.deadline-100;game.community.flightChoose(p,{runId:run.id,challengeId:run.challenge.id,side:answer(game,p.id)});
  run=view(messages).run!;assert.equal(run.score,30);now=run.startedAt+FLIGHT_ROUND_MS-1;game.community.flightStatus(p);assert.equal(view(messages).run?.score,30);
  now++;game.community.flightStatus(p);assert.equal(view(messages).run,undefined);assert.equal(view(messages).lastResult?.score,30);assert.equal(view(messages).bestScore,30);assert.equal(view(messages).ranking[0]?.score,30);
- const season=view(messages).season;now=Date.parse('2026-11-15T00:00:00+09:00');game.community.rollFlightSeason(now);game.community.flightStatus(p);assert.equal(view(messages).history.at(-1)?.season,season);assert.equal(view(messages).history.at(-1)?.bestScore,30);
+ const season=view(messages).season;now=Date.parse('2026-12-01T00:00:00+09:00');game.community.rollFlightSeason(now);game.community.flightStatus(p);assert.equal(view(messages).history.at(-1)?.season,season);assert.equal(view(messages).history.at(-1)?.bestScore,30);
 });
 
 test('a gate crossing the center lane costs one heart and cannot double-trigger',t=>{

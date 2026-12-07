@@ -216,6 +216,7 @@ function App() {
     const msg = JSON.parse(event.data);
     if(msg.type==='nicknameResult'){setNicknameResult(msg);if(msg.ok){const oldName=sessionStorage.getItem('logos-name');if(msg.guest&&oldName){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(oldName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),stored=localStorage.getItem(oldKey);if(stored)localStorage.setItem(newKey,stored);}setName(msg.name);sessionStorage.setItem('logos-name',msg.name);if(msg.guest)localStorage.setItem('logos-guest-name',msg.name);setProfile(old=>({...old,coins:msg.coins}));setNotice('닉네임을 변경했어요.');}}
     if(msg.type==='ranking')setRankings(old=>({...old,[msg.tier]:msg.players}));
+    if(msg.type==='homeVisit')window.dispatchEvent(new CustomEvent('logos-home-visit',{detail:msg.home}));
     if(msg.type==='community'){setCommunity(msg.community);setProfile(old=>({...old,coins:msg.community.store.gold}));}
     if(msg.type==='miniGameState')setMiniGame(msg.data);
     if(msg.type==='flightState'){setFlight(msg.data);acknowledgePendingFlight(sessionPlayerId,msg.data?.lastSubmittedRunId);}
@@ -249,7 +250,7 @@ function App() {
     if (msg.type === 'robView') { setRobPreview(msg); setStealId(''); setStealSource('hand'); }
     if (msg.type === 'exchangeView') { setExchangePreview(msg); setWantedId(''); }
     if (msg.type === 'exchangeResponse') setNotice(`${msg.fromName} 님의 답장: ${msg.reason}`);
-    if (msg.type === 'error') { recalling.current=[];setError(msg.message);if(!msg.requestId||msg.requestId===pendingId.current){pendingId.current=null;submission.current=null;setPending(false); pendingAt.current = 0;} }
+    if (msg.type === 'error') { window.dispatchEvent(new CustomEvent('logos-iap-error',{detail:msg})); recalling.current=[];setError(msg.message);if(!msg.requestId||msg.requestId===pendingId.current){pendingId.current=null;submission.current=null;setPending(false); pendingAt.current = 0;} }
     if (msg.type === 'ack'&&msg.requestId===pendingId.current) { pendingId.current=null;setPending(false); pendingAt.current = 0; setError(''); }
    };
    ws.onclose = ev => { clearInterval(heartbeat);heartbeats.delete(heartbeat);if(socketRef.current!==ws)return;clearTimeout(resumeCheck);setConnected(false); setPending(false); pendingAt.current = 0; if (stopped) return; if (ev.code === 4001) { setStatus('다른 창에서 이 세션을 사용 중이에요. 이 창을 새로고침하면 복귀합니다.'); return; } attempts++; setStatus('연결 끊김 · 자동으로 복귀 중'); retry = setTimeout(connect, Math.min(1000 * 2 ** Math.min(attempts, 3), 8000)); };

@@ -63,3 +63,6 @@ await window.LogosNative.request('rewarded', {box:'silver',rewardTicket});
 - 출력: `Builds/LogosCardGame-Unity.aab` (프로젝트 현재 versionCode + 1)
 
 설정은 `Resources/LogosNativeSettings.json`에 빌드 중 주입하고 finally에서 복구한다. `.p8`/서비스 계정 private key를 Unity Resources에 넣지 않는다.
+
+### 릴리스 빌드 주의 (2026-12-07)
+AAB 빌드는 LOGOS_COMMERCE_ENABLED를 반드시 1 또는 0으로 지정한다. 누락 시 빌드를 중단한다. 이미 준비된 결제를 쓰는 릴리스는 1을 사용하며, 0은 의도적으로 결제를 제외하는 빌드 전용이다. Resources JSON의 기본 false는 빌드가 끝나면 복원되는 개발 기본값이다.
