@@ -1,3 +1,4 @@
+import {CurrencyIcon} from './CurrencyIcon.js';
 import {dailyQuest,type DailyQuest} from '../shared/dailyQuests.js';
 import type {CommunityView} from '../shared/community.js';
 import './home-activities.css';
@@ -19,10 +20,12 @@ export function HomeActivities({community,send,connected}:Props){
       const count=Math.min(quest.target,daily?.progress[quest.id]??0);
       const claimed=daily?.claimed.includes(quest.id);
       const reward='gold' in quest.reward
-        ? quest.reward.gold.toLocaleString()+' 골드'
+        ? quest.reward.gold.toLocaleString()
         : (quest.reward.ticket==='silver'?'실버':'미니게임')+' 티켓 1장';
       return <article className="daily-quest" key={quest.id}>
-       <b>{quest.label}</b><span className="quest-reward">{reward}</span>
+       <b>{quest.label}</b><span className="quest-reward" aria-label={'gold' in quest.reward?reward+' 골드':undefined}>
+        {'gold' in quest.reward&&<CurrencyIcon currency="coin"/>}{reward}
+       </span>
        <div className="quest-progress"><progress aria-label={quest.label} max={quest.target} value={count}/><span>{count}/{quest.target}</span></div>
        <button aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')} disabled={!connected||count<quest.target||claimed}
         onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>

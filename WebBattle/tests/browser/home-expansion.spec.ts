@@ -14,8 +14,12 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   const quests=page.getByRole('region',{name:'일일 퀘스트'});
   await expect(quests.getByRole('progressbar')).toHaveCount(4);
   const cards=await quests.locator('article').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().top));
-  expect(cards[0]).toBe(cards[1]);
-  expect(cards[2]).toBeGreaterThan(cards[1]);
+  for(let i=1;i<cards.length;i++)expect(cards[i]).toBeGreaterThan(cards[i-1]);
+  const gold=quests.locator('.quest-reward .currency-coin');
+  await expect(gold).toHaveCount(2);
+  const walletCoin=await page.locator('.hub-wallet .currency-coin').getAttribute('src');
+  await expect(gold.first()).toHaveAttribute('src',walletCoin!);
+  await expect(page.locator('meta[name="darkreader-lock"]')).toHaveCount(1);
   await expect(quests.getByText('2/3')).toBeVisible();
   const dismiss=async(dialog:import('@playwright/test').Locator)=>{
    await expect(dialog).toBeVisible();
