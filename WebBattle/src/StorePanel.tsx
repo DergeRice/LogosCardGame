@@ -77,9 +77,18 @@ export function StorePanel({home,membershipSales,accountId,adTicket,adEnabled=fa
   const label=id==='mini'?'미니게임':MATCH_TIERS[id].label,price=id==='mini'?MINI_TICKET_PRICE:MATCH_TIERS[id].price;
   return <article key={id}>{id!=='mini'&&<img className="shop-ticket-art" src={`/shop/tickets/${id}.webp`} alt=""/>}<h3>{label} 티켓</h3><p>{home?.tickets?.[id]??0}장 보유</p><button disabled={!connected||!save||save.gold<price} onClick={()=>send('buyTicket',{ticket:id,revision:save?.revision??0})}>{price.toLocaleString()} 골드 · 1장 구매</button></article>;
  })}</div>}
- {zone==='memberships'&&<div className="commerce-products">{(Object.keys(MEMBERSHIPS) as MembershipId[]).map(id=>{
+ {zone==='memberships'&&<div className="commerce-products membership-products">{(Object.keys(MEMBERSHIPS) as MembershipId[]).map(id=>{
   const plan=MEMBERSHIPS[id],active=membership?.id===id&&membership.endAt>now,otherActive=membership&&membership.endAt>now&&membership.id!==id;
-  return <article key={id}><h3>{plan.label}</h3><p>30일 · 매일 실버 티켓 {plan.silver}장 · 광고 제거</p><p>자동 갱신 없음{active?` · ${new Date(membership.endAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}까지`:''}</p><button disabled={!membershipSales||!purchaseReady||!accountId||!connected||buying||pending||Boolean(otherActive)} onClick={()=>void buyDiamond({id})}>{plan.won.toLocaleString()}원</button>{(!membershipSales||!purchaseReady)&&<small>결제 준비 중</small>}</article>;
+  return <article key={id} aria-label={plan.label}>
+   <img className="membership-art" src={`/shop/memberships/${id.slice('membership_'.length)}.webp`} alt="" draggable={false}/>
+   <div className="membership-benefits">
+    <strong><img src="/shop/tickets/silver.webp" alt=""/>매일 실버 티켓 {plan.silver}장</strong>
+    <small>광고 제거 · 30일 · 자동 갱신 없음</small>
+    {active&&<small>{new Date(membership.endAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}까지 이용 중</small>}
+   </div>
+   <button disabled={!membershipSales||!purchaseReady||!accountId||!connected||buying||pending||Boolean(otherActive)} onClick={()=>void buyDiamond({id})}>{plan.won.toLocaleString('ko-KR')}원</button>
+   {(!membershipSales||!purchaseReady)&&<small>결제 준비 중</small>}
+  </article>;
  })}</div>}
  {physical&&createPortal(<div className="hub-modal-backdrop overlaid-hub" onClick={event=>{if(event.target===event.currentTarget)setPhysical(false)}}><section className="home-activity-panel physical-card-shop" onKeyDown={event=>{if(event.key==='Escape')setPhysical(false)}} role="dialog" aria-modal="true" aria-label="실물 그래머 카드"><img className="physical-card-banner" src="/shop/grammar-card-banner.webp" alt="그래머 카드 13,500원 · 나로 멤버십 6개월 증정"/>
  {!nativePlatform()&&<p>구매 후 <a href="/support.html">고객지원</a>으로 구매 증빙을 보내 주세요.</p>}

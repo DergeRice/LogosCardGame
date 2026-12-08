@@ -74,6 +74,12 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   const tabs=page.getByRole('tablist',{name:'상점 상품'});
   await expect(tabs.getByRole('tab')).toHaveText(['멤버십','박스','재화','티켓','교환소']);
   await expect(tabs.getByRole('tab',{name:'멤버십'})).toHaveAttribute('aria-selected','true');
+  for(const [name,tickets,price] of [['나로',1,'5,900원'],['두두',5,'12,900원'],['코리쉬',20,'23,900원']] as const){
+   const plan=page.getByRole('article',{name:name+' 멤버십'});
+   await expect(plan.getByText(`매일 실버 티켓 ${tickets}장`)).toBeVisible();
+   await expect(plan.getByRole('button',{name:price})).toBeVisible();
+   await expect.poll(()=>plan.locator('.membership-art').evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
+  }
   await page.screenshot({path:info.outputPath('shop.png'),animations:'disabled'});
   await page.getByRole('button',{name:'실물 그래머 카드 상품 보기'}).click();
   const popup=page.getByRole('dialog',{name:'실물 그래머 카드'});
