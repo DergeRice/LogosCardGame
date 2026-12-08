@@ -35,11 +35,13 @@ export function snapshot(game:Game):Map<string,string>{
  for(const [id,r]of game.community.records)records.set('community:'+id,JSON.stringify(r));
  records.set('user-stats:since',String(game.userStatsSince));
  records.set('ranking-season:id',game.rankingSeasonId);
+ if(game.welcomeRewardBackfillDone)records.set('welcome-reward-backfill','1');
  for(const [day,stats]of game.userStats)records.set('user-stats:'+day,JSON.stringify(stats));
  return records;
 }
 export function restore(game:Game,records:Map<string,string>):Map<string,Player>{
  game.community.records.clear();game.community.invites.clear();game.rooms.clear();game.sessions.clear();game.accounts.clear();game.accountSessions.clear();game.userStats.clear();const players=new Map<string,Player>();
+ game.welcomeRewardBackfillDone=records.get('welcome-reward-backfill')==='1';
  for(const [key,json] of records){
   if(key==='user-stats:since'){const since=Number(json);if(Number.isFinite(since)&&since>0)game.userStatsSince=since;}
   else if(key==='ranking-season:id'&&/^\d{4}-\d{2}-\d{2}$/.test(json))game.rankingSeasonId=json;

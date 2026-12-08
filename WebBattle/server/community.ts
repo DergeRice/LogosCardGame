@@ -1,5 +1,5 @@
 import {advanceQuest} from './dailyQuests.js';
-import {isMembership,type MembershipId} from '../shared/commerce.js';
+import {emptyTickets,isMembership,type MembershipId} from '../shared/commerce.js';
 import {homeState} from './homeProgress.js';
 import type {HomeProgress,SeasonReward} from '../shared/homeProgress.js';
 import {FREE_BOX_INTERVALS,type FreeBox} from '../shared/freeBoxes.js';
@@ -19,13 +19,22 @@ import {FLIGHT_VERBS} from './flightWords.js';
 import {kstDay} from './userStats.js';
 type Player=ReturnType<Game['newPlayer']>;
 export type AdTicket={id:string;box:AdBox;day:string;expiresAt:number;eventId?:string;result?:StoreResult};
-export type CommunityRecord={flightPermit?:{id:string;at:number};home?:HomeProgress;seasonRewards?:SeasonReward[];adTicket?:AdTicket;superUser?:boolean;superCatalogSize?:number;nicknameChanges?:{requestId:string;name:string;cost:number}[];id:string;name:string;avatar:Player['avatar'];friends:string[];incoming:string[];store:HubSave;results:StoreResult[];lastRequest?:number;rankGames?:number;seasonGames?:number;gamesPlayed?:number;activeDays?:number;lastActiveDay?:string;rating?:number;ratingHistory?:{season:string;rating:number;rank:number|null;games:number}[];miniGame?:MiniGameProgress;flight?:FlightProgress;grants?:string[]};
+export type CommunityRecord={welcomeRewardGranted?:boolean;flightPermit?:{id:string;at:number};home?:HomeProgress;seasonRewards?:SeasonReward[];adTicket?:AdTicket;superUser?:boolean;superCatalogSize?:number;nicknameChanges?:{requestId:string;name:string;cost:number}[];id:string;name:string;avatar:Player['avatar'];friends:string[];incoming:string[];store:HubSave;results:StoreResult[];lastRequest?:number;rankGames?:number;seasonGames?:number;gamesPlayed?:number;activeDays?:number;lastActiveDay?:string;rating?:number;ratingHistory?:{season:string;rating:number;rank:number|null;games:number}[];miniGame?:MiniGameProgress;flight?:FlightProgress;grants?:string[]};
 export type CommunityInvite=Invitation & {to:string};
 export class Community {
  records=new Map<string,CommunityRecord>();invites=new Map<string,CommunityInvite>();
  constructor(private game:Game){}
- id(p:Player){return p.accountId??p.id;}
- record(p:Player){const id=this.id(p);let record=this.records.get(id);if(!record){const initial=defaultHubSave();initial.profile=p.profileId??BASIC_PROFILES[randomInt(BASIC_PROFILES.length)].id;initial.gold=0;initial.diamonds=0;record={id,name:p.name,avatar:p.avatar,friends:[],incoming:[],store:initial,results:[]};this.records.set(id,record);}delete (record as CommunityRecord&{playTimeMs?:number}).playTimeMs;migrateProfiles(record.store,id);record.store.board??='board-classic';record.store.emote??='emote-hello';migrateEmoteCatalog(record.store);if(!record.store.owned.includes('board-classic'))record.store.owned.push('board-classic');if(record.superUser&&record.superCatalogSize!==COSMETICS.length){record.store.owned=[...new Set([...record.store.owned,...COSMETICS.map(c=>c.id)])];record.superCatalogSize=COSMETICS.length;}record.rating=p.rating;record.name=p.name;record.avatar=p.avatar;return record;}
+ id(p:Pick<Player,'id'|'accountId'>){return p.accountId??p.id;}
+ record(p:Pick<Player,'id'|'accountId'|'name'|'avatar'|'profileId'|'rating'>){const id=this.id(p);let record=this.records.get(id);if(!record){const initial=defaultHubSave();initial.profile=p.profileId??BASIC_PROFILES[randomInt(BASIC_PROFILES.length)].id;initial.gold=0;initial.diamonds=0;record={id,name:p.name,avatar:p.avatar,friends:[],incoming:[],store:initial,results:[]};this.records.set(id,record);}delete (record as CommunityRecord&{playTimeMs?:number}).playTimeMs;migrateProfiles(record.store,id);record.store.board??='board-classic';record.store.emote??='emote-hello';migrateEmoteCatalog(record.store);if(!record.store.owned.includes('board-classic'))record.store.owned.push('board-classic');if(record.superUser&&record.superCatalogSize!==COSMETICS.length){record.store.owned=[...new Set([...record.store.owned,...COSMETICS.map(c=>c.id)])];record.superCatalogSize=COSMETICS.length;}record.rating=p.rating;record.name=p.name;record.avatar=p.avatar;return record;}
+ grantWelcomeReward(record:CommunityRecord):boolean{
+  if(record.welcomeRewardGranted)return false;
+  const home=record.home??={};
+  const tickets=home.tickets??=emptyTickets();
+  tickets.silver+=10;
+  record.welcomeRewardGranted=true;
+  record.store.revision=(record.store.revision??0)+1;
+  return true;
+ }
  markActive(p:Player){const record=this.record(p),day=kstDay();if(record.lastActiveDay!==day){record.lastActiveDay=day;record.activeDays=(record.activeDays??0)+1;}return record;}
  player(id:string){return [...this.game.sessions.values()].find(p=>this.id(p)===id);}
  peer(id:string):Peer|undefined{const p=this.player(id),r=p?this.record(p):this.records.get(id);return r?{id,name:r.name,avatar:r.avatar,profileId:r.store.profile,characterId:r.store.character,frameId:r.store.frame,online:Boolean(p?.socket?.readyState===1)}:undefined;}

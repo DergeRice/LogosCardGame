@@ -13,6 +13,9 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(page.getByLabel('현재 접속 7명')).toBeVisible();await expect(page.getByRole('button',{name:'빠른 시작',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'AI 연습',exact:true})).toBeVisible();
   const quests=page.getByRole('region',{name:'일일 퀘스트'});
   await expect(quests.getByRole('progressbar')).toHaveCount(4);
+  const cards=await quests.locator('article').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().top));
+  expect(cards[0]).toBe(cards[1]);
+  expect(cards[2]).toBeGreaterThan(cards[1]);
   await expect(quests.getByText('2/3')).toBeVisible();
   const dismiss=async(dialog:import('@playwright/test').Locator)=>{
    await expect(dialog).toBeVisible();
@@ -40,6 +43,11 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await page.getByRole('button',{name:'랭킹',exact:true}).click();
   const ranking=page.getByRole('dialog',{name:'리그 랭킹'});
   await expect(ranking.getByText('예시',{exact:true})).toHaveCount(12);
+  await expect(ranking.getByText(/한국 시간.*초기화/)).toHaveCount(0);
+  const rankingBox=(await ranking.boundingBox())!;
+  expect(rankingBox.x).toBeGreaterThanOrEqual(20);
+  expect(rankingBox.height).toBeLessThanOrEqual(Math.min(440,size.height-100));
+  expect(await ranking.locator('.hub-ranking-list').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
   await expect(ranking.getByRole('listitem').first()).toContainText('집 주인');
   await dismiss(ranking);
   const online=await page.getByLabel('현재 접속 7명').boundingBox();

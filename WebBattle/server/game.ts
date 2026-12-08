@@ -55,6 +55,7 @@ export class Game {
  accounts = new Map<string,Account>(); accountSessions = new Map<string,AccountSession>();
  userStats = new Map<string,DailyUserStats>(); userStatsSince=Date.now();
  rankingSeasonId=seasonAt().id;
+ welcomeRewardBackfillDone=false;
  durationMs: number; reconnectMs: number; lobbyMs: number; resultMs: number; matchingMs: number; revealMs: number; dealingMs: number; dealMs: number; decisionMs: number; humanDecisionMs:number;
  constructor(options: Options = {}) { this.ticketEconomy=options.ticketEconomy??false;this.membershipSales=options.membershipSales??false; this.adRewardsEnabled=options.adRewardsEnabled??false;this.purgePlayerAudit=options.purgePlayerAudit; this.auditSink=options.auditSink; this.minimumPlayers = options.minimumPlayers ?? RULES.minPlayers; this.durationMs = options.durationMs ?? RULES.matchSeconds * 1000; this.reconnectMs = options.reconnectMs ?? RULES.reconnectSeconds * 1000; this.lobbyMs = options.lobbyMs ?? 15 * 60_000; this.resultMs = options.resultMs ?? 30 * 60_000; this.matchingMs = options.matchingMs ?? RULES.matchingMs; this.revealMs = options.revealMs ?? RULES.revealMs; this.dealingMs = options.dealingMs ?? RULES.dealingMs; this.dealMs = options.dealMs ?? RULES.dealMs; this.decisionMs = options.decisionMs ?? RULES.decisionMs;this.humanDecisionMs=options.humanDecisionMs??RULES.humanDecisionSeconds*1000; }
  send(socket: WebSocket | undefined, payload: unknown) { if (socket?.readyState === 1) { if (socket.bufferedAmount > 256_000) socket.terminate(); else socket.send(JSON.stringify(payload)); } }
@@ -80,6 +81,28 @@ export class Game {
    this.rankingSeasonId=next.id;next=nextSeason(this.rankingSeasonId);changed=true;
   }
   if(changed)for(const p of this.sessions.values())if(p.socket?.readyState===1){this.send(p.socket,{type:'seasonReset',rating:p.rating,season:this.rankingSeasonId});this.community.send(p);}
+ }
+ grantExistingWelcomeRewards(){
+  if(this.welcomeRewardBackfillDone)return;
+  const sessionsByAccount=new Map<string,Player[]>();
+  for(const player of this.sessions.values()){
+   if(player.accountId){
+    const sessions=sessionsByAccount.get(player.accountId)??[];
+    sessions.push(player);
+    sessionsByAccount.set(player.accountId,sessions);
+   }else if(this.community.grantWelcomeReward(this.community.record(player))){
+    player.coins=(player.coins??0)+3000;
+   }
+  }
+  for(const account of this.accounts.values()){
+   const record=this.community.records.get(account.id)??this.community.record({
+    id:account.id,name:account.nickname??account.username,avatar:account.avatar??'pronoun',rating:account.rating,
+   });
+   if(!this.community.grantWelcomeReward(record))continue;
+   account.coins=(account.coins??0)+3000;
+   for(const player of sessionsByAccount.get(account.id)??[])player.coins=account.coins;
+  }
+  this.welcomeRewardBackfillDone=true;
  }
  hello(socket: WebSocket, token: unknown, name: unknown, authToken?:unknown,readableGuest?:unknown): Player {
   this.tick();
@@ -127,7 +150,9 @@ export class Game {
    if(p.accountId&&p.accountId!==account.id)return this.fail(p,'현재 계정에서 로그아웃한 뒤 다시 로그인해 주세요.');
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
-  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);this.community.markActive(p);this.community.publish();
+  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);
+  if(this.ticketEconomy&&this.community.grantWelcomeReward(this.community.record(p)))changeCoins(this,p,3000);
+  this.community.markActive(p);this.community.publish();
   const authToken=Buffer.from(randomBytes(32)).toString('hex');this.accountSessions.set(createHash('sha256').update(authToken).digest('hex'),{accountId:account.id,expiresAt:Date.now()+30*24*60*60_000});
   this.send(p.socket,{type:'auth',username:account.username,authToken,rating:p.rating,points:p.points,coins:p.coins??0});
   this.send(p.socket,{type:'session',token:p.token,id:p.id,uuid:p.accountId??p.id,name:p.name,avatar:p.avatar,rating:p.rating,points:p.points,coins:p.coins??0,account:{linkedProviders:[...(account.googleSubHash?['google']:[]),...(account.appleSubHash?['apple']:[])],username:account?.username??p.name,provider:account.googleSubHash?'google':account.provider??'password'}});
@@ -166,7 +191,9 @@ export class Game {
    if(previous){previous.socket?.close(4001,'다른 창에서 Google 계정에 로그인했습니다.');this.sessions.delete(previous.token);}
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
-  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);this.community.markActive(p);this.community.publish();
+  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);
+  if(this.ticketEconomy&&this.community.grantWelcomeReward(this.community.record(p)))changeCoins(this,p,3000);
+  this.community.markActive(p);this.community.publish();
   const authToken=Buffer.from(randomBytes(32)).toString('hex');this.accountSessions.set(createHash('sha256').update(authToken).digest('hex'),{accountId:account.id,expiresAt:Date.now()+30*24*60*60_000});
   this.send(p.socket,{type:'auth',username:account.username,authToken,rating:p.rating,points:p.points,coins:p.coins??0});
   this.send(p.socket,{type:'session',token:p.token,id:p.id,uuid:p.accountId,name:p.name,avatar:p.avatar,rating:p.rating,points:p.points,coins:p.coins??0,account:{linkedProviders:[...(account.googleSubHash?['google']:[]),...(account.appleSubHash?['apple']:[])],username:account?.username??p.name,provider:'google'}});
@@ -188,7 +215,9 @@ export class Game {
    if(previous){previous.socket?.close(4001,'다른 창에서 Apple 계정에 로그인했습니다.');this.sessions.delete(previous.token);}
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
-  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);this.community.markActive(p);this.community.publish();
+  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);
+  if(this.ticketEconomy&&this.community.grantWelcomeReward(this.community.record(p)))changeCoins(this,p,3000);
+  this.community.markActive(p);this.community.publish();
   const authToken=Buffer.from(randomBytes(32)).toString('hex');this.accountSessions.set(createHash('sha256').update(authToken).digest('hex'),{accountId:account.id,expiresAt:Date.now()+30*24*60*60_000});
   this.send(p.socket,{type:'auth',username:account.username,authToken,rating:p.rating,points:p.points,coins:p.coins??0});
   this.send(p.socket,{type:'session',token:p.token,id:p.id,uuid:p.accountId??p.id,name:p.name,avatar:p.avatar,rating:p.rating,points:p.points,coins:p.coins??0,account:{linkedProviders:[...(account.googleSubHash?['google']:[]),...(account.appleSubHash?['apple']:[])],username:account?.username??p.name,provider:account.googleSubHash?'google':account.provider??'password'}});

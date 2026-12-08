@@ -77,6 +77,10 @@ export class BattleArena extends DurableObject<Env>{
    }
    // During an infrastructure restart an unattached socket becomes reconnectable.
    for(const p of players.values())if(!p.ai&&!p.socket&&p.room&&!p.disconnectedAt)p.disconnectedAt=Date.now();
+   if(!this.game.welcomeRewardBackfillDone)await this.serial(()=>{
+    this.game.grantExistingWelcomeRewards();
+    this.game.community.publish();
+   });
    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"ping"}','{"type":"pong"}'));
   });
  }

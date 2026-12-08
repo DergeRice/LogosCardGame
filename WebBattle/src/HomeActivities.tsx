@@ -18,12 +18,15 @@ export function HomeActivities({community,send,connected}:Props){
      {quests.map(quest=>{
       const count=Math.min(quest.target,daily?.progress[quest.id]??0);
       const claimed=daily?.claimed.includes(quest.id);
+      const reward='gold' in quest.reward
+        ? quest.reward.gold.toLocaleString()+' 골드'
+        : (quest.reward.ticket==='silver'?'실버':'미니게임')+' 티켓 1장';
       return <article className="daily-quest" key={quest.id}>
-       <b>{quest.label}</b><progress aria-label={quest.label} max={quest.target} value={count}/>
-       <span>{count}/{quest.target}</span>
-       <button disabled={!connected||count<quest.target||claimed}
+       <b>{quest.label}</b><span className="quest-reward">{reward}</span>
+       <div className="quest-progress"><progress aria-label={quest.label} max={quest.target} value={count}/><span>{count}/{quest.target}</span></div>
+       <button aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')} disabled={!connected||count<quest.target||claimed}
         onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>
-        {claimed?'받기 완료':'gold' in quest.reward?`${quest.reward.gold.toLocaleString()} 골드 받기`:`${quest.reward.ticket==='silver'?'실버':'미니게임'} 티켓 1장 받기`}
+        {claimed?'완료':'받기'}
        </button>
       </article>;
      })}

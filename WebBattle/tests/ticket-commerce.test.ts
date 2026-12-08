@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../server/game.js';
+import {snapshot,restore} from '../server/persistence.js';
 import {homeState} from '../server/homeProgress.js';
 import {sessionPrize} from '../shared/commerce.js';
 
@@ -48,4 +49,35 @@ test('quest rewards, membership daily gifts and flight tickets are single-use',t
  assert.equal(home.tickets?.mini,1);
  game.community.flightPermit(player,{runId:'test-flight-1'});game.community.flightPermit(player,{runId:'test-flight-1'});
  assert.equal(home.tickets?.mini,0);
+});
+
+test('starter rewards backfill saved players and credit newly registered accounts only once',()=>{
+ const legacy=new Game(),guest=legacy.hello(socket(),null,'Existing guest');
+ guest.coins=42;homeState(legacy,guest).tickets!.silver=2;
+ const accountPlayer=legacy.hello(socket(),null,'Account');
+ legacy.loginGoogle(accountPlayer,{sub:'existing-google'});
+ legacy.sessions.delete(accountPlayer.token);
+ const restored=new Game({ticketEconomy:true});restore(restored,snapshot(legacy));
+ restored.grantExistingWelcomeRewards();
+ const migratedGuest=restored.sessions.get(guest.token)!;
+ assert.equal(migratedGuest.coins,3042);
+ assert.equal(homeState(restored,migratedGuest).tickets?.silver,12);
+ assert.equal([...restored.accounts.values()][0].coins,3000);
+ assert.equal(restored.community.records.get(accountPlayer.accountId!)?.home?.tickets?.silver,10);
+ restored.loginApple(migratedGuest,{sub:'first-apple'},'NewAccount');
+ assert.equal(migratedGuest.coins,3042);
+ assert.equal(homeState(restored,migratedGuest).tickets?.silver,12);
+ restored.loginGoogle(migratedGuest,{sub:'linked-google'});
+ assert.equal(migratedGuest.coins,3042);
+ const fresh=restored.hello(socket(),null,'Fresh');
+ assert.equal(fresh.coins,0);
+ restored.handle(fresh,{type:'register',username:'freshplayer',password:'longpassword1'});
+ assert.equal(fresh.coins,3000);
+ assert.equal(homeState(restored,fresh).tickets?.silver,10);
+ const restarted=new Game({ticketEconomy:true});restore(restarted,snapshot(restored));
+ restarted.grantExistingWelcomeRewards();
+ const reconnect=restarted.hello(socket(),null,'Reconnect');
+ restarted.loginGoogle(reconnect,{sub:'existing-google'});
+ assert.equal(reconnect.coins,3000);
+ assert.equal(homeState(restarted,reconnect).tickets?.silver,10);
 });
