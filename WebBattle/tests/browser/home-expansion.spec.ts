@@ -21,6 +21,13 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(gold.first()).toHaveAttribute('src',walletCoin!);
   await expect(page.locator('meta[name="darkreader-lock"]')).toHaveCount(1);
   await expect(quests.getByText('2/3')).toBeVisible();
+  await expect(quests.locator('img[src$="/tickets/mini.webp"]')).toHaveCount(1);
+  await expect(quests.getByRole('button',{name:'접속하기 보상 받기'})).toBeEnabled();
+  const toggle=quests.getByRole('button',{name:/^일일 퀘스트/});
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(quests.getByRole('progressbar')).toHaveCount(0);
+  await toggle.click();
   const dismiss=async(dialog:import('@playwright/test').Locator)=>{
    await expect(dialog).toBeVisible();
    await dialog.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
@@ -64,10 +71,9 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await page.getByRole('button',{name:/^초등 VOCA/}).click();
   await page.getByRole('button',{name:/^VOCA 800 \(큐리어스/}).click();
   await page.getByRole('button',{name:/^VOCA 800 \(5차\)$/}).click();
-  await page.getByRole('button',{name:'학습 시작'}).click();
-  await page.getByRole('radio',{name:'사과'}).check();
-  await page.getByRole('button',{name:'답안 제출'}).click();
-  await expect(page.getByText('100점 · 학습 완료')).toBeVisible();
+  await page.getByRole('button',{name:'테스트 시작'}).click();
+  await page.getByRole('button',{name:'사과',exact:true}).click();
+  await expect(page.getByText('100점 · 테스트 완료')).toBeVisible();
   await page.emulateMedia({colorScheme:'dark'});
   expect(await page.locator('html').evaluate(el=>getComputedStyle(el).colorScheme)).toMatch(/only light|light only/);
   await page.getByRole('tab',{name:'상점',exact:true}).click();

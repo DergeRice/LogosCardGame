@@ -75,7 +75,7 @@ export function StorePanel({home,membershipSales,accountId,adTicket,adEnabled=fa
  </button>}
  {zone==='tickets'&&<div className="commerce-products">{(['mini','silver','gold','platinum','diamond'] as Ticket[]).map(id=>{
   const label=id==='mini'?'미니게임':MATCH_TIERS[id].label,price=id==='mini'?MINI_TICKET_PRICE:MATCH_TIERS[id].price;
-  return <article key={id}>{id!=='mini'&&<img className="shop-ticket-art" src={`/shop/tickets/${id}.webp`} alt=""/>}<h3>{label} 티켓</h3><p>{home?.tickets?.[id]??0}장 보유</p><button disabled={!connected||!save||save.gold<price} onClick={()=>send('buyTicket',{ticket:id,revision:save?.revision??0})}>{price.toLocaleString()} 골드 · 1장 구매</button></article>;
+  return <article key={id}><img className="shop-ticket-art" src={`/shop/tickets/${id}.webp`} alt=""/><h3>{label} 티켓</h3><p>{home?.tickets?.[id]??0}장 보유</p><button disabled={!connected||!save||save.gold<price} onClick={()=>send('buyTicket',{ticket:id,revision:save?.revision??0})}>{price.toLocaleString()} 골드 · 1장 구매</button></article>;
  })}</div>}
  {zone==='memberships'&&<div className="commerce-products membership-products">{(Object.keys(MEMBERSHIPS) as MembershipId[]).map(id=>{
   const plan=MEMBERSHIPS[id],active=membership?.id===id&&membership.endAt>now,otherActive=membership&&membership.endAt>now&&membership.id!==id;

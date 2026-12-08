@@ -121,3 +121,10 @@
 .hub-wallet>.hub-mail-button{position:relative}
 .hub-wallet .hub-mail-badge{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;
  min-width:16px;height:16px;padding-inline:2px;border-radius:20px;background:#365f49;color:white;font-size:10px}
+
+.inline-quest-list[hidden]{display:none}
+.game-hub .inline-quests h2{margin:0}
+.game-hub .quest-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:3px;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left}
+.quest-toggle small{color:#fff0af;font-size:10px}
+.inline-quests .quest-ticket{width:16px;height:18px;object-fit:contain}
+.game-hub .inline-quests .daily-quest button:enabled{background:#fff0af;color:#253d30;font-weight:800}
