@@ -98,7 +98,7 @@ export function GameHub(p:Props){
     <div className="hub-hero">
      <div className="hub-home-top-actions">
       <HomeActivities community={p.community} send={p.send} connected={p.connected}/>
-      <button onClick={()=>switchTab('ranking')}>랭킹</button>
+      <button type="button" className="hub-ranking-trigger" aria-label="랭킹" aria-haspopup="dialog" onClick={()=>switchTab('ranking')}><ControlIcon name="ranking"/></button>
      </div>
      <HomeCharacter key={character.id} character={character} speech={speech} onInteract={speak}/>
      <div className="hub-play">

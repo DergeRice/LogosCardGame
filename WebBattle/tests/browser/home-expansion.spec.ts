@@ -23,6 +23,9 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await toggle.click();
   await expect(quests.getByRole('progressbar')).toHaveCount(4);
   const bounds=(await quests.boundingBox())!;
+  const home=(await page.getByRole('region',{name:'홈',exact:true}).boundingBox())!;
+  expect(bounds.x).toBeCloseTo(home.x,0);
+  await expect(page.getByRole('button',{name:'랭킹',exact:true}).locator('img')).toHaveAttribute('src','/icons/controls/ranking.png');
   const stage=(await character.boundingBox())!;
   expect(stage).toEqual(collapsedStage);
   expect(size.width>size.height?bounds.x+bounds.width<=stage.x:bounds.y+bounds.height<=stage.y).toBe(true);
