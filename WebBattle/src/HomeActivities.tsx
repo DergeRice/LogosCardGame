@@ -30,11 +30,11 @@ export function HomeActivities({community,send,connected}:Props){
       return <article className="daily-quest" key={quest.id}>
        <b>{quest.label}</b>
        <div className="quest-progress"><progress aria-label={quest.label} max={quest.target} value={count}/><span>{count}/{quest.target}</span></div>
-       <button className="quest-reward" aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')+' · '+currency+' x'+amount} disabled={!connected||count<quest.target||claimed}
-        onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>
-        <span className="quest-reward-amount">{'gold' in reward?<CurrencyIcon currency="coin"/>:<img className="quest-ticket" src={'/shop/tickets/'+reward.ticket+'.webp'} alt=""/>}x{amount}</span>
-        <span>{claimed?'완료':'받기'}</span>
-       </button>
+       <div className="quest-reward">
+        <span className="quest-reward-amount" aria-label={currency+' x'+amount}>{'gold' in reward?<CurrencyIcon currency="coin"/>:<img className="quest-ticket" src={'/shop/tickets/'+reward.ticket+'.webp'} alt=""/>}x{amount}</span>
+        <button type="button" aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')+' · '+currency+' x'+amount} disabled={!connected||count<quest.target||claimed}
+         onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>{claimed?'완료':'받기'}</button>
+       </div>
       </article>;
      })}
    </div>

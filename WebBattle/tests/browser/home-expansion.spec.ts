@@ -40,7 +40,12 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(quests.getByText('2/3')).toBeVisible();
   await expect(quests.locator('img[src$="/tickets/mini.webp"]')).toHaveCount(1);
   await expect(quests.getByRole('button',{name:/접속하기 보상 받기/})).toBeEnabled();
-  await expect(quests.getByRole('button',{name:/미니게임 티켓 x1/})).toContainText('x1');
+  const miniReward=quests.getByLabel('미니게임 티켓 x1',{exact:true});
+  await expect(miniReward).toHaveText('x1');
+  const miniClaim=quests.getByRole('button',{name:/미니게임 티켓 x1/});
+  await expect(miniClaim).toHaveText('받기');
+  const rewardBox=(await miniReward.boundingBox())!;
+  expect(rewardBox.y+rewardBox.height).toBeLessThanOrEqual((await miniClaim.boundingBox())!.y);
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await expect(quests.getByRole('progressbar')).toHaveCount(0);
@@ -90,6 +95,20 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(page.getByRole('button',{name:'내 집 꾸미기'})).toHaveCount(0);
   await expect(page.getByRole('tab',{name:'학습',exact:true})).toBeVisible();
   await page.getByRole('tab',{name:'학습',exact:true}).click();
+  for(const name of ['Tree','Branch','Leaf']){
+   const heading=page.getByRole('heading',{name,exact:true});
+   await expect(heading).toBeInViewport({ratio:0.85});
+  }
+  await expect(page.getByLabel('전체 반복')).toBeHidden();
+  await page.getByRole('button',{name:'학습 설정'}).click();
+  const studySettings=page.getByRole('dialog',{name:'학습 설정'});
+  await expect(studySettings).toBeVisible();
+  await studySettings.getByLabel('전체 반복').selectOption('2');
+  await dismiss(studySettings);
+  await page.getByRole('button',{name:'학습 설정'}).click();
+  await expect(studySettings.getByLabel('전체 반복')).toHaveValue('2');
+  await page.keyboard.press('Escape');
+  await expect(studySettings).toBeHidden();
   const launch=page.locator('.study-launch');
   const launchBefore=(await launch.boundingBox())!;
   await expect(launch.getByRole('button',{name:'항목을 선택해 주세요'})).toBeDisabled();

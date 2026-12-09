@@ -9,6 +9,7 @@ type Result={id:string;correct:number[];hits?:number;total?:number;score:number|
 type Props={connected:boolean;send:(type:string,data:Record<string,unknown>)=>boolean};
 
 export function StudyPanel({connected,send}:Props){
+ const settingsDialog=useRef<HTMLDialogElement>(null);
  const [bookId,setBookId]=useState('');
  const [round,setRound]=useState<Round|null>(null);
  const [result,setResult]=useState<Result|null>(null);
@@ -107,19 +108,26 @@ export function StudyPanel({connected,send}:Props){
  },[round,index,limit]);
  return <section className={"hub-page study-page"+(round?"":" study-browser")} aria-label="단어 학습">
   {round&&<h1>단어 학습</h1>}
-  {!round&&<><div className="study-catalog-scroll"><h1>단어 학습</h1><div className="study-catalog">
-   <section><h2>Tree</h2>{curriculum.trees.map(item=><button key={item.id} aria-pressed={treeId===item.id} disabled={pending} onClick={()=>{setTreeId(item.id);setBranchId('');selectBook('');}}>{item.title} <small>{item.branches.length}</small></button>)}</section>
-   <section><h2>Branch</h2>{!tree&&<small>Tree를 선택해 주세요.</small>}{tree?.branches.map(item=><button key={item.id} aria-pressed={branchId===item.id} disabled={pending} onClick={()=>{setBranchId(item.id);selectBook('');}}>{item.title} <small>{item.books.length}</small></button>)}</section>
-   <section><h2>Leaf</h2>{!branch&&<small>Branch를 선택해 주세요.</small>}{branch?.books.map(id=>{const item=curriculum.books.find(value=>value.id===id);return item&&<button key={id} aria-pressed={bookId===id} disabled={pending} onClick={()=>selectBook(id)}>{item.title}</button>;})}</section>
-   <section><h2>학습 설정</h2>{book?<><b>{book.title}</b>{book.words.length?<><small>단어 {book.words.length}개</small>
-    <label>전체 반복 <select value={rounds} onChange={event=>setRounds(Number(event.target.value))}>{[1,2,3].map(value=><option key={value}>{value}</option>)}</select></label>
-    <label>단어마다 반복 <select value={repeats} onChange={event=>setRepeats(Number(event.target.value))}>{[1,2,3].map(value=><option key={value}>{value}</option>)}</select></label>
-    <label>낭독 후 대기 <select value={delay} onChange={event=>setDelay(Number(event.target.value))}>{[2,3,4,5].map(value=><option key={value} value={value}>{value}초</option>)}</select></label>
-    <label><input type="checkbox" checked={readMeaning} onChange={event=>setReadMeaning(event.target.checked)}/> 한국어 뜻도 읽기</label>
-   </>:<small>공개 단어가 아직 없어요.</small>}</>:<small>Leaf를 선택하세요.</small>}</section>
-  </div></div>
+  {!round&&<>
+   <div className="study-catalog-scroll">
+    <header className="study-catalog-heading"><h1>단어 학습</h1><button type="button" aria-haspopup="dialog" onClick={()=>settingsDialog.current?.showModal()}>학습 설정</button></header>
+    <div className="study-catalog">
+     <section aria-labelledby="study-tree"><h2 id="study-tree">Tree</h2><div className="study-options">{curriculum.trees.map(item=><button key={item.id} aria-pressed={treeId===item.id} disabled={pending} onClick={()=>{setTreeId(item.id);setBranchId('');selectBook('');}}>{item.title} <small>{item.branches.length}</small></button>)}</div></section>
+     <section aria-labelledby="study-branch"><h2 id="study-branch">Branch</h2><div className="study-options" key={treeId}>{tree?.branches.length?tree.branches.map(item=><button key={item.id} aria-pressed={branchId===item.id} disabled={pending} onClick={()=>{setBranchId(item.id);selectBook('');}}>{item.title} <small>{item.books.length}</small></button>):<small>Tree를 선택해 주세요.</small>}</div></section>
+     <section aria-labelledby="study-leaf"><h2 id="study-leaf">Leaf</h2><div className="study-options" key={branchId}>{branch?.books.map(id=>{const item=curriculum.books.find(value=>value.id===id);return item&&<button key={id} aria-pressed={bookId===id} disabled={pending} onClick={()=>selectBook(id)}>{item.title}</button>;})??<small>Branch를 선택해 주세요.</small>}</div></section>
+    </div>
+   </div>
+   <dialog className="study-settings-dialog" ref={settingsDialog} aria-labelledby="study-settings-title" onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close();}}>
+    <div className="study-settings-content">
+     <h2 id="study-settings-title">학습 설정</h2>
+     <label>전체 반복 <select value={rounds} onChange={event=>setRounds(Number(event.target.value))}>{[1,2,3].map(value=><option key={value}>{value}</option>)}</select></label>
+     <label>단어마다 반복 <select value={repeats} onChange={event=>setRepeats(Number(event.target.value))}>{[1,2,3].map(value=><option key={value}>{value}</option>)}</select></label>
+     <label>낭독 후 대기 <select value={delay} onChange={event=>setDelay(Number(event.target.value))}>{[2,3,4,5].map(value=><option key={value} value={value}>{value}초</option>)}</select></label>
+     <label><input type="checkbox" checked={readMeaning} onChange={event=>setReadMeaning(event.target.checked)}/> 한국어 뜻도 읽기</label>
+    </div>
+   </dialog>
    <div className="study-launch">
-    <button disabled={!book?.words.length||!connected||pending} onClick={()=>start('learn')}>{book?book.title+' 학습 시작':'항목을 선택해 주세요'}</button>
+    <button disabled={!book?.words.length||!connected||pending} onClick={()=>start('learn')}>{book?book.words.length?book.title+' 학습 시작':'공개 단어가 아직 없어요':'항목을 선택해 주세요'}</button>
     {Boolean(book?.words.length)&&<button disabled={!connected||pending} onClick={()=>start('test')}>테스트 시작</button>}
    </div>
   </>}
