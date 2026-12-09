@@ -20,6 +20,10 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   const bounds=(await quests.boundingBox())!;
   const stage=(await page.getByLabel('메인 캐릭터',{exact:true}).boundingBox())!;
   expect(size.width>size.height?bounds.x+bounds.width<=stage.x:bounds.y+bounds.height<=stage.y).toBe(true);
+  if(size.width>size.height){
+   const rankingButton=(await page.getByRole('button',{name:'랭킹',exact:true}).boundingBox())!;
+   expect(rankingButton.x).toBeGreaterThan(stage.x+stage.width);
+  }
   expect((await quests.getByRole('progressbar').first().boundingBox())!.width).toBeLessThanOrEqual(40);
   const cards=await quests.locator('article').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().top));
   for(let i=1;i<cards.length;i++)expect(cards[i]).toBeGreaterThan(cards[i-1]);
