@@ -39,7 +39,6 @@
 @media(max-width:600px){.membership-products{grid-template-columns:minmax(0,1fr);max-width:360px}}
 
 .shop-ticket-art{display:block;width:100%;height:clamp(70px,15vw,125px);object-fit:contain}
-.match-ticket-art{width:26px;height:30px;object-fit:contain;vertical-align:middle;margin-inline-end:5px}
 .physical-card-shop{width:min(880px,100%);padding:12px 16px}
 .physical-card-shop .physical-card-banner{display:block;clear:both;width:100%;max-height:calc(var(--game-height,100dvh) * .62);object-fit:contain;margin:0 auto}
 .physical-card-shop .store-zones{justify-content:center;margin-bottom:0}
@@ -76,11 +75,6 @@
  .game-hub[data-hub-tab=home] .hub-character-stage{margin:6px auto 32px}
  .game-hub[data-hub-tab=home] .hub-play{padding:15px 12px 9px}
 }
-@media(orientation:landscape) and (max-height:540px){
- .game-hub[data-hub-tab=home][data-compact=true] .hub-hero{padding-top:39px}
- .game-hub[data-compact=true] .hub-home-top-actions{position:absolute;top:0;left:12px;width:calc(100% - 24px)}
- .game-hub[data-hub-tab=home][data-compact=true] .hub-play{width:320px;max-width:48%;margin:0 0 5px}
-}
 .shop-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:6px 0 12px;padding:4px;background:#e9eee1;border-radius:14px}
 .game-hub .shop-tabs>button{color:#365648;border-radius:10px;min-height:38px;padding:4px 0;white-space:nowrap;font-size:clamp(11px,3.4vw,15px)}
 .game-hub .shop-tabs>button[aria-selected=true]{background:#365f49;color:white}
@@ -90,41 +84,51 @@
 .game-hub[data-hub-tab=home][data-compact=false] .hub-home{grid-template-columns:minmax(0,1fr)}
 .game-hub[data-hub-tab=home] .hub-hero{width:100%;max-width:760px;margin-inline:auto}
 
-.game-hub .hub-home-top-actions{align-items:flex-start}
-.inline-quests{box-sizing:border-box;width:min(282px,78%);padding:5px;border-radius:12px;background:#2b31338c;color:#fff}
-.game-hub .inline-quests h2{margin:0 0 4px 3px;font-size:12px}
-.inline-quest-list{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
-.inline-quests .daily-quest{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 4px;padding:3px 5px;border:1px solid #ffffff40;border-radius:7px;background:#ffffff15;font-size:10px;line-height:1.2}
-.inline-quests .daily-quest b{min-width:0;overflow-wrap:anywhere}
-.inline-quests .quest-reward{grid-area:auto;display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:10px;color:#fff0af;text-align:right}
+.game-hub[data-hub-tab=home] .hub-home{grid-template-rows:minmax(0,1fr)}
+.game-hub[data-hub-tab=home] .hub-hero{box-sizing:border-box}
+.game-hub .hub-home-top-actions{align-items:flex-start;gap:6px}
+.inline-quests{box-sizing:border-box;width:min(230px,78%);padding:5px;border-radius:12px;background:#2b31338c;color:#fff}
+.game-hub .inline-quests h2{margin:0;font-size:12px}
+.inline-quest-list{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;max-height:min(170px,calc(var(--game-height,100dvh) * .28));overflow:auto;overscroll-behavior:contain}
+.inline-quest-list[hidden]{display:none}
+.inline-quests .daily-quest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;align-items:center;padding:4px 5px;border:1px solid #ffffff40;border-radius:7px;background:#ffffff15;font-size:10px;line-height:1.2}
+.inline-quests .daily-quest b{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere}
+.quest-progress{grid-column:1;grid-row:2;min-width:0;display:flex;align-items:center;gap:4px}
+.inline-quests .quest-progress progress{width:38px;max-width:55%;min-width:0;height:6px;accent-color:#9ddcd0}
+.inline-quests .quest-progress span{font-size:9px;white-space:nowrap}
+.game-hub .inline-quests .quest-reward{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:3px;min-height:24px;padding:2px 5px;border-radius:5px;background:#fff0af;color:#253d30;font-size:9px;font-weight:800;white-space:nowrap}
+.game-hub .inline-quests .quest-reward:disabled{background:#ffffff29;color:#fff}
 .inline-quests .quest-reward .currency-coin{width:13px!important;height:13px!important;max-width:13px;flex-basis:13px}
-.quest-progress{min-width:0;display:flex;align-items:center;gap:4px}
-.inline-quests .quest-progress progress{flex:1;min-width:0;height:6px;accent-color:#9ddcd0}
-.inline-quests .quest-progress span{font-size:9px}
-.game-hub .inline-quests .daily-quest button{grid-area:auto;justify-self:end;min-width:38px;min-height:17px;padding:1px 5px;color:#254437;font-size:9px;background:#fffdf2;border-radius:5px}
-.game-hub .inline-quests .daily-quest button:disabled{background:#ffffff29;color:#fff}
+.inline-quests .quest-ticket{width:14px;height:17px;object-fit:contain}
 .settings-coupon{display:grid;gap:4px}.settings-coupon div{display:flex;gap:5px}.settings-coupon input{flex:1;min-width:0}
-@media(orientation:landscape) and (max-height:540px){
- .game-hub[data-hub-tab=home][data-compact=true] .hub-hero{padding-top:36px;box-sizing:border-box}
- .game-hub[data-compact=true] .hub-home-top-actions{top:4px;pointer-events:none}
- .game-hub[data-compact=true] .hub-home-top-actions>*{pointer-events:auto}
- .inline-quests{width:min(208px,33%);margin-inline-start:0}
- .inline-quests .daily-quest{padding:2px 4px}
- .game-hub .inline-quests .daily-quest button{min-height:16px}
- .game-hub[data-hub-tab=home][data-compact=true] .hub-character-stage{margin-inline-start:min(205px,32%)}
+.game-hub[data-hub-tab=home] .hub-character-stage{clip-path:inset(0 0 -32px)}
+.game-hub[data-hub-tab=home] .hub-character-stage>.home-character-speech{top:2px}
+@media(orientation:portrait) and (max-width:750px){
+ .game-hub[data-hub-tab=home] .hub-character-stage>.home-character-speech{top:max(57px,calc(var(--home-head-y,160px) - 18px))}
 }
-
-@media(orientation:portrait){
- .game-hub[data-hub-tab=home] .hub-character-stage:not([data-renderer=pixi])>.home-character-speech{top:max(38px,calc(var(--home-head-y,160px) - 18px))}
+@media(orientation:landscape) and (max-height:540px){
+ .game-hub[data-hub-tab=home] .hub-hero{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,37%);grid-template-rows:auto minmax(0,1fr);gap:5px 8px;padding:4px 12px 2px;align-items:start}
+ .game-hub .hub-home-top-actions{display:contents}
+ .inline-quests{grid-column:1;grid-row:1/3;width:100%;max-width:210px}
+ .inline-quest-list{max-height:min(170px,max(55px,calc(var(--game-height,100dvh) - 134px)))}
+ .game-hub .hub-home-top-actions>button{grid-column:3;grid-row:1;justify-self:end}
+ .game-hub[data-hub-tab=home] .hub-character-stage{grid-column:2;grid-row:1/3;width:100%;height:100%;margin:0;clip-path:inset(0)}
+ .game-hub[data-hub-tab=home] .hub-character-stage>.home-character-speech{top:8px}
+ .game-hub[data-hub-tab=home] .hub-play{grid-column:3;grid-row:2;width:100%;min-width:0;margin:0;align-self:center}
 }
 
 .hub-wallet>.hub-mail-button{position:relative}
 .hub-wallet .hub-mail-badge{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;
  min-width:16px;height:16px;padding-inline:2px;border-radius:20px;background:#365f49;color:white;font-size:10px}
 
-.inline-quest-list[hidden]{display:none}
-.game-hub .inline-quests h2{margin:0}
 .game-hub .quest-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:3px;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left}
 .quest-toggle small{color:#fff0af;font-size:10px}
-.inline-quests .quest-ticket{width:16px;height:18px;object-fit:contain}
-.game-hub .inline-quests .daily-quest button:enabled{background:#fff0af;color:#253d30;font-weight:800}
+
+.game-hub .session-quick>.hub-quick>span{display:grid;gap:2px;text-align:center}
+.match-tier-dialog{box-sizing:border-box;width:min(420px,calc(100% - 20px));padding:14px}
+.match-tier-dialog h2{margin:0 0 10px}
+.match-tier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.match-tier-grid button{display:grid;gap:4px;justify-items:center;min-height:65px;font-size:12px}
+.match-tier-grid button>span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}
+.match-tier-grid button[aria-pressed=true]{background:#315c46;color:#fff;border-color:#315c46}
+.match-tier-grid .currency-icon{width:14px!important;height:14px!important;max-width:14px;flex-basis:14px}

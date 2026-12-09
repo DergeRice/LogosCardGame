@@ -41,7 +41,7 @@ export function HomeCharacter({character,speech,onInteract}:{character:{id:strin
     const breath=reduced.matches?0:Math.sin(elapsed/1100),bounce=reduced.matches?0:Math.sin(pulse*Math.PI)*Math.min(9,h*.025);
     sprite.position.set(layout.x,layout.y+24-breath*2-bounce);sprite.scale.set(base*(1+breath*.008+pulse*.015));sprite.rotation=reduced.matches?0:Math.sin(pulse*Math.PI*2)*.025;
     node.dataset.characterScale='1.1';node.dataset.characterOffset=String(layout.offset);
-    if(layoutWidth!==w)layoutSpeech();if(portraitMedia.matches)bubble.position.y=layout.head+24-18-bubbleHeight/2;node.dataset.characterHead=String(layout.head);node.dataset.speechBottom=String(bubble.position.y+bubbleHeight/2+10-24);bubble.visible=!!speechRef.current;const progress=Math.min(1,speechElapsed/520),overshoot=1+2.70158*Math.pow(progress-1,3)+1.70158*Math.pow(progress-1,2);bubble.scale.set(reduced.matches?1:Math.max(.05,overshoot));bubble.alpha=reduced.matches?1:Math.min(1,progress*5);node.dataset.speechProgress=String(progress);
+    if(layoutWidth!==w)layoutSpeech();if(portraitMedia.matches)bubble.position.y=Math.max(26+bubbleHeight/2,layout.head+24-18-bubbleHeight/2);node.dataset.characterHead=String(layout.head);node.dataset.speechBottom=String(bubble.position.y+bubbleHeight/2+10-24);bubble.visible=!!speechRef.current;const progress=Math.min(1,speechElapsed/520),overshoot=1+2.70158*Math.pow(progress-1,3)+1.70158*Math.pow(progress-1,2);bubble.scale.set(reduced.matches?1:Math.max(.05,overshoot));bubble.alpha=reduced.matches?1:Math.min(1,progress*5);node.dataset.speechProgress=String(progress);
     if(!failed&&!instance.ticker.started)instance.renderer.render(instance.stage);
    };
    speakRef.current=()=>{speechElapsed=0;layoutSpeech();draw();visibility();};

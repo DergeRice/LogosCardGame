@@ -11,7 +11,7 @@ type Props = {
 };
 
 export function HomeActivities({community,send,connected}:Props){
- const [expanded,setExpanded]=useState(true);
+ const [expanded,setExpanded]=useState(false);
  const daily=community?.home?.quests;
  const quests=(daily?.ids??[]).map(dailyQuest).filter((quest):quest is DailyQuest=>Boolean(quest));
  const completed=quests.filter(quest=>(daily?.progress[quest.id]??0)>=quest.target).length;
@@ -24,17 +24,16 @@ export function HomeActivities({community,send,connected}:Props){
      {quests.map(quest=>{
       const count=Math.min(quest.target,daily?.progress[quest.id]??0);
       const claimed=daily?.claimed.includes(quest.id);
-      const reward='gold' in quest.reward
-        ? quest.reward.gold.toLocaleString()
-        : '1장';
+      const reward=quest.reward;
+      const amount='gold' in reward?reward.gold.toLocaleString():1;
+      const currency='gold' in reward?'골드':reward.ticket==='silver'?'실버 티켓':'미니게임 티켓';
       return <article className="daily-quest" key={quest.id}>
-       <b>{quest.label}</b><span className="quest-reward" aria-label={'gold' in quest.reward?reward+' 골드':(quest.reward.ticket==='silver'?'실버':'미니게임')+' 티켓 '+reward}>
-        {'gold' in quest.reward?<CurrencyIcon currency="coin"/>:<img className="quest-ticket" src={`/shop/tickets/${quest.reward.ticket}.webp`} alt=""/>}{reward}
-       </span>
+       <b>{quest.label}</b>
        <div className="quest-progress"><progress aria-label={quest.label} max={quest.target} value={count}/><span>{count}/{quest.target}</span></div>
-       <button aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')} disabled={!connected||count<quest.target||claimed}
+       <button className="quest-reward" aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')+' · '+currency+' x'+amount} disabled={!connected||count<quest.target||claimed}
         onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>
-        {claimed?'완료':'받기'}
+        {'gold' in reward?<CurrencyIcon currency="coin"/>:<img className="quest-ticket" src={'/shop/tickets/'+reward.ticket+'.webp'} alt=""/>}
+        <span>x{amount}</span><span>{claimed?'완료':'받기'}</span>
        </button>
       </article>;
      })}

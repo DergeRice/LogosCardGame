@@ -105,21 +105,24 @@ export function StudyPanel({connected,send}:Props){
  useEffect(()=>{
   if(round&&limit>0&&index===limit)submit();
  },[round,index,limit]);
- return <section className="hub-page study-page" aria-label="단어 학습">
-  <h1>단어 학습</h1>
-  {!round&&<div className="study-catalog">
+ return <section className={"hub-page study-page"+(round?"":" study-browser")} aria-label="단어 학습">
+  {round&&<h1>단어 학습</h1>}
+  {!round&&<><div className="study-catalog-scroll"><h1>단어 학습</h1><div className="study-catalog">
    <section><h2>Tree</h2>{curriculum.trees.map(item=><button key={item.id} aria-pressed={treeId===item.id} disabled={pending} onClick={()=>{setTreeId(item.id);setBranchId('');selectBook('');}}>{item.title} <small>{item.branches.length}</small></button>)}</section>
-   <section><h2>Branch</h2>{tree?.branches.map(item=><button key={item.id} aria-pressed={branchId===item.id} disabled={pending} onClick={()=>{setBranchId(item.id);selectBook('');}}>{item.title} <small>{item.books.length}</small></button>)}</section>
-   <section><h2>Leaf</h2>{branch?.books.map(id=>{const item=curriculum.books.find(value=>value.id===id);return item&&<button key={id} aria-pressed={bookId===id} disabled={pending} onClick={()=>selectBook(id)}>{item.title}</button>;})}</section>
-   <section><h2>학습 시작</h2>{book?<><b>{book.title}</b>{book.words.length?<><small>단어 {book.words.length}개</small>
+   <section><h2>Branch</h2>{!tree&&<small>Tree를 선택해 주세요.</small>}{tree?.branches.map(item=><button key={item.id} aria-pressed={branchId===item.id} disabled={pending} onClick={()=>{setBranchId(item.id);selectBook('');}}>{item.title} <small>{item.books.length}</small></button>)}</section>
+   <section><h2>Leaf</h2>{!branch&&<small>Branch를 선택해 주세요.</small>}{branch?.books.map(id=>{const item=curriculum.books.find(value=>value.id===id);return item&&<button key={id} aria-pressed={bookId===id} disabled={pending} onClick={()=>selectBook(id)}>{item.title}</button>;})}</section>
+   <section><h2>학습 설정</h2>{book?<><b>{book.title}</b>{book.words.length?<><small>단어 {book.words.length}개</small>
     <label>전체 반복 <select value={rounds} onChange={event=>setRounds(Number(event.target.value))}>{[1,2,3].map(value=><option key={value}>{value}</option>)}</select></label>
     <label>단어마다 반복 <select value={repeats} onChange={event=>setRepeats(Number(event.target.value))}>{[1,2,3].map(value=><option key={value}>{value}</option>)}</select></label>
     <label>낭독 후 대기 <select value={delay} onChange={event=>setDelay(Number(event.target.value))}>{[2,3,4,5].map(value=><option key={value} value={value}>{value}초</option>)}</select></label>
     <label><input type="checkbox" checked={readMeaning} onChange={event=>setReadMeaning(event.target.checked)}/> 한국어 뜻도 읽기</label>
-    <button disabled={!connected||pending} onClick={()=>start('learn')}>학습 시작</button>
-    <button disabled={!connected||pending} onClick={()=>start('test')}>테스트 시작</button>
    </>:<small>공개 단어가 아직 없어요.</small>}</>:<small>Leaf를 선택하세요.</small>}</section>
-  </div>}
+  </div></div>
+   <div className="study-launch">
+    <button disabled={!book?.words.length||!connected||pending} onClick={()=>start('learn')}>{book?book.title+' 학습 시작':'항목을 선택해 주세요'}</button>
+    {Boolean(book?.words.length)&&<button disabled={!connected||pending} onClick={()=>start('test')}>테스트 시작</button>}
+   </div>
+  </>}
   {round&&!result&&index<limit&&<div className="study-session">
    <header><div><b>{book?.title}</b><small>{word?'진행':'문항'} {index+1}/{limit}</small></div>
     {word&&<div className="study-text-size"><button aria-label="글자 작게" disabled={fontSize<=1} onClick={()=>setFontSize(fontSize-1)}>−</button>{fontSize}/5<button aria-label="글자 크게" disabled={fontSize>=5} onClick={()=>setFontSize(fontSize+1)}>＋</button></div>}

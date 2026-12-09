@@ -1,6 +1,6 @@
 import {StudyPanel} from './StudyPanel.js';
 import {createPortal} from 'react-dom';
-import {MATCH_TIERS,isMatchTier,type MatchTier} from '../shared/commerce.js';
+import {MATCH_TIERS,isMatchTier,sessionPrize,type MatchTier} from '../shared/commerce.js';
 import {HomeActivities} from './HomeActivities.js';
 import {SettingsIcon} from './SettingsIcon.js';
 import {CurrencyIcon} from './CurrencyIcon.js';
@@ -30,7 +30,7 @@ import type {AdTicketResponse} from '../shared/adRewards.js';
 import './game-hub.css';
 type Props={adTicket?:AdTicketResponse|null;nicknameResult?:NicknameResult|null;rankings:Record<number,RankedPeer[]>;communityId:string;community:CommunityView|null;miniGame:MiniGameView|null;flight:FlightView|null;storeResult:StoreResult|null;name:string;account:string|null;profile:{avatar:Kind;rating:number;coins:number;points:number};rooms:RoomListing[];connected:boolean;send:(type:string,extra?:Record<string,unknown>)=>boolean;onSettings:()=>void;onLogin:()=>void;onRegister:()=>void;onLogout:()=>void};
 const tabs=[['home','home','홈'],['mini','count','미니게임'],['study','count','학습'],['friends','friends','친구'],['shop','shop','상점'],['profile','profile','프로필']] as const;
-const tutorial=[['함께 시작해요','빠른 시작으로 상대를 찾거나 방 목록에서 친구의 방에 입장하세요. 대전 시작 시 공용 덱에서 카드를 받습니다.'],['문장을 만들어요','손패를 누르거나 드래그해 필드에 올리세요. 필드 카드를 다시 누르면 손으로 돌아옵니다. 품사 순서로 문법을 판정하며 의미 전체를 검사하는 기능은 아닙니다.'],['작은 점수도 쌓아요','인정된 연속 구간의 카드당 1점에 카드의 곱셈·나눗셈을 먼저, 덧셈을 나중에 적용해요. 20점 이하도 득점하며, 누적 20점부터 최고점 갱신 시 고/스톱을 선택합니다.'],['고, 스톱!','최고점을 먼저 갱신하면 계속할지 결정해요. 카드는 자동으로 배분되며 모두 동의하면 먼저 받을 수 있어요. GET·ROB·EXCHANGE·PROTECT로 흐름을 바꿔 보세요.']];
+const tutorial=[['함께 시작해요','대전 시작으로 상대를 찾거나 방 목록에서 친구의 방에 입장하세요. 대전 시작 시 공용 덱에서 카드를 받습니다.'],['문장을 만들어요','손패를 누르거나 드래그해 필드에 올리세요. 필드 카드를 다시 누르면 손으로 돌아옵니다. 품사 순서로 문법을 판정하며 의미 전체를 검사하는 기능은 아닙니다.'],['작은 점수도 쌓아요','인정된 연속 구간의 카드당 1점에 카드의 곱셈·나눗셈을 먼저, 덧셈을 나중에 적용해요. 20점 이하도 득점하며, 누적 20점부터 최고점 갱신 시 고/스톱을 선택합니다.'],['고, 스톱!','최고점을 먼저 갱신하면 계속할지 결정해요. 카드는 자동으로 배분되며 모두 동의하면 먼저 받을 수 있어요. GET·ROB·EXCHANGE·PROTECT로 흐름을 바꿔 보세요.']];
 function ItemArt({image,name}:{image?:string;name:string}){return <CosmeticArt image={image} name={name}/>;}
 export function GameHub(p:Props){
  const tutorialRequired=Boolean(p.account&&p.community?.home&&!p.community.home.tutorialCompletedAt);
@@ -90,9 +90,8 @@ export function GameHub(p:Props){
      <HomeCharacter key={character.id} character={character} speech={speech} onInteract={speak}/>
      <div className="hub-play">
       <div className="session-quick">
-       <button className="hub-quick" aria-label="빠른 시작" disabled={!p.connected} onClick={()=>p.send('sessionQuick',{tier:matchTier})}>
-        <img className="match-ticket-art" src={`/shop/tickets/${matchTier}.webp`} alt=""/>
-        <span>빠른 시작 <small>{MATCH_TIERS[matchTier].label} · {p.community?.home?.tickets?.[matchTier]??0}장</small></span>
+       <button className="hub-quick" disabled={!p.connected} onClick={()=>p.send('sessionQuick',{tier:matchTier})}>
+        <span><small>{MATCH_TIERS[matchTier].label} 리그</small>대전 시작</span>
        </button>
        <button aria-label="대전 등급 설정" onClick={()=>setTierPicker(true)}><SettingsIcon/></button>
       </div>
@@ -126,8 +125,12 @@ export function GameHub(p:Props){
     </article>):<p>받은 우편이 없어요.</p>}
    </section>
   </div>,document.body)}
-  {tierPicker&&createPortal(<div className="hub-modal-backdrop overlaid-hub" onClick={event=>{if(event.target===event.currentTarget)setTierPicker(false)}}><section className="hub-modal" role="dialog" aria-modal="true" aria-label="대전 등급 설정">
-   <h2>대전 등급</h2>{(Object.keys(MATCH_TIERS) as MatchTier[]).map(id=><button key={id} aria-pressed={id===matchTier} onClick={()=>{setMatchTier(id);localStorage.setItem('logos-match-tier',id);setTierPicker(false)}}><img className="match-ticket-art" src={`/shop/tickets/${id}.webp`} alt=""/>{MATCH_TIERS[id].label} · {MATCH_TIERS[id].price.toLocaleString()} 골드 · {p.community?.home?.tickets?.[id]??0}장 보유</button>)}
+  {tierPicker&&createPortal(<div className="hub-modal-backdrop overlaid-hub" onClick={event=>{if(event.target===event.currentTarget)setTierPicker(false)}}><section className="hub-modal match-tier-dialog" role="dialog" aria-modal="true" aria-label="대전 등급 설정">
+   <h2>대전 등급</h2>
+   <div className="match-tier-grid">{(Object.keys(MATCH_TIERS) as MatchTier[]).map(id=><button key={id} aria-pressed={id===matchTier} onClick={()=>{setMatchTier(id);localStorage.setItem('logos-match-tier',id);setTierPicker(false)}}>
+    <strong>{MATCH_TIERS[id].label} 리그</strong>
+    <span>승리 시 최소 <CurrencyIcon currency="coin"/>{sessionPrize(id,2,0).toLocaleString('ko-KR')}<span className="match-tier-unit">골드</span></span>
+   </button>)}</div>
   </section></div>,document.body)}
   {characterPicker&&<div className="hub-modal-backdrop" onClick={()=>setCharacterPicker(false)}><section className="hub-modal" role="dialog" aria-modal="true" aria-label="홈 캐릭터 선택" onClick={event=>event.stopPropagation()}><h2>캐릭터 선택</h2><div className="home-character-options">{COSMETICS.filter(c=>c.type==='character'&&save.owned.includes(c.id)).map(item=><button key={item.id} aria-pressed={save.character===item.id} onClick={()=>{equip(item.id);if(save.character===item.id)speak();setCharacterPicker(false)}}><img src={item.image} alt={item.name} draggable={false}/><b>{item.name}</b><small>{save.character===item.id?'장착 중':'장착하기'}</small></button>)}</div><button className="hub-pill" onClick={()=>{setCharacterPicker(false);switchTab('shop')}}>상점</button></section></div>}
   {roomsOpen&&tab==='home'&&<div className="hub-mobile-room-backdrop" onClick={()=>setRoomsOpen(false)}><div className="hub-mobile-room-window" role="dialog" aria-modal="true" aria-label="방 목록" onClick={event=>event.stopPropagation()}>{roomPanel}</div></div>}

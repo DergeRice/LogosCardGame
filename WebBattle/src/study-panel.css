@@ -12,6 +12,18 @@
 .game-hub .study-catalog button{background:#fffdf7;color:#274438;border:1px solid #d2ddcb;text-align:left;overflow-wrap:anywhere}
 .game-hub .study-catalog button[aria-pressed=true]{background:#365f49;color:white}
 @media(max-width:650px){.study-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:portrait){.study-catalog{grid-template-columns:minmax(0,1fr)}}
+.game-hub .study-browser{padding:0;grid-template-rows:minmax(0,1fr) auto;gap:0;overflow:hidden;box-sizing:border-box}
+.study-catalog-scroll{overflow:auto;overscroll-behavior:contain;padding:12px;min-height:0}
+.study-catalog-scroll h1{text-align:center;margin:0 0 12px}
+.study-catalog{max-width:960px;margin-inline:auto}
+@media(orientation:portrait){.study-catalog{max-width:540px}}
+.study-launch{display:flex;justify-content:center;gap:6px;padding:8px;border-top:1px solid #d9e4d0;background:#fffdf3}
+.game-hub .study-launch button{min-height:35px}
+.game-hub .study-launch button:first-child{width:min(100%,460px);overflow-wrap:anywhere}
+.game-hub .study-launch button:last-child:not(:first-child){flex:none}
+.game-hub .study-launch button:disabled{background:#e6ece1;color:#566858}
+
 
 .study-session{display:grid;gap:12px;width:min(100%,670px);margin-inline:auto}
 .study-session header{display:flex;justify-content:space-between;align-items:center;gap:6px}

@@ -10,9 +10,17 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
  await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const msg=JSON.parse(String(raw));sent.push(msg);if(msg.type==='studyStart')ws.send(JSON.stringify({type:'studyRound',id:'study-1',bookId:msg.bookId,questions:[{word:'apple',choices:['사과','배']}]}));if(msg.type==='studySubmit')ws.send(JSON.stringify({type:'studyResult',id:msg.id,correct:[0],score:100}));if(msg.type==='hello'){ws.send(JSON.stringify({type:'session',name:'집 주인',uuid:'home-owner',token:'home-test',account:{username:'home-owner'},avatar:'pronoun',rating:1000,coins:0,points:0}));ws.send(JSON.stringify({type:'community',community}));}if(msg.type==='tutorialComplete'){community.home.tutorialCompletedAt=Date.now();ws.send(JSON.stringify({type:'community',community}));}}));
  try{
   await page.goto('/',{waitUntil:'domcontentloaded'});const tutorial=page.getByRole('dialog',{name:'튜토리얼',exact:true});await expect(tutorial).toBeVisible();for(let i=0;i<3;i++)await tutorial.getByRole('button',{name:'다음',exact:true}).click();await tutorial.getByRole('button',{name:'시작할게요'}).click();await expect(tutorial).toBeHidden();expect(sent.some(m=>m.type==='tutorialComplete')).toBe(true);
-  await expect(page.getByLabel('현재 접속 7명')).toBeVisible();await expect(page.getByRole('button',{name:'빠른 시작',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'AI 연습',exact:true})).toBeVisible();
+  await expect(page.getByLabel('현재 접속 7명')).toBeVisible();await expect(page.getByRole('button',{name:/대전 시작/})).toBeVisible();await expect(page.getByRole('button',{name:'AI 연습',exact:true})).toBeVisible();
   const quests=page.getByRole('region',{name:'일일 퀘스트'});
+  const toggle=quests.getByRole('button',{name:/^일일 퀘스트/});
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(quests.getByRole('progressbar')).toHaveCount(0);
+  await toggle.click();
   await expect(quests.getByRole('progressbar')).toHaveCount(4);
+  const bounds=(await quests.boundingBox())!;
+  const stage=(await page.getByLabel('메인 캐릭터',{exact:true}).boundingBox())!;
+  expect(size.width>size.height?bounds.x+bounds.width<=stage.x:bounds.y+bounds.height<=stage.y).toBe(true);
+  expect((await quests.getByRole('progressbar').first().boundingBox())!.width).toBeLessThanOrEqual(40);
   const cards=await quests.locator('article').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().top));
   for(let i=1;i<cards.length;i++)expect(cards[i]).toBeGreaterThan(cards[i-1]);
   const gold=quests.locator('.quest-reward .currency-coin');
@@ -22,8 +30,8 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(page.locator('meta[name="darkreader-lock"]')).toHaveCount(1);
   await expect(quests.getByText('2/3')).toBeVisible();
   await expect(quests.locator('img[src$="/tickets/mini.webp"]')).toHaveCount(1);
-  await expect(quests.getByRole('button',{name:'접속하기 보상 받기'})).toBeEnabled();
-  const toggle=quests.getByRole('button',{name:/^일일 퀘스트/});
+  await expect(quests.getByRole('button',{name:/접속하기 보상 받기/})).toBeEnabled();
+  await expect(quests.getByRole('button',{name:/미니게임 티켓 x1/})).toContainText('x1');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await expect(quests.getByRole('progressbar')).toHaveCount(0);
@@ -48,8 +56,13 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   expect(sent.some(m=>m.type==='redeemCoupon'&&m.code==='E2E-CODE')).toBe(true);
   await dismiss(settings);
   await page.getByRole('button',{name:'대전 등급 설정'}).click();
-  await page.getByRole('dialog',{name:'대전 등급 설정'}).getByRole('button',{name:/플래티넘/}).click();
-  await page.getByRole('button',{name:'빠른 시작',exact:true}).click();
+  const tiers=page.getByRole('dialog',{name:'대전 등급 설정'});
+  await expect(tiers.getByRole('button')).toHaveText([
+   /실버 리그.*1,000/,/골드 리그.*5,000/,/플래티넘 리그.*20,000/,/다이아 리그.*100,000/,
+  ]);
+  await tiers.getByRole('button',{name:/플래티넘/}).click();
+  await expect(page.getByRole('button',{name:/플래티넘 리그.*대전 시작/})).toBeVisible();
+  await page.getByRole('button',{name:/대전 시작/}).click();
   expect(sent.some(m=>m.type==='sessionQuick'&&m.tier==='platinum')).toBe(true);
   await page.getByRole('button',{name:'랭킹',exact:true}).click();
   const ranking=page.getByRole('dialog',{name:'리그 랭킹'});
@@ -68,10 +81,19 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(page.getByRole('button',{name:'내 집 꾸미기'})).toHaveCount(0);
   await expect(page.getByRole('tab',{name:'학습',exact:true})).toBeVisible();
   await page.getByRole('tab',{name:'학습',exact:true}).click();
+  const launch=page.locator('.study-launch');
+  const launchBefore=(await launch.boundingBox())!;
+  await expect(launch.getByRole('button',{name:'항목을 선택해 주세요'})).toBeDisabled();
+  if(size.width<size.height){
+   const columns=await page.locator('.study-catalog > section').evaluateAll(sections=>sections.map(section=>section.getBoundingClientRect().left));
+   expect(new Set(columns).size).toBe(1);
+  }
   await page.getByRole('button',{name:/^초등 VOCA/}).click();
   await page.getByRole('button',{name:/^VOCA 800 \(큐리어스/}).click();
   await page.getByRole('button',{name:/^VOCA 800 \(5차\)$/}).click();
-  await page.getByRole('button',{name:'테스트 시작'}).click();
+  await expect(launch.getByRole('button',{name:/VOCA 800.*학습 시작/})).toBeEnabled();
+  expect((await launch.boundingBox())!.y).toBeCloseTo(launchBefore.y,0);
+  await launch.getByRole('button',{name:'테스트 시작'}).click();
   await page.getByRole('button',{name:'사과',exact:true}).click();
   await expect(page.getByText('100점 · 테스트 완료')).toBeVisible();
   await page.emulateMedia({colorScheme:'dark'});
