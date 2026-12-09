@@ -23,7 +23,7 @@ export function StudyPanel({connected,send}:Props){
  const [readMeaning,setReadMeaning]=useState(false);
  const [learnQueue,setLearnQueue]=useState<{kor:string;eng:string}[]>([]);
  const [pending,setPending]=useState(false);
- const [treeId,setTreeId]=useState(curriculum.trees[0].id);
+ const [treeId,setTreeId]=useState('');
  const [branchId,setBranchId]=useState('');
  const tree=curriculum.trees.find(item=>item.id===treeId);
  const branch=tree?.branches.find(item=>item.id===branchId);
@@ -111,7 +111,7 @@ export function StudyPanel({connected,send}:Props){
   {!round&&<>
    <div className="study-catalog-scroll">
     <header className="study-catalog-heading"><h1>단어 학습</h1><button type="button" aria-haspopup="dialog" onClick={()=>settingsDialog.current?.showModal()}>학습 설정</button></header>
-    <div className="study-catalog">
+    <div className="study-catalog" data-step={!treeId?'tree':!branchId?'branch':'leaf'}>
      <section aria-labelledby="study-tree"><h2 id="study-tree">Tree</h2><div className="study-options">{curriculum.trees.map(item=><button key={item.id} aria-pressed={treeId===item.id} disabled={pending} onClick={()=>{setTreeId(item.id);setBranchId('');selectBook('');}}>{item.title} <small>{item.branches.length}</small></button>)}</div></section>
      <section aria-labelledby="study-branch"><h2 id="study-branch">Branch</h2><div className="study-options" key={treeId}>{tree?.branches.length?tree.branches.map(item=><button key={item.id} aria-pressed={branchId===item.id} disabled={pending} onClick={()=>{setBranchId(item.id);selectBook('');}}>{item.title} <small>{item.books.length}</small></button>):<small>Tree를 선택해 주세요.</small>}</div></section>
      <section aria-labelledby="study-leaf"><h2 id="study-leaf">Leaf</h2><div className="study-options" key={branchId}>{branch?.books.map(id=>{const item=curriculum.books.find(value=>value.id===id);return item&&<button key={id} aria-pressed={bookId===id} disabled={pending} onClick={()=>selectBook(id)}>{item.title}</button>;})??<small>Branch를 선택해 주세요.</small>}</div></section>

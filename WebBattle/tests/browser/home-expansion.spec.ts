@@ -83,6 +83,9 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect.poll(()=>tiers.locator('.match-tier-banner').evaluateAll(images=>images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
   await tiers.getByRole('button',{name:/챔피언/}).click();
   await expect(page.getByRole('button',{name:/챔피언 리그.*대전 시작/})).toBeVisible();
+  const leagueIcon=page.getByRole('button',{name:/챔피언 리그.*대전 시작/}).locator('img');
+  await expect(leagueIcon).toHaveAttribute('src','/shop/league-icons/platinum.webp');
+  await expect.poll(()=>leagueIcon.evaluate((image:HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
   await page.getByRole('button',{name:/대전 시작/}).click();
   expect(sent.some(m=>m.type==='sessionQuick'&&m.tier==='platinum')).toBe(true);
   await page.getByRole('button',{name:'랭킹',exact:true}).click();
@@ -119,12 +122,19 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   const launch=page.locator('.study-launch');
   const launchBefore=(await launch.boundingBox())!;
   await expect(launch.getByRole('button',{name:'항목을 선택해 주세요'})).toBeDisabled();
-  if(size.width<size.height){
-   const columns=await page.locator('.study-catalog > section').evaluateAll(sections=>sections.map(section=>section.getBoundingClientRect().left));
-   expect(new Set(columns).size).toBe(1);
-  }
+  const catalog=page.locator('.study-catalog');
+  const columns=await catalog.locator('section').evaluateAll(sections=>sections.map(section=>section.getBoundingClientRect().left));
+  expect(columns[0]).toBeLessThan(columns[1]);
+  expect(columns[1]).toBeLessThan(columns[2]);
+  const expectActiveColumn=async(index:number)=>{
+   const widths=await catalog.locator('section').evaluateAll(sections=>sections.map(section=>section.getBoundingClientRect().width));
+   expect(widths[index]).toBeGreaterThan(Math.max(...widths.filter((_,i)=>i!==index)));
+  };
+  await expectActiveColumn(0);
   await page.getByRole('button',{name:/^초등 VOCA/}).click();
+  await expectActiveColumn(1);
   await page.getByRole('button',{name:/^VOCA 800 \(큐리어스/}).click();
+  await expectActiveColumn(2);
   await page.getByRole('button',{name:/^VOCA 800 \(5차\)$/}).click();
   await expect(launch.getByRole('button',{name:/VOCA 800.*학습 시작/})).toBeEnabled();
   expect((await launch.boundingBox())!.y).toBeCloseTo(launchBefore.y,0);
@@ -147,7 +157,8 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   const banner=page.getByRole('button',{name:'실물 그래머 카드 상품 보기'});
   const bannerBox=(await banner.boundingBox())!;
   const shopBox=(await page.getByRole('region',{name:'상점'}).boundingBox())!;
-  expect(bannerBox.x).toBeGreaterThan(shopBox.x+shopBox.width/2);
+  expect(bannerBox.width).toBeGreaterThanOrEqual(250);
+  expect(bannerBox.x+bannerBox.width).toBeGreaterThan(shopBox.x+shopBox.width*.9);
   expect(bannerBox.y+bannerBox.height).toBeLessThanOrEqual(shopBox.y+shopBox.height);
   await banner.click();
   const popup=page.getByRole('dialog',{name:'실물 그래머 카드'});

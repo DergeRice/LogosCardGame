@@ -104,6 +104,7 @@ export function GameHub(p:Props){
      <div className="hub-play">
       <div className="session-quick">
        <button className="hub-quick" disabled={!p.connected} onClick={()=>p.send('sessionQuick',{tier:matchTier})}>
+        <img className="quick-league-icon" src={'/shop/league-icons/'+matchTier+'.webp'} alt="" draggable={false}/>
         <span><small>{MATCH_TIERS[matchTier].league} 리그</small>대전 시작</span>
        </button>
        <button aria-label="대전 등급 설정" onClick={()=>setTierPicker(true)}><SettingsIcon/></button>
