@@ -1,8 +1,8 @@
 export const MATCH_TIERS = {
- silver: { label: '실버', price: 1000 },
- gold: { label: '골드', price: 5000 },
- platinum: { label: '플래티넘', price: 20000 },
- diamond: { label: '다이아', price: 100000 },
+ silver: { label: '실버', league: '루키', price: 1000 },
+ gold: { label: '골드', league: '프로', price: 5000 },
+ platinum: { label: '플래티넘', league: '챔피언', price: 20000 },
+ diamond: { label: '다이아', league: '챌린저', price: 100000 },
 } as const;
 export type MatchTier = keyof typeof MATCH_TIERS;
 export const MINI_TICKET_PRICE = 100;

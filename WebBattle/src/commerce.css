@@ -133,13 +133,15 @@
 .quest-toggle small{color:#fff0af;font-size:10px}
 
 .game-hub .session-quick>.hub-quick>span{display:grid;gap:2px;text-align:center;word-break:keep-all}
-.match-tier-dialog{box-sizing:border-box;width:min(420px,calc(100% - 20px));padding:14px}
+.match-tier-dialog{box-sizing:border-box;width:min(650px,calc(100% - 20px));padding:14px}
 .match-tier-dialog h2{margin:0 0 10px}
 .match-tier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.match-tier-grid button{display:grid;gap:4px;justify-items:center;min-height:65px;font-size:12px}
-.match-tier-grid button>span{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}
-.match-tier-grid button[aria-pressed=true]{background:#315c46;color:#fff;border-color:#315c46}
-.match-tier-grid .currency-icon{width:14px!important;height:14px!important;max-width:14px;flex-basis:14px}
+.overlaid-hub .match-tier-grid button{position:relative;display:block;min-width:0;padding:0;overflow:hidden;border:2px solid transparent;border-radius:12px;background:#122a3c;color:#fff}
+.overlaid-hub .match-tier-grid button[aria-pressed=true]{border-color:#48a35a;box-shadow:0 0 0 1px #48a35a}
+.match-tier-banner{display:block;width:100%;aspect-ratio:2.9;object-fit:cover;object-position:top}
+.match-tier-reward{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 2px;background:#122a3c;color:#fff;font-size:clamp(8px,1.8vw,12px);white-space:nowrap}
+.match-tier-grid .currency-icon{width:12px!important;height:12px!important;max-width:12px;flex-basis:12px}
+@media(max-width:420px){.match-tier-currency{display:none}.match-tier-reward{gap:2px}}
 
 .inline-quests .quest-reward-amount{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;gap:3px}
 .hub-ticket-wallet{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:12px;background:#fffdf1e8;color:#24463c;white-space:nowrap;font-size:10px}
@@ -162,5 +164,3 @@
 }
 .match-tier-dialog h2{margin-bottom:4px}
 .match-tier-note{margin:0 0 10px;font-size:11px}
-.match-tier-grid .match-tier-reward b{font-size:16px}
-.match-tier-grid .match-tier-reward small{font-size:10px}
