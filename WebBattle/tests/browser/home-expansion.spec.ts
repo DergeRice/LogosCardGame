@@ -8,7 +8,7 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
  await context.route('https://huggingface.co/**',route=>route.abort());
  const page=await context.newPage(),errors:string[]=[],sent:any[]=[];page.on('pageerror',e=>errors.push(e.message));
  const community={home:{mail:[{day:'2026-12-07',silver:5,title:'두두 멤버십 일일 보상'}],daily:{day:'2026-12-07',login:1,sentences:2,matches:0},quests:{day:'2026-12-07',ids:['login','sentences','profile','card-do'],claimed:[],progress:{login:1,sentences:2}},tutorialCompletedAt:undefined as number|undefined},onlinePlayers:7,friends:[],incoming:[],outgoing:[],invites:[],store:defaultHubSave()};
- await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const msg=JSON.parse(String(raw));sent.push(msg);if(msg.type==='studyStart')ws.send(JSON.stringify({type:'studyRound',id:'study-1',bookId:msg.bookId,questions:[{word:'apple',reverse:true,choices:['사과','배']}]}));if(msg.type==='studySubmit')ws.send(JSON.stringify({type:'studyResult',id:msg.id,correct:[0],score:100}));if(msg.type==='hello'){ws.send(JSON.stringify({type:'session',name:'집 주인',uuid:'home-owner',token:'home-test',account:{username:'home-owner'},avatar:'pronoun',rating:1000,coins:0,points:0}));ws.send(JSON.stringify({type:'community',community}));}if(msg.type==='tutorialComplete'){community.home.tutorialCompletedAt=Date.now();ws.send(JSON.stringify({type:'community',community}));}}));
+ await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const msg=JSON.parse(String(raw));sent.push(msg);if(msg.type==='miniGameStart')ws.send(JSON.stringify({type:'miniTicketRequired'}));if(msg.type==='studyStart')ws.send(JSON.stringify({type:'studyRound',id:'study-1',bookId:msg.bookId,questions:[{word:'apple',reverse:true,choices:['사과','배']}]}));if(msg.type==='studySubmit')ws.send(JSON.stringify({type:'studyResult',id:msg.id,correct:[0],score:100}));if(msg.type==='hello'){ws.send(JSON.stringify({type:'session',name:'집 주인',uuid:'home-owner',token:'home-test',account:{username:'home-owner'},avatar:'pronoun',rating:1000,coins:0,points:0}));ws.send(JSON.stringify({type:'community',community}));}if(msg.type==='tutorialComplete'){community.home.tutorialCompletedAt=Date.now();ws.send(JSON.stringify({type:'community',community}));}}));
  try{
   await page.goto('/',{waitUntil:'domcontentloaded'});const tutorial=page.getByRole('dialog',{name:'튜토리얼',exact:true});await expect(tutorial).toBeVisible();for(let i=0;i<3;i++)await tutorial.getByRole('button',{name:'다음',exact:true}).click();await tutorial.getByRole('button',{name:'시작할게요'}).click();await expect(tutorial).toBeHidden();expect(sent.some(m=>m.type==='tutorialComplete')).toBe(true);
   await expect(page.getByLabel('현재 접속 7명')).toBeVisible();await expect(page.getByRole('button',{name:/대전 시작/})).toBeVisible();await expect(page.getByRole('button',{name:'AI 연습',exact:true})).toBeVisible();
@@ -148,6 +148,19 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await dismiss(popup);
   await tabs.getByRole('tab',{name:'티켓'}).click();
   await expect(page.getByRole('button',{name:'실물 그래머 카드 상품 보기'})).toHaveCount(0);
+  await page.getByRole('tab',{name:'미니게임',exact:true}).click();
+  await page.getByRole('button',{name:'동사 분류 열기'}).click();
+  const play=page.getByRole('button',{name:'동사 분류 시작'});
+  await play.click();
+  const noTicket=page.getByRole('dialog',{name:'미니게임 티켓 부족'});
+  await noTicket.getByRole('button',{name:'취소'}).click();
+  await expect(noTicket).toBeHidden();
+  await expect(play).toBeVisible();
+  await play.click();
+  await noTicket.getByRole('button',{name:'상점으로 이동'}).click();
+  await expect(tabs.getByRole('tab',{name:'티켓'})).toHaveAttribute('aria-selected','true');
+  const miniTicket=page.getByRole('article').filter({has:page.getByRole('heading',{name:'미니게임 티켓',exact:true})});
+  await expect(miniTicket.getByRole('button',{name:'100 골드 · 1장 구매'})).toBeVisible();
   expect(errors).toEqual([]);
  }finally{await context.close()}
 });

@@ -25,8 +25,8 @@ import './store-community.css';
 const SHOP_TABS=[['memberships','멤버십'],['boxes','박스'],['diamonds','재화'],['tickets','티켓'],['exchange','교환소']] as const;
 type ShopTab=typeof SHOP_TABS[number][0];
 
-export function StorePanel({home,membershipSales,accountId,adTicket,adEnabled=false,save,result,send,connected,superUser=false,serverNow}:{home?:HomeProgress;membershipSales?:boolean;accountId:string;adTicket?:AdTicketResponse|null;adEnabled?:boolean;serverNow?:number;superUser?:boolean;save:HubSave|null;result:StoreResult|null;send:(type:string,extra?:Record<string,unknown>)=>boolean;connected:boolean}){
- const [zone,setZone]=useState<ShopTab>('memberships');
+export function StorePanel({initialTab,home,membershipSales,accountId,adTicket,adEnabled=false,save,result,send,connected,superUser=false,serverNow}:{initialTab?:ShopTab;home?:HomeProgress;membershipSales?:boolean;accountId:string;adTicket?:AdTicketResponse|null;adEnabled?:boolean;serverNow?:number;superUser?:boolean;save:HubSave|null;result:StoreResult|null;send:(type:string,extra?:Record<string,unknown>)=>boolean;connected:boolean}){
+ const [zone,setZone]=useState<ShopTab>(initialTab??'memberships');
  const [physical,setPhysical]=useState(false);
  const membership=home?.membership;
  const [clock,setClock]=useState(()=>performance.now()),anchor=useRef({server:serverNow??Date.now(),local:performance.now()});useEffect(()=>{anchor.current={server:serverNow??Date.now(),local:performance.now()};setClock(performance.now())},[serverNow]);useEffect(()=>{const update=()=>setClock(performance.now()),timer=setInterval(update,1000);document.addEventListener('visibilitychange',update);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update)}},[]);const now=anchor.current.server+clock-anchor.current.local;

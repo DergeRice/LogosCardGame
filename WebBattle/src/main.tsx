@@ -225,6 +225,7 @@ function App() {
     if(msg.type==='miniGameState')setMiniGame(msg.data);
     if(msg.type==='studyRound')window.dispatchEvent(new CustomEvent('logos-study-round',{detail:msg}));
     if(msg.type==='studyResult')window.dispatchEvent(new CustomEvent('logos-study-result',{detail:msg}));
+    if(msg.type==='miniTicketRequired')window.dispatchEvent(new Event('logos-mini-ticket-required'));
     if(msg.type==='flightPermit')window.dispatchEvent(new CustomEvent('logos-flight-permit',{detail:msg.runId}));
     if(msg.type==='flightState'){setFlight(msg.data);acknowledgePendingFlight(sessionPlayerId,msg.data?.lastSubmittedRunId);}
     if(msg.type==='seasonReset'){setProfile(old=>({...old,rating:msg.rating}));setRankings({});}

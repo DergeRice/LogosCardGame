@@ -81,3 +81,19 @@ test('starter rewards backfill saved players and credit newly registered account
  assert.equal(reconnect.coins,3000);
  assert.equal(homeState(restarted,reconnect).tickets?.silver,10);
 });
+
+test('mini tickets cost 100 gold and both mini-game starts report a missing ticket',()=>{
+ const messages:{type:string}[]=[];
+ const game=new Game({ticketEconomy:true});
+ const player=game.hello({...socket(),send(raw:string){messages.push(JSON.parse(raw));}},null,'Mini ticket');
+ player.coins=100;
+ game.handle(player,{type:'miniGameStart'});
+ game.handle(player,{type:'flightPermit',runId:'missing-flight'});
+ assert.equal(messages.filter(message=>message.type==='miniTicketRequired').length,2);
+ game.handle(player,{type:'buyTicket',ticket:'mini',revision:game.community.record(player).store.revision});
+ assert.equal(player.coins,0);
+ assert.equal(homeState(game,player).tickets?.mini,1);
+ game.handle(player,{type:'flightPermit',runId:'paid-flight'});
+ assert.equal(messages.at(-1)?.type,'flightPermit');
+ assert.equal(homeState(game,player).tickets?.mini,0);
+});

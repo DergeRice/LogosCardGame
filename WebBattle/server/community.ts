@@ -152,7 +152,7 @@ export class Community {
  private useMiniTicket(p:Player){
   if(!this.game.ticketEconomy)return true;
   const tickets=homeState(this.game,p).tickets!;
-  if(tickets.mini<1){this.game.fail(p,'미니게임 티켓이 필요해요.');return false;}
+  if(tickets.mini<1){this.game.send(p.socket,{type:'miniTicketRequired'});return false;}
   tickets.mini--;this.send(p);return true;
  }
  grantMembership(id:string,plan:MembershipId,days:number,grantId?:string){

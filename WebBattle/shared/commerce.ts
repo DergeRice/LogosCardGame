@@ -5,7 +5,7 @@ export const MATCH_TIERS = {
  diamond: { label: '다이아', price: 100000 },
 } as const;
 export type MatchTier = keyof typeof MATCH_TIERS;
-export const MINI_TICKET_PRICE = 1000;
+export const MINI_TICKET_PRICE = 100;
 export type Ticket = MatchTier | 'mini';
 export type Tickets = Record<Ticket, number>;
 export const emptyTickets = ():Tickets => ({silver:0,gold:0,platinum:0,diamond:0,mini:0});
