@@ -32,8 +32,8 @@ export function HomeActivities({community,send,connected}:Props){
        <div className="quest-progress"><progress aria-label={quest.label} max={quest.target} value={count}/><span>{count}/{quest.target}</span></div>
        <button className="quest-reward" aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')+' · '+currency+' x'+amount} disabled={!connected||count<quest.target||claimed}
         onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>
-        {'gold' in reward?<CurrencyIcon currency="coin"/>:<img className="quest-ticket" src={'/shop/tickets/'+reward.ticket+'.webp'} alt=""/>}
-        <span>x{amount}</span><span>{claimed?'완료':'받기'}</span>
+        <span className="quest-reward-amount">{'gold' in reward?<CurrencyIcon currency="coin"/>:<img className="quest-ticket" src={'/shop/tickets/'+reward.ticket+'.webp'} alt=""/>}x{amount}</span>
+        <span>{claimed?'완료':'받기'}</span>
        </button>
       </article>;
      })}

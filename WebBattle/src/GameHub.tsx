@@ -1,6 +1,6 @@
 import {StudyPanel} from './StudyPanel.js';
 import {createPortal} from 'react-dom';
-import {MATCH_TIERS,isMatchTier,sessionPrize,type MatchTier} from '../shared/commerce.js';
+import {MATCH_TIERS,isMatchTier,sessionPrize,type MatchTier,type Ticket} from '../shared/commerce.js';
 import {HomeActivities} from './HomeActivities.js';
 import {SettingsIcon} from './SettingsIcon.js';
 import {CurrencyIcon} from './CurrencyIcon.js';
@@ -79,7 +79,12 @@ export function GameHub(p:Props){
  const seasonRemaining=`${String(seasonDays).padStart(2,'0')}:${String(seasonHours).padStart(2,'0')}:${String(seasonMinutes).padStart(2,'0')} 후 시즌 종료`;
  const roomPanel=<section className="hub-room-list" aria-label="방 목록"><div className="hub-section-title"><h2>방 목록</h2><button disabled={!p.connected} onClick={()=>p.send('roomList')} aria-label="방 목록 새로고침">↻</button><button className="hub-pill" disabled={!p.connected} onClick={()=>p.send('createRoom',{tier:matchTier})}>＋ 방 만들기</button></div><div className="hub-rooms">{p.rooms.slice(page*3,page*3+3).map(room=><article key={room.code}><span><b>{room.name}</b><small>{room.hostName} · {room.tier?MATCH_TIERS[room.tier].label:"실버"}{room.boost?" · 부스팅":""} · {room.humans+room.aiCount}/{room.maxPlayers}명</small></span><button disabled={!p.connected||room.humans+room.aiCount>=room.maxPlayers} onClick={()=>p.send('joinRoom',{code:room.code})}>입장</button></article>)}{!p.rooms.length&&<div className="hub-empty"><ControlIcon name="count"/><b>방이 없습니다.</b></div>}</div><div className="hub-pagination"><button aria-label="이전 방 목록" disabled={page===0} onClick={()=>setPage(page-1)}>‹</button><span>{page+1} / {Math.max(1,Math.ceil(p.rooms.length/3))}</span><button aria-label="다음 방 목록" disabled={(page+1)*3>=p.rooms.length} onClick={()=>setPage(page+1)}>›</button></div></section>;
  return <main className="game-hub" data-hub-tab={tab==='ranking'?'home':tab} data-compact={compact} style={{'--hub-frame':'transparent','--hub-background':`url(${JSON.stringify(background.image)})`} as CSSProperties}>
-  <header className="hub-top"><button className="hub-identity" onClick={()=>switchTab('profile')}><span className="hub-avatar-frame"><Avatar kind={p.profile.avatar} profileId={save.profile}/>{frame?.image.startsWith('/')&&<img className="equipped-frame" src={frame.image} alt={frame.name}/>}</span><span><b data-testid="guest-name">{p.name}</b><small><TierBadge tier={league.tier}/>{league.label}</small></span></button><div className="hub-wallet"><button className="hub-mail-button" aria-label="우편함" onClick={()=>setMailOpen(true)}>✉{Boolean(p.community?.home?.mail?.length)&&<small className="hub-mail-badge">{p.community?.home?.mail?.length}</small>}</button><span aria-label={`보유 코인 ${p.profile.coins.toLocaleString()}`}><CurrencyIcon currency="coin"/><b>{p.profile.coins.toLocaleString()}</b></span>{tab==='shop'&&<><span aria-label={`보유 다이아 ${save.diamonds.toLocaleString()}`}><CurrencyIcon currency="diamond"/><b>{save.diamonds.toLocaleString()}</b></span><span aria-label={`보유 별가루 ${save.dust.toLocaleString()}`}><CurrencyIcon currency="dust"/><b>{save.dust.toLocaleString()}</b></span></>}<button onClick={()=>p.onSettings()} aria-label="홈 설정 열기"><SettingsIcon/></button></div></header>
+  <header className="hub-top"><button className="hub-identity" onClick={()=>switchTab('profile')}><span className="hub-avatar-frame"><Avatar kind={p.profile.avatar} profileId={save.profile}/>{frame?.image.startsWith('/')&&<img className="equipped-frame" src={frame.image} alt={frame.name}/>}</span><span><b data-testid="guest-name">{p.name}</b><small><TierBadge tier={league.tier}/>{league.label}</small></span></button><div className="hub-wallet"><button className="hub-mail-button" aria-label="우편함" onClick={()=>setMailOpen(true)}>✉{Boolean(p.community?.home?.mail?.length)&&<small className="hub-mail-badge">{p.community?.home?.mail?.length}</small>}</button> {tab==='home'||tab==='ranking'?<div className="hub-ticket-wallet" role="group" aria-label="보유 티켓">
+    {(['mini','silver','gold','platinum','diamond'] as Ticket[]).map(id=>{
+     const label=id==='mini'?'미니게임':MATCH_TIERS[id].label,count=p.community?.home?.tickets?.[id]??0;
+     return <span key={id} aria-label={label+' 티켓 '+count.toLocaleString('ko-KR')+'장'} title={label+' 티켓'}><img src={'/shop/tickets/'+id+'.webp'} alt=""/><b>{count.toLocaleString('ko-KR')}</b></span>;
+    })}
+   </div>:<span aria-label={'보유 코인 '+p.profile.coins.toLocaleString()}><CurrencyIcon currency="coin"/><b>{p.profile.coins.toLocaleString()}</b></span>}{tab==='shop'&&<><span aria-label={`보유 다이아 ${save.diamonds.toLocaleString()}`}><CurrencyIcon currency="diamond"/><b>{save.diamonds.toLocaleString()}</b></span><span aria-label={`보유 별가루 ${save.dust.toLocaleString()}`}><CurrencyIcon currency="dust"/><b>{save.dust.toLocaleString()}</b></span></>}<button onClick={()=>p.onSettings()} aria-label="홈 설정 열기"><SettingsIcon/></button></div></header>
   <div className="hub-content" key={tab}>
    {(tab==='home'||tab==='ranking')&&<section className="hub-home" aria-label="홈">
     <div className="hub-hero">
@@ -126,10 +131,11 @@ export function GameHub(p:Props){
    </section>
   </div>,document.body)}
   {tierPicker&&createPortal(<div className="hub-modal-backdrop overlaid-hub" onClick={event=>{if(event.target===event.currentTarget)setTierPicker(false)}}><section className="hub-modal match-tier-dialog" role="dialog" aria-modal="true" aria-label="대전 등급 설정">
-   <h2>대전 등급</h2>
+   <h2>대전 등급</h2><p className="match-tier-note">최대 보상은 4인 · 3GO 승리 기준</p>
    <div className="match-tier-grid">{(Object.keys(MATCH_TIERS) as MatchTier[]).map(id=><button key={id} aria-pressed={id===matchTier} onClick={()=>{setMatchTier(id);localStorage.setItem('logos-match-tier',id);setTierPicker(false)}}>
     <strong>{MATCH_TIERS[id].label} 리그</strong>
-    <span>승리 시 최소 <CurrencyIcon currency="coin"/>{sessionPrize(id,2,0).toLocaleString('ko-KR')}<span className="match-tier-unit">골드</span></span>
+    <span className="match-tier-reward"><CurrencyIcon currency="coin"/><b>최소 {sessionPrize(id,2,0).toLocaleString('ko-KR')}</b><small>~ 최대 {sessionPrize(id,4,3).toLocaleString('ko-KR')}</small></span>
+    <span>골드를 획득할 수 있는 경기</span>
    </button>)}</div>
   </section></div>,document.body)}
   {characterPicker&&<div className="hub-modal-backdrop" onClick={()=>setCharacterPicker(false)}><section className="hub-modal" role="dialog" aria-modal="true" aria-label="홈 캐릭터 선택" onClick={event=>event.stopPropagation()}><h2>캐릭터 선택</h2><div className="home-character-options">{COSMETICS.filter(c=>c.type==='character'&&save.owned.includes(c.id)).map(item=><button key={item.id} aria-pressed={save.character===item.id} onClick={()=>{equip(item.id);if(save.character===item.id)speak();setCharacterPicker(false)}}><img src={item.image} alt={item.name} draggable={false}/><b>{item.name}</b><small>{save.character===item.id?'장착 중':'장착하기'}</small></button>)}</div><button className="hub-pill" onClick={()=>{setCharacterPicker(false);switchTab('shop')}}>상점</button></section></div>}
