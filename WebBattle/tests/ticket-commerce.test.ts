@@ -19,7 +19,10 @@ test('four-player session prize and host boost settle once, draws refund',()=>{
  tickets.silver=4;game.startRoom(host);assert.equal(tickets.silver,0);
  game.begin(room);const before=host.coins;host.score=30;host.goHits=2;game.finish(room,'end');game.finish(room,'end');
  assert.equal(host.coins-before,9000);
- assert.equal(sessionPrize('silver',4,3),15000);
+ assert.equal(sessionPrize('silver',2,0),1000);
+ assert.equal(sessionPrize('silver',2,2),3000);
+ assert.equal(sessionPrize('silver',2,3),7000);
+ assert.equal(sessionPrize('silver',4,3),21000);
  tickets.silver=4;game.reveal(room);game.begin(room);game.finish(room,'draw');assert.equal(tickets.silver,4);
 });
 test('quest rewards, membership daily gifts and flight tickets are single-use',t=>{

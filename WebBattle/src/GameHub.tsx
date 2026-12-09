@@ -139,10 +139,10 @@ export function GameHub(p:Props){
    </section>
   </div>,document.body)}
   {tierPicker&&createPortal(<div className="hub-modal-backdrop overlaid-hub" onClick={event=>{if(event.target===event.currentTarget)setTierPicker(false)}}><section className="hub-modal match-tier-dialog" role="dialog" aria-modal="true" aria-label="대전 등급 설정">
-   <h2>대전 등급</h2><p className="match-tier-note">최대 보상은 4인 · 3GO 승리 기준</p>
+   <h2>대전 등급</h2><p className="match-tier-note">2인 대전 기준 · 참가 인원에 따라 보상이 올라가요.</p>
    <div className="match-tier-grid">{(Object.keys(MATCH_TIERS) as MatchTier[]).map(id=><button key={id} aria-pressed={id===matchTier} onClick={()=>{setMatchTier(id);localStorage.setItem('logos-match-tier',id);setTierPicker(false)}}>
     <img className="match-tier-banner" src={'/shop/leagues/'+id+'.webp'} alt="" draggable={false}/>
-    <span className="match-tier-reward"><strong>{MATCH_TIERS[id].league} 리그</strong><CurrencyIcon currency="coin"/><b>{sessionPrize(id,2,0).toLocaleString('ko-KR')}~{sessionPrize(id,4,3).toLocaleString('ko-KR')}</b><span className="match-tier-currency">골드</span></span>
+    <span className="match-tier-reward"><strong>{MATCH_TIERS[id].league} 리그</strong><CurrencyIcon currency="coin"/><b>{sessionPrize(id,2,0).toLocaleString('ko-KR')}~{sessionPrize(id,2,3).toLocaleString('ko-KR')}</b><span className="match-tier-currency">골드</span></span>
    </button>)}</div>
   </section></div>,document.body)}
   {characterPicker&&<div className="hub-modal-backdrop" onClick={()=>setCharacterPicker(false)}><section className="hub-modal" role="dialog" aria-modal="true" aria-label="홈 캐릭터 선택" onClick={event=>event.stopPropagation()}><h2>캐릭터 선택</h2><div className="home-character-options">{COSMETICS.filter(c=>c.type==='character'&&save.owned.includes(c.id)).map(item=><button key={item.id} aria-pressed={save.character===item.id} onClick={()=>{equip(item.id);if(save.character===item.id)speak();setCharacterPicker(false)}}><img src={item.image} alt={item.name} draggable={false}/><b>{item.name}</b><small>{save.character===item.id?'장착 중':'장착하기'}</small></button>)}</div><button className="hub-pill" onClick={()=>{setCharacterPicker(false);switchTab('shop')}}>상점</button></section></div>}

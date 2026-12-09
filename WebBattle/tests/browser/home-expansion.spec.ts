@@ -75,9 +75,11 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await page.getByRole('button',{name:'대전 등급 설정'}).click();
   const tiers=page.getByRole('dialog',{name:'대전 등급 설정'});
   await expect(tiers.getByRole('button')).toHaveText([
-   /루키 리그.*1,000.*15,000/,/프로 리그.*5,000.*75,000/,/챔피언 리그.*20,000.*300,000/,/챌린저 리그.*100,000.*1,500,000/,
+   /루키 리그.*1,000.*7,000/,/프로 리그.*5,000.*35,000/,/챔피언 리그.*20,000.*140,000/,/챌린저 리그.*100,000.*700,000/,
   ]);
   await expect(tiers.locator('.match-tier-banner')).toHaveCount(4);
+  const leagueButtons=await tiers.getByRole('button').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().left));
+  expect(new Set(leagueButtons).size).toBe(1);
   await expect.poll(()=>tiers.locator('.match-tier-banner').evaluateAll(images=>images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
   await tiers.getByRole('button',{name:/챔피언/}).click();
   await expect(page.getByRole('button',{name:/챔피언 리그.*대전 시작/})).toBeVisible();

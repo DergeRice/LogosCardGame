@@ -20,4 +20,4 @@ export type MembershipId = keyof typeof MEMBERSHIPS;
 export type Membership = {id:MembershipId;endAt:number;startAt?:number;lastGiftDay?:string};
 export const isMembership = (id:string):id is MembershipId => Object.hasOwn(MEMBERSHIPS,id);
 export const sessionPrize = (tier:MatchTier,people:number,go:number) =>
- MATCH_TIERS[tier].price * Math.max(0,people-1) * (go>=3?5:go===2?3:1);
+ MATCH_TIERS[tier].price * Math.max(0,people-1) * (go>=3?7:go===2?3:1);
