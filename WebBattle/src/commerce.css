@@ -82,14 +82,21 @@
 .shop-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:6px 0 12px;padding:4px;background:#e9eee1;border-radius:14px}
 .game-hub .shop-tabs>button{color:#365648;border-radius:10px;min-height:38px;padding:4px 0;white-space:nowrap;font-size:clamp(11px,3.4vw,15px)}
 .game-hub .shop-tabs>button[aria-selected=true]{background:#365f49;color:white}
-.game-hub .hub-membership-shop{display:flex;flex-direction:column;overflow:hidden;background:transparent;border-color:transparent}
+.game-hub .hub-membership-shop{
+ position:relative;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size;
+ --physical-banner-max-height:clamp(79.2px,23.4dvh,172.8px);
+ --physical-banner-width:min(90cqw,clamp(225px,48.6cqw,396px),calc(var(--physical-banner-max-height) * 1440 / 812));
+ --physical-banner-height:calc(var(--physical-banner-width) * 812 / 1440)
+}
 .hub-membership-shop #shop-products{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.hub-membership-shop .membership-products{padding-bottom:calc(var(--physical-banner-height) + 12px)}
 .hub-membership-shop .shop-tabs{flex:none}
 .game-hub .hub-membership-shop .shop-physical-banner{
- appearance:none;display:block;flex:none;align-self:flex-end;width:min(90%,clamp(225px,48.6%,396px));
- min-height:0;margin:6px 0 0;padding:0;border:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent
+ position:absolute;z-index:1;right:12px;bottom:12px;
+ appearance:none;display:block;width:var(--physical-banner-width);
+ min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent
 }
-.shop-physical-banner img{display:block;width:100%;height:auto;max-height:clamp(79.2px,23.4dvh,172.8px);object-fit:contain;object-position:right center}
+.shop-physical-banner img{display:block;width:100%;height:var(--physical-banner-height);object-fit:contain;object-position:right center}
 
 .game-hub[data-hub-tab=home][data-compact=false] .hub-home{grid-template-columns:minmax(0,1fr)}
 .game-hub[data-hub-tab=home][data-compact] .hub-hero{width:100%;max-width:none;margin-inline:auto;padding-inline:0}
