@@ -32,10 +32,18 @@ test('home saves validate ownership, bounds, count, and friend-only visits',()=>
  g.community.record(b.p).friends=[a.p.accountId!];g.handle(b.p,{type:'homeVisit',ownerId:a.p.accountId});assert.deepEqual(b.messages.at(-1).home.placements,valid);
  const fresh=new Game();restore(fresh,snapshot(g));assert.deepEqual(fresh.community.records.get(a.p.accountId!)?.home?.placements,valid);
 });
-test('PvE isolates each human from PvP and preserves competitive rating',()=>{
+test('PvE isolates each human from PvP and grants no match rewards even on a win',()=>{
  const g=new Game(),a=client(g,'PvE'),b=client(g,'PvP');g.quick(a.p,'normal','pve');g.quick(b.p,'normal','pvp');
  const pve=g.rooms.get(a.p.room!)!,pvp=g.rooms.get(b.p.room!)!;assert.notEqual(pve.code,pvp.code);assert.equal(pve.players.filter(p=>!p.ai).length,1);assert.ok(pve.players.some(p=>p.ai));assert.equal(pvp.players.some(p=>p.ai),false);
- const rating=a.p.rating;g.finish(pve,'테스트 완료');assert.equal(a.p.rating,rating);assert.equal(g.community.record(a.p).rankGames??0,0);
+ const {rating,points,coins}=a.p;
+ g.begin(pve);
+ a.p.score=24;
+ g.finish(pve,'테스트 완료');
+ assert.equal(pve.winner,a.p.id);
+ assert.equal(a.p.score,24);
+ assert.deepEqual([a.p.rating,a.p.points,a.p.coins],[rating,points,coins]);
+ assert.deepEqual([a.p.ratingDelta,a.p.reward,a.p.coinReward],[0,0,0]);
+ assert.equal(g.community.record(a.p).rankGames??0,0);
  pvp.stageEndsAt=0;g.tick();assert.equal(pvp.phase,'matching');assert.equal(pvp.players.some(p=>p.ai),false);
 });
 test('monthly seasons use actual calendar boundaries including leap year and legacy IDs',()=>{

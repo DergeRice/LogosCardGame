@@ -1,16 +1,28 @@
 import {test,expect,guestContext} from './fixtures.js';
 import type {RoomView} from '../../shared/rules.js';
 
-for(const mobile of [false,true]) test(`result reveal, collection and participant panel ${mobile?'mobile landscape':'desktop'}`,async({browser})=>{
+for(const [mobile,practice] of [[false,false],[true,false],[true,true]]) test(`result reveal, collection and participant panel ${practice?'AI practice':mobile?'mobile landscape':'desktop'}`,async({browser})=>{
  const viewport=mobile?{width:844,height:390}:{width:1366,height:900};
  const context=await guestContext(browser,{viewport,isMobile:mobile,hasTouch:mobile});
  if(mobile)await context.addInitScript(()=>Object.defineProperty(window,'visualViewport',{value:Object.assign(new EventTarget(),{width:844,height:330,offsetTop:20,offsetLeft:0,scale:1})}));
  const page=await context.newPage(),errors:string[]=[],sent:any[]=[];page.on('pageerror',e=>errors.push(e.message));
  const me={id:'me',name:'결과검사',avatar:'pronoun' as const,rating:1024,ratingDelta:24,points:42,reward:42,coins:50120,coinReward:120,score:24,rankGames:3,ready:true,connected:true,handCount:0,rematch:false,ai:false};
  const room:RoomView={code:'123456',phase:'result',matchId:'result-fixture',players:[me,{...me,id:'other',name:'다정한 나로',ai:true,ratingDelta:-12}],you:'me',hand:[],handVersion:1,fieldVersion:0,endsAt:0,stageEndsAt:0,nextDealAt:0,dealSerial:1,dealIntervalMs:30000,deckCount:40,deckTotal:71,usedCards:[],goCount:0,multiplier:1,highScore:24,serverNow:Date.now(),actionAt:0,exchangeAt:0,reconnectMs:30000,durationMs:0,log:[],expiresAt:Date.now()+600000,winner:'me',forfeiterId:mobile?'other':undefined};
+ if(practice){room.mode='pve';Object.assign(me,{ratingDelta:0,reward:0,coinReward:0});}
  let socket:any;await page.routeWebSocket('**/socket',ws=>{socket=ws;ws.onMessage(raw=>{const m=JSON.parse(String(raw));sent.push(m);if(m.type==='hello'){ws.send(JSON.stringify({type:'session',id:'me',uuid:'me',name:me.name,avatar:'pronoun',rating:1024,token:'fixture',points:42,coins:50120}));ws.send(JSON.stringify({type:'state',room}));}if(m.type==='ping')ws.send(JSON.stringify({type:'pong'}));})});
  try{
-  await page.goto('/');const result=page.locator('.result-stage');await expect(page.getByRole('heading',{name:'승리!',exact:true})).toBeVisible({timeout:45000});await expect(result).toHaveClass(/result-ready/);
+  await page.goto('/');const result=page.locator('.result-stage');await expect(page.getByRole('heading',{name:'승리!',exact:true})).toBeVisible({timeout:45000});
+  await expect(page.locator('.result-match-summary')).toHaveText(practice?'경기 점수 24점 · 획득 포인트 0 · 골드 0':'경기 점수 24점 · 획득 포인트 42');
+  if(practice){
+   await expect(result.getByText('AI 연습 · 레이팅 변동 0')).toBeVisible();
+   await expect(page.getByRole('button',{name:'터치해서 코인 받기'})).toHaveCount(0);
+   const home=page.getByRole('button',{name:'시작화면으로'});
+   await expect(home).toBeInViewport();
+   await home.click();
+   await expect.poll(()=>sent.some(m=>m.type==='leave')).toBe(true);
+   return;
+  }
+  await expect(result).toHaveClass(/result-ready/);
   await expect(page.locator('.battle')).toBeVisible();await expect(result).toHaveCSS('background-image',/linear-gradient/);
   const badge=page.locator('.result-rank>.tier-badge');await expect(badge).toBeVisible();const badgeBox=(await badge.boundingBox())!,titleBox=(await page.locator('.result-heading').boundingBox())!,tierBox=(await page.locator('.result-tier-name').boundingBox())!;
   expect(badgeBox.width).toBeGreaterThanOrEqual(mobile?96:200);expect(titleBox.y).toBeLessThan(badgeBox.y);expect(tierBox.y).toBeGreaterThan(badgeBox.y+badgeBox.height-12);
