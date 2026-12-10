@@ -85,8 +85,10 @@
 .game-hub .hub-membership-shop{display:flex;flex-direction:column;overflow:hidden;background:transparent;border-color:transparent}
 .hub-membership-shop #shop-products{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 .hub-membership-shop .shop-tabs{flex:none}
-.shop-physical-launch{flex:none;display:flex;justify-content:flex-end;margin-top:6px}
-.game-hub .hub-membership-shop .shop-physical-banner{display:block;width:min(90%,clamp(225px,48.6%,396px));min-height:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+.game-hub .hub-membership-shop .shop-physical-banner{
+ appearance:none;display:block;flex:none;align-self:flex-end;width:min(90%,clamp(225px,48.6%,396px));
+ min-height:0;margin:6px 0 0;padding:0;border:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent
+}
 .shop-physical-banner img{display:block;width:100%;height:auto;max-height:clamp(79.2px,23.4dvh,172.8px);object-fit:contain;object-position:right center}
 
 .game-hub[data-hub-tab=home][data-compact=false] .hub-home{grid-template-columns:minmax(0,1fr)}
