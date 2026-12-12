@@ -6,6 +6,35 @@ import {homeState} from '../server/homeProgress.js';
 import {sessionPrize} from '../shared/commerce.js';
 
 const socket=()=>({readyState:1,bufferedAmount:0,send(){},close(){},terminate(){}});
+test('league presence prefers a connected room over a saved league and excludes practice',()=>{
+ const game=new Game({ticketEconomy:true});
+ const host=game.hello(socket(),null,'host'),guest=game.hello(socket(),null,'guest');
+ game.handle(host,{type:'setMatchTier',tier:'diamond'});
+ game.handle(guest,{type:'setMatchTier',tier:'gold'});
+ assert.deepEqual(game.leaguePlayers(),{silver:0,gold:1,platinum:0,diamond:1});
+ game.createRoom(host,'silver');
+ assert.deepEqual(game.leaguePlayers(),{silver:1,gold:1,platinum:0,diamond:0});
+ game.handle(guest,{type:'practiceBattle'});
+ assert.deepEqual(game.leaguePlayers(),{silver:1,gold:0,platinum:0,diamond:0});
+ game.disconnected(host,host.socket!);
+ assert.deepEqual(game.leaguePlayers(),{silver:0,gold:0,platinum:0,diamond:0});
+});
+test('monthly league rankings use only the selected league points, including after restore',()=>{
+ const game=new Game({ticketEconomy:true}),messages:any[]=[];
+ const a=game.hello({...socket(),send(data){messages.push(JSON.parse(data))}},null,'first');
+ const b=game.hello(socket(),null,'second');
+ game.community.record(a).leaguePoints={silver:50,gold:300};
+ game.community.record(b).leaguePoints={silver:100};
+ const restored=new Game({ticketEconomy:true});
+ restore(restored,snapshot(game));
+ for(const [tier,points] of [['silver',[100,50]],['gold',[300]],['diamond',[]]] as const){
+  restored.community.ranking(a,tier);
+  assert.deepEqual(messages.at(-1).players.map((row:{points:number})=>row.points),points);
+ }
+ restored.rollRankingSeason(Date.parse('2027-01-01T00:00:00+09:00'));
+ restored.community.ranking(a,'silver');
+ assert.deepEqual(messages.at(-1).players,[]);
+});
 test('four-player session prize and host boost settle once, draws refund',()=>{
  const game=new Game({ticketEconomy:true});
  const players=Array.from({length:4},(_,i)=>game.hello(socket(),null,'player '+i));
@@ -15,10 +44,20 @@ test('four-player session prize and host boost settle once, draws refund',()=>{
  const room=game.rooms.get(host.room!)!;
  game.handle(host,{type:'roomBoost',enabled:true});
  for(const player of players.slice(1))game.joinRoom(player,room.code);
+ game.startRoom(host);assert.equal(room.phase,'lobby');assert.equal(tickets.silver,4);
+ for(const player of players.slice(1))game.handle(player,{type:'roomReady',ready:true});
+ game.handle(host,{type:'roomBoost',enabled:false});
+ assert.ok(players.slice(1).every(player=>!player.ready));
+ game.handle(host,{type:'roomBoost',enabled:true});
+ for(const player of players.slice(1))game.handle(player,{type:'roomReady',ready:true});
  tickets.silver=3;game.startRoom(host);assert.equal(room.phase,'lobby');assert.equal(tickets.silver,3);
  tickets.silver=4;game.startRoom(host);assert.equal(tickets.silver,0);
  game.begin(room);const before=host.coins;host.score=30;host.goHits=2;game.finish(room,'end');game.finish(room,'end');
  assert.equal(host.coins-before,9000);
+ assert.equal(game.community.record(host).leaguePoints?.silver,host.reward);
+ assert.ok(host.reward>0);
+ assert.equal(game.community.record(host).leaguePoints?.gold,undefined);
+ assert.equal(host.seasonLeaguePoints,host.reward);
  assert.equal(sessionPrize('silver',2,0),1000);
  assert.equal(sessionPrize('silver',2,2),3000);
  assert.equal(sessionPrize('silver',2,3),7000);

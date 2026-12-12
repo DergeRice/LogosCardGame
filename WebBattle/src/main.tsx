@@ -1,4 +1,5 @@
 import {normalizeAIDifficulty} from '../shared/progression.js';
+import {isMatchTier,type MatchTier} from '../shared/commerce.js';
 import type {Difficulty} from '../shared/rules.js';
 import {GoDecision} from './GoDecision.js';
 import './changa.css';
@@ -134,7 +135,7 @@ function App() {
  const [room, setRoom] = useState<RoomView | null>(null), roomRef = useRef<RoomView | null>(null);
 
  const [profile, setProfile] = useState({avatar:'pronoun' as Kind, rating:1000, points:0, coins:0});
- const [rankings,setRankings]=useState<Record<number,RankedPeer[]>>({});
+ const [rankings,setRankings]=useState<Partial<Record<MatchTier,RankedPeer[]>>>({});
  const [nicknameResult,setNicknameResult]=useState<NicknameResult|null>(null);
  const [community,setCommunity]=useState<CommunityView|null>(null),[storeResult,setStoreResult]=useState<StoreResult|null>(null),[adTicket,setAdTicket]=useState<AdTicketResponse|null>(null);
  const [miniGame,setMiniGame]=useState<MiniGameView|null>(null);
@@ -220,7 +221,7 @@ function App() {
     if(socketRef.current!==ws)return;responseSerial++;clearTimeout(resumeCheck);
     const msg = JSON.parse(event.data);
     if(msg.type==='nicknameResult'){setNicknameResult(msg);if(msg.ok){const oldName=sessionStorage.getItem('logos-name');if(msg.guest&&oldName){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(oldName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),stored=localStorage.getItem(oldKey);if(stored)localStorage.setItem(newKey,stored);}setName(msg.name);sessionStorage.setItem('logos-name',msg.name);if(msg.guest)localStorage.setItem('logos-guest-name',msg.name);setProfile(old=>({...old,coins:msg.coins}));setNotice('닉네임을 변경했어요.');}}
-    if(msg.type==='ranking')setRankings(old=>({...old,[msg.tier]:msg.players}));
+    if(msg.type==='ranking'&&isMatchTier(msg.tier)){const tier=msg.tier;setRankings(old=>({...old,[tier]:msg.players}));}
     if(msg.type==='community'){setCommunity(msg.community);setProfile(old=>({...old,coins:msg.community.store.gold}));}
     if(msg.type==='miniGameState')setMiniGame(msg.data);
     if(msg.type==='studyRound')window.dispatchEvent(new CustomEvent('logos-study-round',{detail:msg}));
