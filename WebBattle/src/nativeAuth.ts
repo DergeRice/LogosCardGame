@@ -3,14 +3,14 @@ import {App} from '@capacitor/app';
 import {Browser} from '@capacitor/browser';
 import {SocialLogin} from '@capgo/capacitor-social-login';
 
-type LogosNativeBridge={platform:'android';request:(method:string,args:Record<string,string>)=>Promise<{credential?:string}>};
-const unityBridge=()=> (window as Window&{LogosNative?:LogosNativeBridge}).LogosNative;
+const unityBridge=()=>window.LogosNative;
 export const nativePlatform=()=>unityBridge()?.platform??(Capacitor.isNativePlatform()?Capacitor.getPlatform():null);
 export async function nativeCredential(provider:'google'|'apple',config:{clientId:string;iosClientId?:string;redirectUri?:string;nonce:string}){
  if(!nativePlatform())throw Error('앱에서만 사용할 수 있는 로그인입니다.');
  if(provider==='google'){
   if(unityBridge()){
-   const response=await unityBridge()!.request('googleSignIn',{clientId:config.clientId,nonce:config.nonce});
+   const bridge=unityBridge()!;
+   const response=await bridge.request('googleSignIn',bridge.platform==='ios'?{clientId:config.clientId,iosClientId:config.iosClientId??'',nonce:config.nonce}:{clientId:config.clientId,nonce:config.nonce});
    if(!response.credential)throw Error('Google 인증 토큰을 받지 못했어요.');
    return {credential:response.credential};
   }
@@ -19,6 +19,11 @@ export async function nativeCredential(provider:'google'|'apple',config:{clientI
   const response=await SocialLogin.login({provider:'google',options:{nonce:config.nonce,scopes:['openid','profile','email']}});
   if(response.result.responseType!=='online'||!response.result.idToken)throw Error('Google 인증 토큰을 받지 못했어요.');
   return {credential:response.result.idToken};
+ }
+ if(unityBridge()?.platform==='ios'){
+  const result=await unityBridge()!.request('appleSignIn',{nonce:config.nonce});
+  if(!result.credential)throw Error('Apple 인증 토큰을 받지 못했어요.');
+  return {credential:result.credential};
  }
  if(nativePlatform()==='android')return androidApple(config);
  await SocialLogin.initialize({apple:{clientId:config.clientId,redirectUrl:nativePlatform()==='ios'?'':config.redirectUri,useBroadcastChannel:false,useProperTokenExchange:false}});

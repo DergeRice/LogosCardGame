@@ -49,5 +49,4 @@ test('PvE isolates each human from PvP and grants no match rewards even on a win
 test('monthly seasons use actual calendar boundaries including leap year and legacy IDs',()=>{
  assert.equal(seasonAt(Date.parse('2026-12-31T23:59:59+09:00')).id,'2026-12-01');assert.equal(seasonAt(Date.parse('2027-01-01T00:00:00+09:00')).id,'2027-01-01');
  const feb=seasonAt(Date.parse('2028-02-15T00:00:00+09:00'));assert.equal(feb.endAt-feb.startAt,29*86400000);assert.equal(nextSeason('2026-11-29').id,'2026-12-01');
- const g=new Game(),{p}=client(g);p.rating=2600;const r=g.community.record(p);r.rankGames=3;r.seasonGames=3;g.rankingSeasonId='2026-11-29';g.rollRankingSeason(Date.parse('2026-12-01T00:00:00+09:00'));assert.equal(p.rating,1040);assert.equal(r.seasonRewards?.length,1);g.rollRankingSeason(Date.parse('2026-12-02T00:00:00+09:00'));assert.equal(r.seasonRewards?.length,1);
 });

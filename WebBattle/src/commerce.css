@@ -13,7 +13,7 @@
 .ranking-backdrop .hub-season-countdown{font-size:10px}
 .ranking-backdrop .hub-league-switch{margin:0;gap:12px}
 .ranking-backdrop .hub-league-switch>div{display:flex;align-items:center;gap:6px}
-.ranking-backdrop .hub-league-switch .tier-badge{width:30px;height:30px}
+.ranking-backdrop .hub-league-switch .quick-league-icon{width:56px;height:56px}
 .ranking-backdrop .hub-league-switch h2{font-size:13px;margin:0}
 .ranking-backdrop .hub-league-switch small{font-size:10px}
 .ranking-backdrop .hub-league-switch>button{min-width:30px;padding:2px 6px;font-size:18px;line-height:1}
@@ -63,8 +63,8 @@
  background:none;box-shadow:none;border:0;color:white;padding:8px 5px
 }
 .session-quick .hub-quick span{min-width:0}
-.quick-league-icon{display:block;width:clamp(30px,7vw,52px);height:clamp(30px,7vw,52px);flex:none;object-fit:contain}
-@media(orientation:landscape) and (max-height:540px){.quick-league-icon{width:32px;height:32px}}
+.quick-league-icon{display:block;width:clamp(46px,10vw,68px);height:clamp(30px,7vw,52px);flex:none;object-fit:contain}
+@media(orientation:landscape) and (max-height:540px){.quick-league-icon{width:44px;height:44px}}
 @media(max-width:370px){.game-hub .session-quick>.hub-quick{padding-inline:4px!important}}
 .session-quick .hub-quick small{display:block;color:#dcebd7;line-height:1.25}
 .game-hub .session-quick>button:last-child{background:#fffdf0;align-self:stretch;border-radius:0;min-width:38px}

@@ -1,4 +1,3 @@
-import {seasonAt} from '../shared/season.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Game,type GameSocket} from '../server/game.js';
@@ -26,7 +25,7 @@ test('restoring an advanced match preserves To cards without changing earned poi
  assert.equal(player.score,25);
 });
 test('cloud schedules game deadlines and sleeps when no work remains',t=>{
- let now=100000;t.mock.method(Date,'now',()=>now);const game=new Game({minimumPlayers:2});assert.equal(nextDeadline(game),null);const a=game.hello(socket(),null,'A');assert.equal(nextDeadline(game),seasonAt(now).endAt);game.quick(a);assert.equal(nextDeadline(game),now+6000);
+ let now=100000;t.mock.method(Date,'now',()=>now);const game=new Game({minimumPlayers:2});assert.equal(nextDeadline(game),null);const a=game.hello(socket(),null,'A');assert.equal(nextDeadline(game),null);game.quick(a);assert.equal(nextDeadline(game),now+6000);
  now+=6000;game.tick();assert.equal(nextDeadline(game),now+3000);now+=3000;game.tick();assert.equal(nextDeadline(game),now+2400);now+=2400;game.tick();assert.ok(nextDeadline(game)!>now);
  const r=game.rooms.get(a.room!)!;r.decision={id:'choice',playerId:a.id,startedAt:now,expiresAt:now+10000};assert.equal(nextDeadline(game),now+10000);
 });

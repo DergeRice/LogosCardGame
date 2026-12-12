@@ -7,7 +7,6 @@ import {cardEffect} from '../shared/rules.js';
 import { randomUUID } from 'node:crypto';
 import { Game } from './game.js';
 import {thinkMs} from './ai.js';
-import {seasonAt} from '../shared/season.js';
 type Player=ReturnType<Game['newPlayer']>;
 type Room=Game['rooms'] extends Map<string,infer R>?R:never;
 type StoredPlayer=Omit<Player,'socket'|'seen'|'nextAI'|'reaction'|'reactionAt'|'lastAction'> & {seen:string[]};
@@ -34,7 +33,6 @@ export function snapshot(game:Game):Map<string,string>{
  for(const [id,invite]of game.community.invites)if(invite.expiresAt>Date.now())records.set('invite:'+id,JSON.stringify(invite));
  for(const [id,r]of game.community.records)records.set('community:'+id,JSON.stringify(r));
  records.set('user-stats:since',String(game.userStatsSince));
- records.set('ranking-season:id',game.rankingSeasonId);
  if(game.welcomeRewardBackfillDone)records.set('welcome-reward-backfill','1');
  for(const [day,stats]of game.userStats)records.set('user-stats:'+day,JSON.stringify(stats));
  return records;
@@ -44,7 +42,6 @@ export function restore(game:Game,records:Map<string,string>):Map<string,Player>
  game.welcomeRewardBackfillDone=records.get('welcome-reward-backfill')==='1';
  for(const [key,json] of records){
   if(key==='user-stats:since'){const since=Number(json);if(Number.isFinite(since)&&since>0)game.userStatsSince=since;}
-  else if(key==='ranking-season:id'&&/^\d{4}-\d{2}-\d{2}$/.test(json))game.rankingSeasonId=json;
   else if(key.startsWith('user-stats:')){const stats=JSON.parse(json);if(Number.isSafeInteger(stats.newGuestSessions)&&Number.isSafeInteger(stats.newAccounts)&&stats.newGuestSessions>=0&&stats.newAccounts>=0)game.userStats.set(key.slice(11),stats);}
   if(key.startsWith('invite:')){const invite=JSON.parse(json) as CommunityInvite;if(invite.expiresAt>Date.now())game.community.invites.set(key.slice(7),invite);}
   if(key.startsWith('community:')){const record=JSON.parse(json) as CommunityRecord&{playTimeMs?:number};delete record.playTimeMs;migrateProfiles(record.store,record.id);game.community.records.set(key.slice(10),record);}
@@ -102,12 +99,18 @@ export function restore(game:Game,records:Map<string,string>):Map<string,Player>
   if(r.exchange){const owners=[players.get(r.exchange.fromId),players.get(r.exchange.toId)];if(owners.some((p,i)=>!p||![...p.hand,...(p.playedSentences??[]).flat(),...(p.lastPlayed??[])].some(c=>c.id===(i?r.exchange!.wantedId:r.exchange!.offerId))))r.exchange=undefined;}
   game.rooms.set(r.code,{...r,log:[],players:r.players.map(id=>players.get(id)!).filter(Boolean)});
  }
+ const lifetimePoints=new Map([...players.values()].map(p=>[p.accountId??p.id,p.points]));
+ for(const account of game.accounts.values())lifetimePoints.set(account.id,account.points);
+ for(const record of game.community.records.values()){
+  if(record.legacyRookiePoints!==undefined||(record.rankGames??0)<3)continue;
+  const tracked=Object.values(record.leaguePoints??{}).reduce((total,points)=>total+points,0);
+  record.legacyRookiePoints=Math.max(0,(lifetimePoints.get(record.id)??0)-tracked);
+ }
  return players;
 }
 // Schedule only actual game deadlines; no always-running polling loop in the cloud.
 export function nextDeadline(game:Game):number|null{
- const season=seasonAt(),deadlines:number[]=[...game.community.invites.values()].map(i=>i.expiresAt);
- if((game.community.records.size>0||game.accounts.size>0)&&Date.now()>=season.startAt)deadlines.push(season.endAt);
+ const deadlines:number[]=[...game.community.invites.values()].map(i=>i.expiresAt);
  for(const r of game.rooms.values()){
   if(r.expiresAt>0)deadlines.push(r.expiresAt);
   if(['reveal','dealing'].includes(r.phase)||(r.phase==='matching'&&r.players.some(p=>!p.ai&&p.socket?.readyState===1)&&(r.mode!=='pvp'||r.players.filter(p=>!p.ai&&p.socket?.readyState===1).length>=2)))deadlines.push(r.stageEndsAt);

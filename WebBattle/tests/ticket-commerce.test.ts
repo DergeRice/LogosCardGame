@@ -19,7 +19,8 @@ test('league presence prefers a connected room over a saved league and excludes 
  game.disconnected(host,host.socket!);
  assert.deepEqual(game.leaguePlayers(),{silver:0,gold:0,platinum:0,diamond:0});
 });
-test('monthly league rankings use only the selected league points, including after restore',()=>{
+test('league points stay on their own leaderboard after restore and across months',t=>{
+ let now=Date.parse('2026-12-12T00:00:00+09:00');t.mock.method(Date,'now',()=>now);
  const game=new Game({ticketEconomy:true}),messages:any[]=[];
  const a=game.hello({...socket(),send(data){messages.push(JSON.parse(data))}},null,'first');
  const b=game.hello(socket(),null,'second');
@@ -31,9 +32,9 @@ test('monthly league rankings use only the selected league points, including aft
   restored.community.ranking(a,tier);
   assert.deepEqual(messages.at(-1).players.map((row:{points:number})=>row.points),points);
  }
- restored.rollRankingSeason(Date.parse('2027-01-01T00:00:00+09:00'));
+ now=Date.parse('2027-01-01T00:00:00+09:00');restored.tick();
  restored.community.ranking(a,'silver');
- assert.deepEqual(messages.at(-1).players,[]);
+ assert.deepEqual(messages.at(-1).players.map((row:{points:number})=>row.points),[100,50]);
 });
 test('four-player session prize and host boost settle once, draws refund',()=>{
  const game=new Game({ticketEconomy:true});
@@ -57,7 +58,7 @@ test('four-player session prize and host boost settle once, draws refund',()=>{
  assert.equal(game.community.record(host).leaguePoints?.silver,host.reward);
  assert.ok(host.reward>0);
  assert.equal(game.community.record(host).leaguePoints?.gold,undefined);
- assert.equal(host.seasonLeaguePoints,host.reward);
+ assert.equal(host.leaguePoints,host.reward);
  assert.equal(sessionPrize('silver',2,0),1000);
  assert.equal(sessionPrize('silver',2,2),3000);
  assert.equal(sessionPrize('silver',2,3),7000);

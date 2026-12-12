@@ -229,7 +229,6 @@ function App() {
     if(msg.type==='miniTicketRequired')window.dispatchEvent(new Event('logos-mini-ticket-required'));
     if(msg.type==='flightPermit')window.dispatchEvent(new CustomEvent('logos-flight-permit',{detail:msg.runId}));
     if(msg.type==='flightState'){setFlight(msg.data);acknowledgePendingFlight(sessionPlayerId,msg.data?.lastSubmittedRunId);}
-    if(msg.type==='seasonReset'){setProfile(old=>({...old,rating:msg.rating}));setRankings({});}
     if(msg.type==='storeResult')setStoreResult({requestId:msg.requestId,source:msg.source,box:msg.box,rewards:msg.rewards});
     if(msg.type==='iapResult')window.dispatchEvent(new CustomEvent('logos-iap-result',{detail:msg}));
     if(msg.type==='adTicket')setAdTicket(old=>({ticket:msg.ticket,box:msg.box,expiresAt:msg.expiresAt,serial:(old?.serial??0)+1}));
@@ -256,6 +255,7 @@ function App() {
      if (msg.type === 'home') { setProfile(old=>({...old, rating:msg.rating??old.rating, points:msg.points??old.points, coins:msg.coins??old.coins})); roomRef.current = null; setRoom(null); setSelected([]); setCorrect(null);setViewingHandId(null);setEmoteOpen(false); submission.current=null; setPending(false); if (msg.message) setError(msg.message); }
     if(msg.type==='profileUpdated')setProfile(old=>({...old,avatar:msg.avatar}));
     if (msg.type === 'roomList') setRooms(msg.rooms as RoomListing[]);
+    if (msg.type === 'leaguePlayers') setCommunity(old=>old?{...old,leaguePlayers:msg.players}:old);
     if (msg.type === 'robView') { setRobPreview(msg); setStealId(''); setStealSource('hand'); }
     if (msg.type === 'exchangeView') { setExchangePreview(msg); setWantedId(''); }
     if (msg.type === 'exchangeResponse') setNotice(`${msg.fromName} 님의 답장: ${msg.reason}`);

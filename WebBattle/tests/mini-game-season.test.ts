@@ -134,15 +134,7 @@ test('the December 1 KST monthly season carries 40 percent with the requested fl
  assert.equal(seasonStartingRating(2600),1040);
  assert.equal(seasonStartingRating(1200),1000);
  assert.equal(seasonStartingRating(999),900);
- const game=new Game(),high=player(game,'높은 점수').player,low=player(game,'낮은 점수').player;
- high.rating=2600;low.rating=950;
- for(const p of [high,low]){const record=game.community.record(p);record.rating=p.rating;record.rankGames=3;record.seasonGames=2;}
- game.rankingSeasonId='2026-11-01';game.rollRankingSeason(boundary);
- assert.equal(game.rankingSeasonId,'2026-12-01');
- assert.equal(high.rating,1040);assert.equal(low.rating,900);
- assert.equal(game.community.records.get(high.id)?.ratingHistory?.[0].rating,2600);
- assert.equal(game.community.records.get(high.id)?.seasonGames,0);
- game.rollRankingSeason(boundary+1000);assert.equal(high.rating,1040);
+
 });
 
 test('mini-game season starts from zero and retains the previous best in profile history',()=>{
