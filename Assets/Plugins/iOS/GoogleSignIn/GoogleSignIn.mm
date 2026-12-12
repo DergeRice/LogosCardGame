@@ -14,332 +14,93 @@
  * limitations under the License.
  */
 #import "GoogleSignIn.h"
-#import <GoogleSignIn/GIDAuthentication.h>
-#import <GoogleSignIn/GIDGoogleUser.h>
-#import <GoogleSignIn/GIDProfileData.h>
-#import <GoogleSignIn/GIDSignIn.h>
+#import <GoogleSignIn/GoogleSignIn.h>
+#import <UIKit/UIKit.h>
+#include <cstring>
+#include <string>
 
-#import <memory>
+extern UIViewController *UnityGetGLViewController(void);
 
-// These values are in the Unity plugin code.  The iOS specific
-// codes are mapped to these.
-static const int kStatusCodeSuccessCached = -1;
-static const int kStatusCodeSuccess = 0;
-static const int kStatusCodeApiNotConnected = 1;
-static const int kStatusCodeCanceled = 2;
-static const int kStatusCodeInterrupted = 3;
-static const int kStatusCodeInvalidAccount = 4;
-static const int kStatusCodeTimeout = 5;
-static const int kStatusCodeDeveloperError = 6;
-static const int kStatusCodeInternalError = 7;
-static const int kStatusCodeNetworkError = 8;
-static const int kStatusCodeError = 9;
-
-/**
- * Helper method to pause the Unity player.  This is done when showing any UI.
- */
-void UnpauseUnityPlayer() {
-  dispatch_async(dispatch_get_main_queue(), ^{
-    if (UnityIsPaused() > 0) {
-      UnityPause(0);
-    }
-  });
-}
-
-// result for pending operation.  Access to this should be protected using the
-// resultLock.
 struct SignInResult {
-  int result_code;
-  bool finished;
+    __strong GIDGoogleUser *user = nil;
+    __strong NSString *authCode = nil;
+    int status = 0;
+    bool pending = true;
 };
 
-std::unique_ptr<SignInResult> currentResult_;
+static SignInResult *active;
+static NSString *serverClientId;
+static NSString *loginHint;
+static NSArray<NSString *> *scopes;
+static NSString *lastAuthCode;
 
-NSRecursiveLock *resultLock = [NSRecursiveLock alloc];
-
-@implementation GoogleSignInHandler
-
-/**
- * Overload the presenting of the UI so we can pause the Unity player.
- */
-- (void)signIn:(GIDSignIn *)signIn
-    presentViewController:(UIViewController *)viewController {
-  UnityPause(true);
-  [UnityGetGLViewController() presentViewController:viewController
-                                           animated:YES
-                                         completion:nil];
+static void Finish(SignInResult *result, GIDGoogleUser *user, NSString *code, NSError *error) {
+    if (active != result) return;
+    result->user = user;
+    result->authCode = code;
+    lastAuthCode = code;
+    result->status = user && !error ? -1 : error.code == kGIDSignInErrorCodeCanceled ? 2 : 9;
+    result->pending = false;
+    active = nullptr;
 }
 
-/**
- * Overload the dismissing so we can resume the Unity player.
- */
-- (void)signIn:(GIDSignIn *)signIn
-    dismissViewController:(UIViewController *)viewController {
-  UnityPause(false);
-  [UnityGetGLViewController() dismissViewControllerAnimated:YES completion:nil];
+static size_t Copy(NSString *value, char *buffer, size_t capacity) {
+    const char *bytes = value.UTF8String;
+    if (!bytes) return 0;
+    const size_t length = std::strlen(bytes) + 1;
+    if (buffer && capacity >= length) std::memcpy(buffer, bytes, length);
+    return length;
 }
 
-/**
- * The sign-in flow has finished and was successful if |error| is |nil|.
- * Map the errors from the iOS SDK back to the Android values for consistency's
- * sake in the Unity layer.
- */
-- (void)signIn:(GIDSignIn *)signIn
-    didSignInForUser:(GIDGoogleUser *)user
-           withError:(NSError *)_error {
-  if (_error == nil) {
-    if (currentResult_) {
-      currentResult_->result_code = kStatusCodeSuccess;
-      currentResult_->finished = true;
-    } else {
-      NSLog(@"No currentResult to set status on!");
-    }
-    NSLog(@"didSignInForUser: SUCCESS");
-  } else {
-    NSLog(@"didSignInForUser: %@", _error.localizedDescription);
-    if (currentResult_) {
-      switch (_error.code) {
-      case kGIDSignInErrorCodeUnknown:
-        currentResult_->result_code = kStatusCodeError;
-        break;
-      case kGIDSignInErrorCodeKeychain:
-        currentResult_->result_code = kStatusCodeInternalError;
-        break;
-      case kGIDSignInErrorCodeNoSignInHandlersInstalled:
-        currentResult_->result_code = kStatusCodeDeveloperError;
-        break;
-      case kGIDSignInErrorCodeHasNoAuthInKeychain:
-        currentResult_->result_code = kStatusCodeError;
-        break;
-      case kGIDSignInErrorCodeCanceled:
-        currentResult_->result_code = kStatusCodeCanceled;
-        break;
-      default:
-        NSLog(@"Unmapped error code: %ld, returning Error",
-              static_cast<long>(_error.code));
-        currentResult_->result_code = kStatusCodeError;
-      }
-
-      currentResult_->finished = true;
-      UnpauseUnityPlayer();
-    } else {
-      NSLog(@"No currentResult to set status on!");
-    }
-  }
-}
-
-// Finished disconnecting |user| from the app successfully if |error| is |nil|.
-- (void)signIn:(GIDSignIn *)signIn
-    didDisconnectWithUser:(GIDGoogleUser *)user
-                withError:(NSError *)_error {
-  if (_error == nil) {
-    NSLog(@"didDisconnectWithUser: SUCCESS");
-  } else {
-    NSLog(@"didDisconnectWithUser: %@", _error);
-  }
-}
-
-@end
-
-/**
- * These are the external "C" methods that are imported by the Unity C# code.
- * The parameters are intended to be primative, easy to marshall.
- */
 extern "C" {
-/**
- * This method does nothing in the iOS implementation.  It is here
- * to make the API uniform between Android and iOS.
- */
-void *GoogleSignIn_Create(void *data) { return NULL; }
-
-void GoogleSignIn_EnableDebugLogging(void *unused, bool flag) {
-  if (flag) {
-    NSLog(@"GoogleSignIn: No optional logging available on iOS");
-  }
+void *GoogleSignIn_Create(void *data) { return nullptr; }
+void GoogleSignIn_EnableDebugLogging(void *unused, bool flag) {}
+bool GoogleSignIn_Configure(void *unused, bool gameSignIn, const char *webClient, bool requestAuthCode,
+                           bool refresh, bool email, bool token, bool hidePopups,
+                           const char **additionalScopes, int count, const char *account) {
+    serverClientId = webClient ? @(webClient) : nil;
+    loginHint = account ? @(account) : nil;
+    NSMutableArray<NSString *> *requested = [NSMutableArray new];
+    for (int i = 0; i < count; i++) [requested addObject:@(additionalScopes[i])];
+    scopes = requested;
+    return !gameSignIn;
 }
-
-/**
- * Configures the GIDSignIn instance.  The first parameter is unused in iOS.
- * It is here to make the API between Android and iOS uniform.
- */
-bool GoogleSignIn_Configure(void *unused, bool useGameSignIn,
-                            const char *webClientId, bool requestAuthCode,
-                            bool forceTokenRefresh, bool requestEmail,
-                            bool requestIdToken, bool hidePopups,
-                            const char **additionalScopes, int scopeCount,
-                            const char *accountName) {
-  if (webClientId) {
-    [GIDSignIn sharedInstance].serverClientID =
-        [NSString stringWithUTF8String:webClientId];
-  }
-
-  [GIDSignIn sharedInstance].shouldFetchBasicProfile = true;
-
-  int scopeSize = scopeCount;
-
-  if (scopeSize) {
-    NSMutableArray *tmpary =
-        [[NSMutableArray alloc] initWithCapacity:scopeSize];
-    for (int i = 0; i < scopeCount; i++) {
-      [tmpary addObject:[NSString stringWithUTF8String:additionalScopes[i]]];
-    }
-
-    [GIDSignIn sharedInstance].scopes = tmpary;
-  }
-
-  if (accountName) {
-    [GIDSignIn sharedInstance].loginHint =
-        [NSString stringWithUTF8String:accountName];
-  }
-
-  return !useGameSignIn;
+static SignInResult *SignIn(bool silent) {
+    SignInResult *result = new SignInResult;
+    if (active) { result->pending = false; result->status = 6; return result; }
+    active = result;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (active != result) return;
+        NSString *client = [NSBundle.mainBundle objectForInfoDictionaryKey:@"GIDClientID"];
+        if (!client.length) { Finish(result, nil, nil, nil); result->status = 6; return; }
+        GIDSignIn *signIn = GIDSignIn.sharedInstance;
+        signIn.configuration = [[GIDConfiguration alloc] initWithClientID:client serverClientID:serverClientId];
+        if (silent) {
+            [signIn restorePreviousSignInWithCompletion:^(GIDGoogleUser *user, NSError *error) {
+                Finish(result, user, nil, error);
+            }];
+        } else {
+            [signIn signInWithPresentingViewController:UnityGetGLViewController() hint:loginHint additionalScopes:scopes completion:^(GIDSignInResult *response, NSError *error) {
+                Finish(result, response.user, response.serverAuthCode, error);
+            }];
+        }
+    });
+    return result;
 }
-
-/**
- Starts the sign-in process.  Returns and error result if error, null otherwise.
- */
-static SignInResult *startSignIn() {
-  bool busy = false;
-  [resultLock lock];
-  if (!currentResult_ || currentResult_->finished) {
-    currentResult_.reset(new SignInResult());
-    currentResult_->result_code = 0;
-    currentResult_->finished = false;
-  } else {
-    busy = true;
-  }
-  [resultLock unlock];
-
-  if (busy) {
-    NSLog(@"ERROR: There is already a pending sign-in operation.");
-    // Returned to the caller, should be deleted by calling
-    // GoogleSignIn_DisposeFuture().
-    return new SignInResult{.result_code = kStatusCodeDeveloperError,
-                            .finished = true};
-  }
-  return nullptr;
+void *GoogleSignIn_SignIn() { return SignIn(false); }
+void *GoogleSignIn_SignInSilently() { return SignIn(true); }
+void GoogleSignIn_Signout() { [GIDSignIn.sharedInstance signOut]; }
+void GoogleSignIn_Disconnect() { [GIDSignIn.sharedInstance disconnectWithCompletion:nil]; }
+bool GoogleSignIn_Pending(SignInResult *result) { return result && result->pending; }
+int GoogleSignIn_Status(SignInResult *result) { return result ? result->status : 6; }
+void *GoogleSignIn_Result(SignInResult *result) { return result ? (__bridge void *)result->user : nullptr; }
+void GoogleSignIn_DisposeFuture(SignInResult *result) { if (active == result) active = nullptr; delete result; }
+size_t GoogleSignIn_GetServerAuthCode(GIDGoogleUser *user, char *buf, size_t len) { return Copy(lastAuthCode, buf, len); }
+size_t GoogleSignIn_GetDisplayName(GIDGoogleUser *user, char *buf, size_t len) { return Copy(user.profile.name, buf, len); }
+size_t GoogleSignIn_GetEmail(GIDGoogleUser *user, char *buf, size_t len) { return Copy(user.profile.email, buf, len); }
+size_t GoogleSignIn_GetFamilyName(GIDGoogleUser *user, char *buf, size_t len) { return Copy(user.profile.familyName, buf, len); }
+size_t GoogleSignIn_GetGivenName(GIDGoogleUser *user, char *buf, size_t len) { return Copy(user.profile.givenName, buf, len); }
+size_t GoogleSignIn_GetIdToken(GIDGoogleUser *user, char *buf, size_t len) { return Copy(user.idToken.tokenString, buf, len); }
+size_t GoogleSignIn_GetImageUrl(GIDGoogleUser *user, char *buf, size_t len) { return Copy([user.profile imageURLWithDimension:128].absoluteString, buf, len); }
+size_t GoogleSignIn_GetUserId(GIDGoogleUser *user, char *buf, size_t len) { return Copy(user.userID, buf, len); }
 }
-
-/**
- * Sign-In.  The return value is a pointer to the currentResult object.
- */
-void *GoogleSignIn_SignIn() {
-  SignInResult *result = startSignIn();
-  if (!result) {
-    [[GIDSignIn sharedInstance] signIn];
-    result = currentResult_.get();
-  }
-  return result;
-}
-
-/**
- * Attempt a silent sign-in. Return value is the pointer to the currentResult
- * object.
- */
-void *GoogleSignIn_SignInSilently() {
-  SignInResult *result = startSignIn();
-  if (!result) {
-    [[GIDSignIn sharedInstance] signInSilently];
-    result = currentResult_.get();
-  }
-  return result;
-}
-
-void GoogleSignIn_Signout() {
-  GIDSignIn *signIn = [GIDSignIn sharedInstance];
-  [signIn signOut];
-}
-
-void GoogleSignIn_Disconnect() {
-  GIDSignIn *signIn = [GIDSignIn sharedInstance];
-  [signIn disconnect];
-}
-
-bool GoogleSignIn_Pending(SignInResult *result) {
-  volatile bool ret;
-  [resultLock lock];
-  ret = !result->finished;
-  [resultLock unlock];
-  return ret;
-}
-
-GIDGoogleUser *GoogleSignIn_Result(SignInResult *result) {
-  if (result && result->finished) {
-    GIDGoogleUser *guser = [GIDSignIn sharedInstance].currentUser;
-    return guser;
-  }
-  return nullptr;
-}
-
-int GoogleSignIn_Status(SignInResult *result) {
-  if (result) {
-    return result->result_code;
-  }
-  return kStatusCodeDeveloperError;
-}
-
-void GoogleSignIn_DisposeFuture(SignInResult *result) {
-  if (result == currentResult_.get()) {
-    currentResult_.reset(nullptr);
-  } else {
-    delete result;
-  }
-}
-
-/**
- * Private helper function to copy NSString to char*.  If the destination is
- * non-null, the contents of src are copied up to len bytes (using strncpy). The
- * then len is returned. Otherwise returns length of the string to copy + 1.
- */
-static size_t CopyNSString(NSString *src, char *dest, size_t len) {
-  if (dest && src && len) {
-    const char *string = [src UTF8String];
-    strncpy(dest, string, len);
-    return len;
-  }
-  return src ? src.length + 1 : 0;
-}
-
-size_t GoogleSignIn_GetServerAuthCode(GIDGoogleUser *guser, char *buf,
-                                      size_t len) {
-  NSString *val = [guser serverAuthCode];
-  return CopyNSString(val, buf, len);
-}
-
-size_t GoogleSignIn_GetDisplayName(GIDGoogleUser *guser, char *buf,
-                                   size_t len) {
-  NSString *val = [guser.profile name];
-  return CopyNSString(val, buf, len);
-}
-
-size_t GoogleSignIn_GetEmail(GIDGoogleUser *guser, char *buf, size_t len) {
-  NSString *val = [guser.profile email];
-  return CopyNSString(val, buf, len);
-}
-
-size_t GoogleSignIn_GetFamilyName(GIDGoogleUser *guser, char *buf, size_t len) {
-  NSString *val = [guser.profile familyName];
-  return CopyNSString(val, buf, len);
-}
-
-size_t GoogleSignIn_GetGivenName(GIDGoogleUser *guser, char *buf, size_t len) {
-  NSString *val = [guser.profile givenName];
-  return CopyNSString(val, buf, len);
-}
-
-size_t GoogleSignIn_GetIdToken(GIDGoogleUser *guser, char *buf, size_t len) {
-  NSString *val = [guser.authentication idToken];
-  return CopyNSString(val, buf, len);
-}
-
-size_t GoogleSignIn_GetImageUrl(GIDGoogleUser *guser, char *buf, size_t len) {
-  NSURL *url = [guser.profile imageURLWithDimension:128];
-  NSString *val = url ? [url absoluteString] : nullptr;
-  return CopyNSString(val, buf, len);
-}
-
-size_t GoogleSignIn_GetUserId(GIDGoogleUser *guser, char *buf, size_t len) {
-  NSString *val = [guser userID];
-  return CopyNSString(val, buf, len);
-}
-} // extern "C"

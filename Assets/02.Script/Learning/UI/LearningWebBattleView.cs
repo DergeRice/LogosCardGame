@@ -1,7 +1,8 @@
 using System;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
-/// <summary>Shows the same hosted battle and account login inside the Android app.</summary>
+/// <summary>Shows the same hosted battle and account login inside the mobile app.</summary>
 public sealed class LearningWebBattleView : MonoBehaviour
 {
     private const string BattleUrl = "https://logos-card-battle.netlify.app/";
@@ -22,12 +23,20 @@ public sealed class LearningWebBattleView : MonoBehaviour
     }
 #endif
 
+#if UNITY_IOS && !UNITY_EDITOR
+    [DllImport("__Internal")] private static extern void LogosBattleOpen();
+    [DllImport("__Internal")] [return: MarshalAs(UnmanagedType.I1)] private static extern bool LogosBattleClosed();
+    [DllImport("__Internal")] private static extern void LogosBattleClose();
+#endif
+
     private void Start()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
             activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
         activity.Call("runOnUiThread", new AndroidJavaRunnable(CreateWebView));
+#elif UNITY_IOS && !UNITY_EDITOR
+        LogosBattleOpen();
 #endif
     }
 
@@ -76,6 +85,9 @@ public sealed class LearningWebBattleView : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_IOS && !UNITY_EDITOR
+        if (LogosBattleClosed()) closing = true;
+#endif
         if (Input.GetKeyDown(KeyCode.Escape)) closing = true;
         if (closing) { closing = false; LearningSceneLoader.LoadLobby(); }
     }
@@ -98,16 +110,18 @@ public sealed class LearningWebBattleView : MonoBehaviour
                 oldWebView.Call("destroy");
             }
         }));
+#elif UNITY_IOS && !UNITY_EDITOR
+        LogosBattleClose();
 #endif
     }
 
-#if UNITY_EDITOR || !UNITY_ANDROID
+#if UNITY_EDITOR || (!UNITY_ANDROID && !UNITY_IOS)
     private void OnGUI()
     {
         var width = Math.Min(Screen.width - 32, 480);
         var area = new Rect((Screen.width - width) / 2f, (Screen.height - 170) / 2f, width, 170);
         GUILayout.BeginArea(area, GUI.skin.box);
-        GUILayout.Label("웹 카드 대전 · Android 빌드에서 WebView로 열립니다.");
+        GUILayout.Label("웹 카드 대전 · Android 및 iOS 빌드에서 WebView로 열립니다.");
         if (GUILayout.Button("브라우저에서 미리 보기", GUILayout.Height(48))) Application.OpenURL(BattleUrl);
         if (GUILayout.Button("로비로 돌아가기", GUILayout.Height(48))) LearningSceneLoader.LoadLobby();
         GUILayout.EndArea();

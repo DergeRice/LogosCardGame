@@ -3,7 +3,7 @@
   <!-- Android Google Sign-In dependencies are intentionally disabled.
        Android login uses Google Play Games auth code in this project. -->
   <iosPods>
-    <iosPod name="GoogleSignIn" version=">= 4.0.2" bitcodeEnabled="false" minTargetSdk="12.0">
+    <iosPod name="GoogleSignIn" version="9.2.0" bitcodeEnabled="false" minTargetSdk="15.0">
     </iosPod>
   </iosPods>
 </dependencies>
