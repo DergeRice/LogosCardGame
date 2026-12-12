@@ -4,7 +4,7 @@ import {Avatar} from './MatchPresentation.js';
 import './cosmetic-frames.css';
 
 export function FramePreview({frameId,profileId,onClose}:{frameId:string;profileId?:string;onClose:()=>void}){
- const close=useRef<HTMLButtonElement>(null);
+ const close=useRef<HTMLElement>(null);
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null,shell=document.querySelector<HTMLElement>('.shell'),wasInert=shell?.inert;
   if(shell)shell.inert=true;
@@ -13,5 +13,5 @@ export function FramePreview({frameId,profileId,onClose}:{frameId:string;profile
   addEventListener('keydown',key,true);
   return()=>{removeEventListener('keydown',key,true);if(shell)shell.inert=wasInert??false;if(previous?.isConnected)previous.focus({preventScroll:true});};
  },[onClose]);
- return createPortal(<div className="community-backdrop frame-inspection-backdrop" onClick={onClose}><section className="community-modal frame-inspection" role="dialog" aria-modal="true" aria-label="프레임 미리보기" onClick={event=>event.stopPropagation()}><h2>프레임 미리보기</h2><div className="frame-inspection-stage"><Avatar kind="pronoun" profileId={profileId} frameId={frameId}/></div><button ref={close} onClick={onClose} aria-label="프레임 미리보기 닫기">닫기</button></section></div>,document.body);
+ return createPortal(<div className="community-backdrop frame-inspection-backdrop" onClick={onClose}><section ref={close} tabIndex={-1} className="community-modal frame-inspection" role="dialog" aria-modal="true" aria-label="프레임 미리보기" onClick={event=>event.stopPropagation()}><h2>프레임 미리보기</h2><div className="frame-inspection-stage"><Avatar kind="pronoun" profileId={profileId} frameId={frameId}/></div></section></div>,document.body);
 }

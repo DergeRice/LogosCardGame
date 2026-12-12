@@ -46,7 +46,10 @@ namespace Logos.Native
                 new ProductDefinition("diamonds_100", ProductType.Consumable),
                 new ProductDefinition("diamonds_300", ProductType.Consumable),
                 new ProductDefinition("diamonds_1000", ProductType.Consumable),
-                new ProductDefinition("diamonds_3000", ProductType.Consumable)
+                new ProductDefinition("diamonds_3000", ProductType.Consumable),
+                new ProductDefinition("membership_naro", ProductType.Consumable),
+                new ProductDefinition("membership_dudu", ProductType.Consumable),
+                new ProductDefinition("membership_corish", ProductType.Consumable)
             });
         }
         private void Disconnected(StoreConnectionFailureDescription failure)
@@ -57,7 +60,8 @@ namespace Logos.Native
         }
         private void ProductsFetched(List<Product> products)
         {
-            Ready = products.Count == 4 && products.All(product => product.availableToPurchase);
+            Ready = new[] { "diamonds_100", "diamonds_300", "diamonds_1000", "diamonds_3000" }
+                .All(id => products.Any(product => product.definition.id == id && product.availableToPurchase));
             foreach (var product in products)
                 Debug.Log($"LOGOS_IOS_PRODUCT: {product.definition.id} available={product.availableToPurchase} price={product.metadata.localizedPriceString}");
             catalogReady();
@@ -105,6 +109,16 @@ namespace Logos.Native
             var product = store.GetProductById(productId);
             if (product == null || !product.availableToPurchase) return false;
             if (!Guid.TryParseExact(accountHash.Substring(0, 32), "N", out var accountToken)) return false;
+            store.AppleStoreExtendedService?.SetAppAccountToken(accountToken);
+            requestId = id; requestedProduct = productId; busy = true;
+            store.PurchaseProduct(product);
+            return true;
+        }
+        public bool BuyStoreKit(string id, string productId, string accountId)
+        {
+            if (!Guid.TryParse(accountId, out var accountToken) || !Ready || busy || string.IsNullOrEmpty(id)) return false;
+            var product = store.GetProductById(productId);
+            if (product == null || !product.availableToPurchase) return false;
             store.AppleStoreExtendedService?.SetAppAccountToken(accountToken);
             requestId = id; requestedProduct = productId; busy = true;
             store.PurchaseProduct(product);

@@ -3,15 +3,15 @@ import {App} from '@capacitor/app';
 import {Browser} from '@capacitor/browser';
 import {SocialLogin} from '@capgo/capacitor-social-login';
 
-type LogosNativeBridge={platform:'android'|'ios';request:(method:string,args:Record<string,string>)=>Promise<{credential?:string}>};
-const unityBridge=()=> (window as Window&{LogosNative?:LogosNativeBridge}).LogosNative;
+const unityBridge=()=>window.LogosNative;
 export const nativePlatform=()=>unityBridge()?.platform??(Capacitor.isNativePlatform()?Capacitor.getPlatform():null);
 export async function nativeCredential(provider:'google'|'apple',config:{clientId:string;iosClientId?:string;redirectUri?:string;nonce:string}){
  if(!nativePlatform())throw Error('앱에서만 사용할 수 있는 로그인입니다.');
  if(provider==='google'){
   if(unityBridge()){
-   if(unityBridge()!.platform==='ios')throw Error('Unity iPhone 앱의 Google 로그인은 아직 준비 중이에요. Apple 로그인을 사용해 주세요.');
-   const response=await unityBridge()!.request('googleSignIn',{clientId:config.clientId,nonce:config.nonce});
+   const bridge=unityBridge()!;
+   if(bridge.platform==='ios')throw Error('Unity iPhone 앱의 Google 로그인은 아직 준비 중이에요. Apple 로그인을 사용해 주세요.');
+   const response=await bridge.request('googleSignIn',{clientId:config.clientId,nonce:config.nonce});
    if(!response.credential)throw Error('Google 인증 토큰을 받지 못했어요.');
    return {credential:response.credential};
   }
@@ -22,9 +22,9 @@ export async function nativeCredential(provider:'google'|'apple',config:{clientI
   return {credential:response.result.idToken};
  }
  if(unityBridge()?.platform==='ios'){
-  const response=await unityBridge()!.request('appleSignIn',{nonce:config.nonce});
-  if(!response.credential)throw Error('Apple 인증 토큰을 받지 못했어요.');
-  return {credential:response.credential};
+  const result=await unityBridge()!.request('appleSignIn',{nonce:config.nonce});
+  if(!result.credential)throw Error('Apple 인증 토큰을 받지 못했어요.');
+  return {credential:result.credential};
  }
  if(nativePlatform()==='android')return androidApple(config);
  await SocialLogin.initialize({apple:{clientId:config.clientId,redirectUrl:nativePlatform()==='ios'?'':config.redirectUri,useBroadcastChannel:false,useProperTokenExchange:false}});

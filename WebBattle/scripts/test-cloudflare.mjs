@@ -29,6 +29,22 @@ try{
  assert.deepEqual([(await userStats()).newGuestSessions,(await userStats()).newAccounts],[0,0]);
  clients=await Promise.all(['A','B','C','D'].map(n=>new Client(url).hello(n)));
  assert.equal((await userStats()).newGuestSessions,4);
+ const flightRunId=randomUUID(),largeFlight={runId:flightRunId,steps:[],padding:'x'.repeat(5000)};
+ const goldGrant=await mf.dispatchFetch('http://localhost/admin/grants/gold',{method:'POST',headers:{Authorization:'Bearer test-admin-secret-32-characters-long'},body:JSON.stringify({name:'A',amount:100,grantId:'cloudflare-flight-ticket'})});
+ assert.equal(goldGrant.status,200);
+ clients[0].send('buyTicket',{ticket:'mini',revision:0});
+ clients[0].send('flightPermit',{runId:flightRunId});
+ await clients[0].until(()=>clients[0].messages.some(m=>m.type==='flightPermit'&&m.runId===flightRunId));
+ clients[0].send('flightSubmit',largeFlight);
+ await clients[0].until(()=>clients[0].messages.some(m=>m.type==='flightState'&&m.data.lastSubmittedRunId===flightRunId));
+ assert.equal(clients[0].messages.filter(m=>m.type==='flightState').at(-1).data.plays,1);
+ clients[0].send('flightSubmit',largeFlight);
+ await clients[0].until(()=>clients[0].messages.filter(m=>m.type==='flightState'&&m.data.lastSubmittedRunId===flightRunId).length===2);
+ assert.equal(clients[0].messages.filter(m=>m.type==='flightState').at(-1).data.plays,1);
+ const miniReplies=clients[0].messages.filter(m=>m.type==='miniGameState').length;
+ for(let i=0;i<30;i++)clients[0].send('miniGameChoose',{runId:'rate-check',cardId:i,side:'left',seq:i+1});
+ await clients[0].until(()=>clients[0].messages.filter(m=>m.type==='miniGameState').length===miniReplies+30);
+ assert.equal(clients[0].messages.some(m=>m.type==='error'&&m.message==='요청이 너무 빨라요. 잠시 기다려 주세요.'),false);
  clients[1].send('adRewardTicket',{box:'silver'});
  await clients[1].until(()=>clients[1].messages.some(m=>m.type==='adTicket'));
  const adTicket=clients[1].messages.find(m=>m.type==='adTicket').ticket,adEvent='WorkerAd123',adTimestamp='202610221234',adUserId='LevelPlayUser123';
@@ -44,7 +60,16 @@ try{
  await clients[0].until(()=>clients[0].messages.some(m=>m.type==='auth'));
  assert.deepEqual([(await userStats()).newGuestSessions,(await userStats()).newAccounts],[4,1]);
  const accountToken=clients[0].messages.find(m=>m.type==='auth').authToken;
- for(const c of clients){c.send('quick');await c.until(()=>!!c.room);}
+ for(let i=1;i<clients.length;i++){
+  const response=await mf.dispatchFetch('http://localhost/admin/grants/gold',{method:'POST',headers:{Authorization:'Bearer test-admin-secret-32-characters-long'},body:JSON.stringify({name:['A','B','C','D'][i],amount:2000,grantId:`cloudflare-silver-ticket-${i}`})});
+  assert.equal(response.status,200);
+  for(let count=1;count<=2;count++){
+   const revision=clients[i].messages.filter(m=>m.type==='community').at(-1)?.community?.store?.revision??0;
+   clients[i].send('buyTicket',{ticket:'silver',revision});
+   await clients[i].until(()=>clients[i].messages.some(m=>m.type==='community'&&m.community?.home?.tickets?.silver===count));
+  }
+ }
+ for(const c of clients){c.send('sessionQuick',{tier:'silver'});await c.until(()=>!!c.room);}
  for(const c of clients)await c.until(()=>c.room?.phase==='battle');
  assert.ok(clients.every(c=>c.room.endsAt===0&&c.room.expiresAt===0));assert.equal(new Set(clients.map(c=>c.room.code)).size,1);assert.ok(clients.every(c=>c.room.hand.length===5));
  const faces=clients.flatMap(c=>c.room.hand).map(c=>c.id);assert.equal(new Set(faces).size,20);

@@ -1,3 +1,8 @@
+import {advanceQuest,dailyQuests} from './dailyQuests.js';
+import {DAILY_QUESTS} from '../shared/dailyQuests.js';
+import {isMatchTier,LEAGUE_LOSS_POINTS,sessionPrize,type MatchTier} from '../shared/commerce.js';
+import {homeAction,homeState,changeCoins} from './homeProgress.js';
+import {dailyProgress} from '../shared/homeProgress.js';
 import {MATCH_COUNTDOWN_MS,GO_COUNTDOWN_EXTENSION_MS} from '../shared/matchCountdown.js';
 import {deleteGameAccount} from './accountDeletion.js';
 import {renameNickname} from './nickname.js';
@@ -20,11 +25,11 @@ import { judgeCards, DECK_FACES, ADVANCED_DECK_FACES, RULES, EXCHANGE_REPLIES, t
 import { chooseMove, thinkMs } from './ai.js';
 import {kstDay,type DailyUserStats} from './userStats.js';
 
-type Player = {deleted?:boolean;goHits?:number;hitBaseScore?:number;debugGoUsed?:boolean; storage?:Card[];storageVersion?:number;aiReadyAt?:number; profileId?:string; accountId?:string; robNotices?:RobNotice[]; id: string; emoteLoadout?:string[]; calledGo?:boolean;ratingShield?:boolean;basicSupplyUsed?:boolean; basicSupplyAt?:number; coinReward?:number; coinBase?:number; coinAdjustment?:number; token: string; name: string; avatar: Kind; rating: number; ratingDelta: number; points: number; coins:number; reward: number; baseReward?:number; opponentRating?:number; rewardRatio?:number; resumeNotice?:string; socket?: WebSocket; room?: string; hand: Card[]; handVersion: number; fieldVersion: number; draftIds?:string[]; scoreClaims?:{ids:string[];points:number;basePoints?:number}[]; submittedSequences?:string[]; baseScore?:number; ownGoBaseScore?:number; score: number; ready: boolean; rematch: boolean; ai?: Difficulty; disconnectedAt?: number; seen: Set<string>; actionAt: number; exchangeAt: number; nextAI: number; judgment?: Judgment; lastPlayed?: Card[]; playedSentences?: Card[][]; lastAction?: { id: string; text: string; flights?:{fromId:string;toId:string;card:Card}[] }; reaction?: {id:string;emoji:Reaction;at:number}; reactionAt?:number; touchedAt: number };
+type Player = {defaultMatchTier?:MatchTier;leaguePoints?:number;leaguePointsDelta?:number;deleted?:boolean;goHits?:number;hitBaseScore?:number;debugGoUsed?:boolean; storage?:Card[];storageVersion?:number;aiReadyAt?:number; profileId?:string; accountId?:string; robNotices?:RobNotice[]; id: string; emoteLoadout?:string[]; calledGo?:boolean;ratingShield?:boolean;basicSupplyUsed?:boolean; basicSupplyAt?:number; coinReward?:number; coinBase?:number; coinAdjustment?:number; token: string; name: string; avatar: Kind; rating: number; ratingDelta: number; points: number; coins:number; reward: number; baseReward?:number; opponentRating?:number; rewardRatio?:number; resumeNotice?:string; socket?: WebSocket; room?: string; hand: Card[]; handVersion: number; fieldVersion: number; draftIds?:string[]; scoreClaims?:{ids:string[];points:number;basePoints?:number}[]; submittedSequences?:string[]; baseScore?:number; ownGoBaseScore?:number; score: number; ready: boolean; rematch: boolean; ai?: Difficulty; disconnectedAt?: number; seen: Set<string>; actionAt: number; exchangeAt: number; nextAI: number; judgment?: Judgment; lastPlayed?: Card[]; playedSentences?: Card[][]; lastAction?: { id: string; text: string; flights?:{fromId:string;toId:string;card:Card}[] }; reaction?: {id:string;emoji:Reaction;at:number}; reactionAt?:number; touchedAt: number };
 export type Account = {nickname?:string;avatar?:Kind;id:string;username:string;salt:string;passwordHash:string;rating:number;points:number;coins?:number;provider?:'apple'|'google';appleSubHash?:string;googleSubHash?:string;failedLogins:number;lockedUntil:number};
 export type AccountSession = {accountId:string;expiresAt:number};
-type Room = {deckTotal?:number;retryQueued?:boolean;countdownStartedAt?:number;countdownVersion?:number;goTarget?:number; highHitScore?:number; forfeiterId?:string; resultPlayers?:RoomView['players'];code: string; phase: RoomView['phase']; custom?:boolean; name?:string; hostId?:string; matchId: string; players: Player[]; deck: Card[]; discard: Card[]; dealCursor: number; stageEndsAt: number; nextDealAt: number; dealSerial: number; goCount: number; highScore: number; leaderId?:string; rulesVersion?:number; startedAt?:number; aiSetting?:Difficulty; drawVote?:DrawVote; nextDrawRequestAt?:number; testMode?: boolean; decision?: Decision; exchange?: ExchangeRequest; endsAt: number; finalRound?:boolean; expiresAt: number; winner?: string | null; reason?: string; log: { id: string; text: string }[] };
-type Options = {adRewardsEnabled?:boolean;purgePlayerAudit?:(ids:string[])=>void; auditSink?:(event:AuditEvent)=>void; durationMs?: number; reconnectMs?: number; lobbyMs?: number; resultMs?: number; matchingMs?: number; revealMs?: number; dealingMs?: number; dealMs?: number; decisionMs?: number; humanDecisionMs?:number; minimumPlayers?: number };
+type Room = {tier?:MatchTier;boost?:boolean;ticketDebits?:{playerId:string;count:number}[];mode?:'pvp'|'pve';deckTotal?:number;retryQueued?:boolean;countdownStartedAt?:number;countdownVersion?:number;goTarget?:number; highHitScore?:number; forfeiterId?:string; resultPlayers?:RoomView['players'];code: string; phase: RoomView['phase']; custom?:boolean; name?:string; hostId?:string; matchId: string; players: Player[]; deck: Card[]; discard: Card[]; dealCursor: number; stageEndsAt: number; nextDealAt: number; dealSerial: number; goCount: number; highScore: number; leaderId?:string; rulesVersion?:number; startedAt?:number; aiSetting?:Difficulty; drawVote?:DrawVote; nextDrawRequestAt?:number; testMode?: boolean; decision?: Decision; exchange?: ExchangeRequest; endsAt: number; finalRound?:boolean; expiresAt: number; winner?: string | null; reason?: string; log: { id: string; text: string }[] };
+type Options = {ticketEconomy?:boolean;membershipSales?:boolean;adRewardsEnabled?:boolean;purgePlayerAudit?:(ids:string[])=>void; auditSink?:(event:AuditEvent)=>void; durationMs?: number; reconnectMs?: number; lobbyMs?: number; resultMs?: number; matchingMs?: number; revealMs?: number; dealingMs?: number; dealMs?: number; decisionMs?: number; humanDecisionMs?:number; minimumPlayers?: number };
 const avatars: Kind[] = ['pronoun', 'verb', 'adjective', 'count'];
 const aiProfileIds=[...BASIC_PROFILES,...COLLECTIBLE_PROFILES].map(profile=>profile.id);
 function fallbackAIProfile(seed:string){let hash=0;for(const char of seed)hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;return aiProfileIds[hash%aiProfileIds.length];}
@@ -39,6 +44,8 @@ function applyGoBenefit(judgment:Judgment,go:number){
 }
 export class Game {
  adRewardsEnabled=false;
+ ticketEconomy=false;
+ membershipSales=false;
  purgePlayerAudit?: (ids:string[])=>void;
  community=new Community(this);
  auditSink?: (event:AuditEvent)=>void; audits:AuditEvent[]=[]; telemetryAt=new Map<string,number>();
@@ -46,8 +53,9 @@ export class Game {
  rooms = new Map<string, Room>(); sessions = new Map<string, Player>();
  accounts = new Map<string,Account>(); accountSessions = new Map<string,AccountSession>();
  userStats = new Map<string,DailyUserStats>(); userStatsSince=Date.now();
+ welcomeRewardBackfillDone=false;
  durationMs: number; reconnectMs: number; lobbyMs: number; resultMs: number; matchingMs: number; revealMs: number; dealingMs: number; dealMs: number; decisionMs: number; humanDecisionMs:number;
- constructor(options: Options = {}) { this.adRewardsEnabled=options.adRewardsEnabled??false;this.purgePlayerAudit=options.purgePlayerAudit; this.auditSink=options.auditSink; this.minimumPlayers = options.minimumPlayers ?? RULES.minPlayers; this.durationMs = options.durationMs ?? RULES.matchSeconds * 1000; this.reconnectMs = options.reconnectMs ?? RULES.reconnectSeconds * 1000; this.lobbyMs = options.lobbyMs ?? 15 * 60_000; this.resultMs = options.resultMs ?? 30 * 60_000; this.matchingMs = options.matchingMs ?? RULES.matchingMs; this.revealMs = options.revealMs ?? RULES.revealMs; this.dealingMs = options.dealingMs ?? RULES.dealingMs; this.dealMs = options.dealMs ?? RULES.dealMs; this.decisionMs = options.decisionMs ?? RULES.decisionMs;this.humanDecisionMs=options.humanDecisionMs??RULES.humanDecisionSeconds*1000; }
+ constructor(options: Options = {}) { this.ticketEconomy=options.ticketEconomy??false;this.membershipSales=options.membershipSales??false; this.adRewardsEnabled=options.adRewardsEnabled??false;this.purgePlayerAudit=options.purgePlayerAudit; this.auditSink=options.auditSink; this.minimumPlayers = options.minimumPlayers ?? RULES.minPlayers; this.durationMs = options.durationMs ?? RULES.matchSeconds * 1000; this.reconnectMs = options.reconnectMs ?? RULES.reconnectSeconds * 1000; this.lobbyMs = options.lobbyMs ?? 15 * 60_000; this.resultMs = options.resultMs ?? 30 * 60_000; this.matchingMs = options.matchingMs ?? RULES.matchingMs; this.revealMs = options.revealMs ?? RULES.revealMs; this.dealingMs = options.dealingMs ?? RULES.dealingMs; this.dealMs = options.dealMs ?? RULES.dealMs; this.decisionMs = options.decisionMs ?? RULES.decisionMs;this.humanDecisionMs=options.humanDecisionMs??RULES.humanDecisionSeconds*1000; }
  send(socket: WebSocket | undefined, payload: unknown) { if (socket?.readyState === 1) { if (socket.bufferedAmount > 256_000) socket.terminate(); else socket.send(JSON.stringify(payload)); } }
  audit(p:Player|undefined,event:string,level:AuditEvent['level']='info',details:Record<string,unknown>={},overrideRoom?:Room,submittedCards?:readonly Card[]){
   if(p?.deleted)return;
@@ -60,6 +68,28 @@ export class Game {
  newPlayer(name: string): Player { return { id: randomUUID(), token: Array.from(randomBytes(32),x=>x.toString(16).padStart(2,'0')).join(''), name, profileId:BASIC_PROFILES[randomInt(BASIC_PROFILES.length)].id, avatar: avatars[randomInt(avatars.length)], rating: 1000, ratingDelta: 0, points: 0, coins:0, reward: 0, hand: [], handVersion: 0, fieldVersion: 0, draftIds:[], score: 0, ready: true, rematch: false, seen: new Set(), actionAt: 0, exchangeAt: 0, nextAI: 0, touchedAt: Date.now() }; }
  newBot(name:string,r:Room):Player{const bot=this.newPlayer(name),used=new Set(r.players.map(player=>player.profileId)),available=aiProfileIds.filter(id=>!used.has(id)),pool=available.length?available:aiProfileIds;bot.profileId=pool[randomInt(pool.length)];bot.token='';bot.ai=r.aiSetting??'normal';bot.room=r.code;bot.avatar=avatars[r.players.length%avatars.length];return bot;}
  trackNewUser(kind:keyof DailyUserStats){const day=kstDay();const stats=this.userStats.get(day)??{newGuestSessions:0,newAccounts:0};stats[kind]++;this.userStats.set(day,stats);}
+ grantExistingWelcomeRewards(){
+  if(this.welcomeRewardBackfillDone)return;
+  const sessionsByAccount=new Map<string,Player[]>();
+  for(const player of this.sessions.values()){
+   if(player.accountId){
+    const sessions=sessionsByAccount.get(player.accountId)??[];
+    sessions.push(player);
+    sessionsByAccount.set(player.accountId,sessions);
+   }else if(this.community.grantWelcomeReward(this.community.record(player))){
+    player.coins=(player.coins??0)+3000;
+   }
+  }
+  for(const account of this.accounts.values()){
+   const record=this.community.records.get(account.id)??this.community.record({
+    id:account.id,name:account.nickname??account.username,avatar:account.avatar??'pronoun',rating:account.rating,
+   });
+   if(!this.community.grantWelcomeReward(record))continue;
+   account.coins=(account.coins??0)+3000;
+   for(const player of sessionsByAccount.get(account.id)??[])player.coins=account.coins;
+  }
+  this.welcomeRewardBackfillDone=true;
+ }
  hello(socket: WebSocket, token: unknown, name: unknown, authToken?:unknown,readableGuest?:unknown): Player {
   this.tick();
   const auth=typeof authToken==='string'?this.accountSessions.get(createHash('sha256').update(authToken).digest('hex')):undefined;
@@ -73,7 +103,7 @@ export class Game {
   if (p.socket && p.socket !== socket) p.socket.close(4001, '다른 창에서 세션을 사용 중입니다.');
   p.socket = socket; p.disconnectedAt = undefined; p.touchedAt = Date.now();
   this.send(socket, { type: 'session', token: p.token, id: p.id, uuid:p.accountId??p.id, name: p.name, avatar: p.avatar, rating: p.rating, points: p.points, coins:p.coins??0, account:p.accountId?{linkedProviders:[...(account?.googleSubHash?['google']:[]),...(account?.appleSubHash?['apple']:[])],username:account?.username??p.name,provider:account?.googleSubHash?'google':account?.provider??'password'}:null });
-  this.community.record(p);this.community.publish();
+  this.community.markActive(p);this.community.publish();
   this.sendRoomList(socket);
   const room = p.room && this.rooms.get(p.room);
   if (room) { if (room.phase === 'result' && !room.finalRound && this.allRematch(room)) this.reveal(room); else this.broadcast(room); }
@@ -106,7 +136,9 @@ export class Game {
    if(p.accountId&&p.accountId!==account.id)return this.fail(p,'현재 계정에서 로그아웃한 뒤 다시 로그인해 주세요.');
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
-  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);this.community.publish();
+  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);
+  if(this.ticketEconomy&&this.community.grantWelcomeReward(this.community.record(p)))changeCoins(this,p,3000);
+  this.community.markActive(p);this.community.publish();
   const authToken=Buffer.from(randomBytes(32)).toString('hex');this.accountSessions.set(createHash('sha256').update(authToken).digest('hex'),{accountId:account.id,expiresAt:Date.now()+30*24*60*60_000});
   this.send(p.socket,{type:'auth',username:account.username,authToken,rating:p.rating,points:p.points,coins:p.coins??0});
   this.send(p.socket,{type:'session',token:p.token,id:p.id,uuid:p.accountId??p.id,name:p.name,avatar:p.avatar,rating:p.rating,points:p.points,coins:p.coins??0,account:{linkedProviders:[...(account.googleSubHash?['google']:[]),...(account.appleSubHash?['apple']:[])],username:account?.username??p.name,provider:account.googleSubHash?'google':account.provider??'password'}});
@@ -145,7 +177,9 @@ export class Game {
    if(previous){previous.socket?.close(4001,'다른 창에서 Google 계정에 로그인했습니다.');this.sessions.delete(previous.token);}
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
-  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);this.community.publish();
+  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);
+  if(this.ticketEconomy&&this.community.grantWelcomeReward(this.community.record(p)))changeCoins(this,p,3000);
+  this.community.markActive(p);this.community.publish();
   const authToken=Buffer.from(randomBytes(32)).toString('hex');this.accountSessions.set(createHash('sha256').update(authToken).digest('hex'),{accountId:account.id,expiresAt:Date.now()+30*24*60*60_000});
   this.send(p.socket,{type:'auth',username:account.username,authToken,rating:p.rating,points:p.points,coins:p.coins??0});
   this.send(p.socket,{type:'session',token:p.token,id:p.id,uuid:p.accountId,name:p.name,avatar:p.avatar,rating:p.rating,points:p.points,coins:p.coins??0,account:{linkedProviders:[...(account.googleSubHash?['google']:[]),...(account.appleSubHash?['apple']:[])],username:account?.username??p.name,provider:'google'}});
@@ -167,7 +201,9 @@ export class Game {
    if(previous){previous.socket?.close(4001,'다른 창에서 Apple 계정에 로그인했습니다.');this.sessions.delete(previous.token);}
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
-  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);this.community.publish();
+  const oldIdentity=this.community.id(p);p.accountId=account.id;p.name=account.nickname??account.username;this.community.migrate(p,oldIdentity);
+  if(this.ticketEconomy&&this.community.grantWelcomeReward(this.community.record(p)))changeCoins(this,p,3000);
+  this.community.markActive(p);this.community.publish();
   const authToken=Buffer.from(randomBytes(32)).toString('hex');this.accountSessions.set(createHash('sha256').update(authToken).digest('hex'),{accountId:account.id,expiresAt:Date.now()+30*24*60*60_000});
   this.send(p.socket,{type:'auth',username:account.username,authToken,rating:p.rating,points:p.points,coins:p.coins??0});
   this.send(p.socket,{type:'session',token:p.token,id:p.id,uuid:p.accountId??p.id,name:p.name,avatar:p.avatar,rating:p.rating,points:p.points,coins:p.coins??0,account:{linkedProviders:[...(account.googleSubHash?['google']:[]),...(account.appleSubHash?['apple']:[])],username:account?.username??p.name,provider:account.googleSubHash?'google':account.provider??'password'}});
@@ -181,30 +217,47 @@ export class Game {
  }
  disconnected(p: Player, socket: WebSocket) { if (p.socket !== socket) return; this.googleReturns.delete(p.id); p.socket = undefined; p.disconnectedAt = Date.now(); const r = p.room && this.rooms.get(p.room); if (r) this.broadcast(r); this.community.publish(); }
  view(r: Room, p: Player): RoomView {
-  const state:RoomView={storage:p.storage??[],storageVersion:p.storageVersion??0,forfeiterId:r.forfeiterId, submittedSequences:p.submittedSequences??[],emoteLoadout:p.emoteLoadout??emoteSlots(this.community.record(p).store).filter((id):id is string=>Boolean(id)),resultPlayers:r.resultPlayers,code: r.code, phase: r.phase, custom:r.custom, name:r.name, hostId:r.hostId, matchId: r.matchId, players: r.players.map(x => ({ id: x.id, socialId:x.ai?undefined:this.community.id(x), name: x.name, avatar: x.avatar, profileId:x.ai?(x.profileId??fallbackAIProfile(x.id)):this.community.record(x).store.profile,characterId:x.ai?undefined:this.community.record(x).store.character, frameId:x.ai?showcaseFrame(Math.max(0,Number(x.name.match(/\d+/)?.[0]??1)-1)):this.community.record(x).store.frame, rating: x.rating, ratingDelta: x.ratingDelta,ratingShield:x.ratingShield, points: x.points, reward: x.reward, coins:x.coins??0,coinReward:x.coinReward??0,coinBase:x.coinBase,coinAdjustment:x.coinAdjustment,ratingMultiplier:1, baseReward:x.baseReward, opponentRating:x.opponentRating,rewardRatio:x.rewardRatio, calledGo:Boolean(x.calledGo),goHits:x.goHits??0,debugGoUsed:Boolean(x.debugGoUsed), score: x.score, rankGames:x.ai?undefined:this.community.record(x).rankGames??0,ready: x.ready, rematch: x.rematch, connected: Boolean(x.ai || x.socket?.readyState === 1), handCount: x.hand.length, ai: Boolean(x.ai), difficulty:x.ai, disconnectedAt: x.disconnectedAt, lastPlayed:x.lastPlayed, playedSentences:x.playedSentences, lastAction:x.lastAction, reaction:x.reaction&&Date.now()-x.reaction.at<3000?x.reaction:undefined })), hand: ['battle', 'dealing'].includes(r.phase) ? p.hand : [], basicSupplyAt:p.basicSupplyAt??0,basicSupplyUsed:Boolean(p.basicSupplyUsed||(p.basicSupplyAt??0)>0), handVersion: p.handVersion, fieldVersion:p.fieldVersion??0, you: p.id, robNotices:p.robNotices, endsAt: r.endsAt,countdownStartedAt:r.countdownStartedAt, finalRound:r.finalRound, stageEndsAt: r.stageEndsAt, nextDealAt: r.nextDealAt, dealSerial: r.dealSerial, deckCount: r.deck.length, deckTotal: r.deckTotal??DECK_FACES.length, usedCards: r.discard, dealIntervalMs: this.dealMs, goCount: r.goCount,goTarget:r.goTarget, multiplier: 1, aiSetting:r.aiSetting, highScore: r.highScore, leaderId:r.leaderId, drawVote:r.drawVote, testMode:r.testMode, decision: r.decision, exchange:r.exchange?{id:r.exchange.id,fromId:r.exchange.fromId,toId:r.exchange.toId,expiresAt:r.exchange.expiresAt,offer:r.exchange.toId===p.id?(()=>{const owner=r.players.find(x=>x.id===r.exchange!.fromId);return owner&&[...owner.hand,...fieldCards(owner)].find(c=>c.id===r.exchange!.offerId)})():undefined,wanted:r.exchange.toId===p.id||r.exchange.fromId===p.id?(()=>{const owner=r.players.find(x=>x.id===r.exchange!.toId);return owner&&[...owner.hand,...fieldCards(owner)].find(c=>c.id===r.exchange!.wantedId)})():undefined}:undefined,serverNow: Date.now(), actionAt: p.actionAt, exchangeAt: p.exchangeAt, reconnectMs: this.reconnectMs, durationMs: this.durationMs, winner: r.winner, reason: r.reason, log: r.log, judgment: p.judgment, expiresAt: r.expiresAt };
+  const state:RoomView={tier:r.tier,boost:r.boost,mode:r.mode,storage:p.storage??[],storageVersion:p.storageVersion??0,forfeiterId:r.forfeiterId, submittedSequences:p.submittedSequences??[],emoteLoadout:p.emoteLoadout??emoteSlots(this.community.record(p).store).filter((id):id is string=>Boolean(id)),resultPlayers:r.resultPlayers,code: r.code, phase: r.phase, custom:r.custom, name:r.name, hostId:r.hostId, matchId: r.matchId, players: r.players.map(x => ({ id: x.id, socialId:x.ai?undefined:this.community.id(x), name: x.name, avatar: x.avatar, profileId:x.ai?(x.profileId??fallbackAIProfile(x.id)):this.community.record(x).store.profile,characterId:x.ai?undefined:this.community.record(x).store.character, frameId:x.ai?showcaseFrame(Math.max(0,Number(x.name.match(/\d+/)?.[0]??1)-1)):this.community.record(x).store.frame, rating: x.rating, ratingDelta: x.ratingDelta,ratingShield:x.ratingShield, points: x.points, leaguePoints:x.leaguePoints,leaguePointsDelta:x.leaguePointsDelta, reward: x.reward, coins:x.coins??0,coinReward:x.coinReward??0,coinBase:x.coinBase,coinAdjustment:x.coinAdjustment,ratingMultiplier:1, baseReward:x.baseReward, opponentRating:x.opponentRating,rewardRatio:x.rewardRatio, calledGo:Boolean(x.calledGo),goHits:x.goHits??0,debugGoUsed:Boolean(x.debugGoUsed), score: x.score, rankGames:x.ai?undefined:this.community.record(x).rankGames??0,ready: x.ready, rematch: x.rematch, connected: Boolean(x.ai || x.socket?.readyState === 1), handCount: x.hand.length, ai: Boolean(x.ai), difficulty:x.ai, disconnectedAt: x.disconnectedAt, lastPlayed:x.lastPlayed, playedSentences:x.playedSentences, lastAction:x.lastAction, reaction:x.reaction&&Date.now()-x.reaction.at<3000?x.reaction:undefined })), hand: ['battle', 'dealing'].includes(r.phase) ? p.hand : [], basicSupplyAt:p.basicSupplyAt??0,basicSupplyUsed:Boolean(p.basicSupplyUsed||(p.basicSupplyAt??0)>0), handVersion: p.handVersion, fieldVersion:p.fieldVersion??0, you: p.id, robNotices:p.robNotices, endsAt: r.endsAt,countdownStartedAt:r.countdownStartedAt, finalRound:r.finalRound, stageEndsAt: r.stageEndsAt, nextDealAt: r.nextDealAt, dealSerial: r.dealSerial, deckCount: r.deck.length, deckTotal: r.deckTotal??DECK_FACES.length, usedCards: r.discard, dealIntervalMs: this.dealMs, goCount: r.goCount,goTarget:r.goTarget, multiplier: 1, aiSetting:r.aiSetting, highScore: r.highScore, leaderId:r.leaderId, drawVote:r.drawVote, testMode:r.testMode, decision: r.decision, exchange:r.exchange?{id:r.exchange.id,fromId:r.exchange.fromId,toId:r.exchange.toId,expiresAt:r.exchange.expiresAt,offer:r.exchange.toId===p.id?(()=>{const owner=r.players.find(x=>x.id===r.exchange!.fromId);return owner&&[...owner.hand,...fieldCards(owner)].find(c=>c.id===r.exchange!.offerId)})():undefined,wanted:r.exchange.toId===p.id||r.exchange.fromId===p.id?(()=>{const owner=r.players.find(x=>x.id===r.exchange!.toId);return owner&&[...owner.hand,...fieldCards(owner)].find(c=>c.id===r.exchange!.wantedId)})():undefined}:undefined,serverNow: Date.now(), actionAt: p.actionAt, exchangeAt: p.exchangeAt, reconnectMs: this.reconnectMs, durationMs: this.durationMs, winner: r.winner, reason: r.reason, log: r.log, judgment: p.judgment, expiresAt: r.expiresAt };
   if(r.phase==='battle'||r.phase==='dealing')state.players.forEach((player,index)=>{const source=r.players[index],draft=new Set(source.draftIds??[]);player.handPreview=source.hand.filter(c=>!draft.has(c.id));player.draftPreview=(source.draftIds??[]).map(id=>[...source.hand,...fieldCards(source)].find(c=>c.id===id)).filter((c):c is Card=>Boolean(c));});
   return state;
  }
  broadcast(r: Room) { for (const p of r.players) if (!p.ai) this.send(p.socket, { type: 'state', room: this.view(r, p) }); }
  log(r: Room, text: string, actor?: Player) { const id=randomUUID(); r.log.unshift({ id, text }); r.log.length = Math.min(r.log.length, 8); if(actor)actor.lastAction={id,text};this.audit(actor,'game_event','info',{reason:text},r); }
- resetPlayer(p: Player) { p.goHits=0;p.hitBaseScore=0;p.debugGoUsed=false; p.emoteLoadout=p.ai?[...AI_EMOTE_LOADOUTS[Number(p.name.match(/\d+/)?.[0]??0)%AI_EMOTE_LOADOUTS.length]]:emoteSlots(this.community.record(p).store).filter((id):id is string=>Boolean(id)); p.robNotices=[];p.storage=[];p.storageVersion=0;p.aiReadyAt=0; p.hand = []; p.handVersion++; p.fieldVersion=0;p.draftIds=[]; p.scoreClaims=[]; p.submittedSequences=[];p.baseScore=0;p.ownGoBaseScore=0; p.score = 0; p.calledGo=false; p.basicSupplyAt=0;p.basicSupplyUsed=false;p.ratingShield=false; p.ready = true; p.rematch = false; p.judgment = undefined; p.lastPlayed=undefined; p.playedSentences=[]; p.lastAction=undefined; p.reaction=undefined; p.reactionAt=0; p.ratingDelta = 0; p.reward = 0; p.coinReward=0;p.coinBase=0;p.coinAdjustment=0;p.baseReward=0;p.opponentRating=undefined;p.rewardRatio=undefined; p.seen.clear(); }
- roomList():RoomListing[]{return [...this.rooms.values()].filter(r=>r.custom&&r.phase==='lobby').map(r=>({code:r.code,name:r.name??`${r.players[0]?.name??'플레이어'}님의 방`,hostName:r.players.find(p=>p.id===r.hostId)?.name??'',humans:r.players.filter(p=>!p.ai).length,aiCount:r.players.filter(p=>p.ai).length,maxPlayers:RULES.maxPlayers}));}
+ resetPlayer(p: Player) { p.goHits=0;p.hitBaseScore=0;p.debugGoUsed=false; p.emoteLoadout=p.ai?[...AI_EMOTE_LOADOUTS[Number(p.name.match(/\d+/)?.[0]??0)%AI_EMOTE_LOADOUTS.length]]:emoteSlots(this.community.record(p).store).filter((id):id is string=>Boolean(id)); p.robNotices=[];p.storage=[];p.storageVersion=0;p.aiReadyAt=0; p.hand = []; p.handVersion++; p.fieldVersion=0;p.draftIds=[]; p.scoreClaims=[]; p.submittedSequences=[];p.baseScore=0;p.ownGoBaseScore=0; p.score = 0; p.calledGo=false; p.basicSupplyAt=0;p.basicSupplyUsed=false;p.ratingShield=false; p.ready = true; p.rematch = false; p.judgment = undefined; p.lastPlayed=undefined; p.playedSentences=[]; p.lastAction=undefined; p.reaction=undefined; p.reactionAt=0; p.ratingDelta = 0; p.reward = 0;p.leaguePoints=undefined;p.leaguePointsDelta=undefined; p.coinReward=0;p.coinBase=0;p.coinAdjustment=0;p.baseReward=0;p.opponentRating=undefined;p.rewardRatio=undefined; p.seen.clear(); }
+ leaguePlayers():Record<MatchTier,number>{
+  const counts={silver:0,gold:0,platinum:0,diamond:0};
+  const online=new Map<string,Player>();
+  for(const p of this.sessions.values()){
+   if(p.ai||p.socket?.readyState!==1)continue;
+   const id=this.community.id(p),prior=online.get(id);
+   if(!prior||p.room&&!prior.room)online.set(id,p);
+  }
+  for(const p of online.values()){
+   const room=p.room?this.rooms.get(p.room):undefined;
+   const tier=room&&room.phase!=='result'?room.tier:p.defaultMatchTier??'silver';
+   if(tier)counts[tier]++;
+  }
+  return counts;
+ }
+ roomList():RoomListing[]{return [...this.rooms.values()].filter(r=>r.custom&&r.phase==='lobby').map(r=>({code:r.code,tier:r.tier,boost:r.boost,name:r.name??`${r.players[0]?.name??'플레이어'}님의 방`,hostName:r.players.find(p=>p.id===r.hostId)?.name??'',humans:r.players.filter(p=>!p.ai).length,aiCount:r.players.filter(p=>p.ai).length,maxPlayers:RULES.maxPlayers}));}
  sendRoomList(socket:WebSocket|undefined){this.send(socket,{type:'roomList',rooms:this.roomList()});}
  publishRoomList(){const payload={type:'roomList',rooms:this.roomList()};for(const p of this.sessions.values())if(!p.ai)this.send(p.socket,payload);}
- createRoom(p:Player){
+ createRoom(p:Player,tier?:MatchTier){
   if(p.room)return this.fail(p,'먼저 현재 방에서 나가 주세요.');
   if(this.rooms.size>=500)return this.fail(p,'방이 모두 사용 중입니다. 잠시 후 다시 시도하세요.');
   let code:string;do{code=String(randomInt(100000,1000000));}while(this.rooms.has(code));
   this.resetPlayer(p);p.room=code;
-  const r:Room={code,aiSetting:normalizeAIDifficulty(p.rating,'normal'),custom:true,name:`${p.name}님의 방`,hostId:p.id,phase:'lobby',matchId:randomUUID(),players:[p],deck:[],discard:[],dealCursor:0,stageEndsAt:0,nextDealAt:0,dealSerial:0,goCount:0,highScore:0,endsAt:0,expiresAt:0,log:[]};
-  this.rooms.set(code,r);this.broadcast(r);this.publishRoomList();
+  const r:Room={tier,boost:false,code,aiSetting:normalizeAIDifficulty(p.rating,'normal'),custom:true,name:`${p.name}님의 방`,hostId:p.id,phase:'lobby',matchId:randomUUID(),players:[p],deck:[],discard:[],dealCursor:0,stageEndsAt:0,nextDealAt:0,dealSerial:0,goCount:0,highScore:0,endsAt:0,expiresAt:0,log:[]};
+  this.rooms.set(code,r);advanceQuest(homeState(this,p),'room');this.community.send(p);this.broadcast(r);this.publishRoomList();
  }
  joinRoom(p:Player,code:unknown){
   if(p.room)return this.fail(p,'먼저 현재 방에서 나가 주세요.');
   const r=typeof code==='string'?this.rooms.get(code):undefined;
   if(!r?.custom||r.phase!=='lobby')return this.fail(p,'입장할 수 없는 방이에요.');
   if(r.players.length>=RULES.maxPlayers)return this.fail(p,'방이 가득 찼어요.');
-  this.resetPlayer(p);p.room=r.code;r.players.push(p);this.broadcast(r);this.publishRoomList();
+  if(r.tier&&r.players.some(other=>this.community.id(other)===this.community.id(p)))return this.fail(p,'같은 계정은 한 자리만 참여할 수 있어요.');
+  if(r.tier&&!r.boost&&!homeState(this,p).tickets![r.tier])return this.fail(p,'이 등급 티켓이 필요해요.');
+  this.resetPlayer(p);p.ready=!r.tier;p.room=r.code;r.players.push(p);this.broadcast(r);this.publishRoomList();
  }
  lobbyRoom(p:Player){const r=p.room?this.rooms.get(p.room):undefined;return r?.custom&&r.phase==='lobby'?r:undefined;}
  renameRoom(p:Player,name:unknown){
@@ -215,6 +268,7 @@ export class Game {
  }
  addRoomAI(p:Player){
   const r=this.lobbyRoom(p);if(!r||r.hostId!==p.id)return this.fail(p,'방장만 AI를 추가할 수 있어요.');
+  if(r.tier)return this.fail(p,'AI는 무료 연습에서 플레이할 수 있어요.');
   if(r.players.length>=RULES.maxPlayers)return this.fail(p,'최대 6명까지 입장할 수 있어요.');
   let botNumber=1;while(r.players.some(x=>x.name===`로고스 AI ${botNumber}`))botNumber++;r.players.push(this.newBot(`로고스 AI ${botNumber}`,r));this.broadcast(r);this.publishRoomList();
  }
@@ -226,22 +280,53 @@ export class Game {
  setRoomDifficulty(p:Player,value:unknown,id?:unknown){const r=this.lobbyRoom(p);if(!r||r.hostId!==p.id)return this.fail(p,'방장만 AI 난이도를 바꿀 수 있어요.');if(!availableAIDifficulties(p.rating).includes(value as Difficulty))return this.fail(p,'현재 리그에서 선택할 수 없는 난이도예요.');r.aiSetting=value as Difficulty;for(const bot of r.players)if(bot.ai&&(!id||bot.id===id))bot.ai=value as Difficulty;this.broadcast(r);}
  startRoom(p:Player){
   const r=this.lobbyRoom(p);if(!r||r.hostId!==p.id)return this.fail(p,'방장만 게임을 시작할 수 있어요.');
+  if(r.tier&&r.players.length<2)return this.fail(p,'2명 이상 모이면 시작할 수 있어요.');
   if(r.players.some(x=>!x.ai&&x.socket?.readyState!==1))return this.fail(p,'연결이 끊긴 플레이어가 있어요. 잠시 기다려 주세요.');
+  if(r.tier&&r.players.some(x=>x!==p&&!x.ready))return this.fail(p,'모든 참가자가 준비해야 시작할 수 있어요.');
   this.reveal(r);this.publishRoomList();
  }
- quick(p: Player,setting:unknown='normal') {
-  const difficulty:Difficulty=normalizeAIDifficulty(p.rating,setting);
+ quick(p: Player,setting:unknown='normal',mode?:'pvp'|'pve',tier?:MatchTier) {
+  const difficulty:Difficulty=tier||mode==='pve'?'normal':normalizeAIDifficulty(p.rating,setting);
+  if(tier&&!homeState(this,p).tickets![tier])return this.fail(p,'이 등급 티켓이 필요해요.');
   if (p.room) return this.fail(p, '이미 매칭 중이거나 대전 중이에요.');
-  const open = [...this.rooms.values()].find(r => r.phase === 'matching' && (r.aiSetting??'normal')===difficulty && r.players.filter(x => !x.ai).length < RULES.maxPlayers && compatibleRatings(r.players.filter(x=>!x.ai).map(x=>x.rating),p.rating) && r.players.some(x => !x.ai && x.socket?.readyState === 1));
+  const open = [...this.rooms.values()].find(r => mode!=='pve' && r.mode===mode && r.tier===tier && (!tier||!r.players.some(other=>this.community.id(other)===this.community.id(p))) && r.phase === 'matching' && (r.aiSetting??'normal')===difficulty && r.players.filter(x => !x.ai).length < RULES.maxPlayers && (tier||compatibleRatings(r.players.filter(x=>!x.ai).map(x=>x.rating),p.rating)) && r.players.some(x => !x.ai && x.socket?.readyState === 1));
   if (open) { open.players = open.players.filter(x => !x.ai); this.resetPlayer(p); p.room = open.code; open.players.push(p); if (open.players.length === RULES.maxPlayers) this.reveal(open); else this.broadcast(open); return; }
   if (this.rooms.size >= 500) return this.fail(p, '방이 모두 사용 중입니다. 잠시 후 다시 시도하세요.');
   let code: string; do { code = String(randomInt(100000, 1000000)); } while (this.rooms.has(code));
   this.resetPlayer(p); p.room = code;
-  const r: Room = { code, aiSetting:difficulty, phase: 'matching', matchId: randomUUID(), players: [p], deck: [], discard: [], dealCursor: 0, stageEndsAt: Date.now() + this.matchingMs, nextDealAt: 0, dealSerial: 0, goCount: 0, highScore: 0, endsAt: 0, expiresAt: Date.now() + this.lobbyMs, log: [] };
-  this.rooms.set(code, r); this.broadcast(r);
+  const r: Room = { tier,mode,code, aiSetting:difficulty, phase: 'matching', matchId: randomUUID(), players: [p], deck: [], discard: [], dealCursor: 0, stageEndsAt: Date.now() + this.matchingMs, nextDealAt: 0, dealSerial: 0, goCount: 0, highScore: 0, endsAt: 0, expiresAt: Date.now() + this.lobbyMs, log: [] };
+  this.rooms.set(code, r); if(mode==='pve')this.reveal(r);else this.broadcast(r);
+ }
+ private refundTickets(r:Room){
+  if(!r.tier)return;
+  const tier=r.tier;
+  for(const debit of r.ticketDebits??[]){
+   const player=r.players.find(p=>p.id===debit.playerId);
+   if(player)homeState(this,player).tickets![tier]+=debit.count;
+  }
+  r.ticketDebits=undefined;
  }
  reveal(r: Room) {
-  while(!r.custom&&r.players.length<this.minimumPlayers){
+  if(r.tier){
+   const tier=r.tier,people=r.players.filter(p=>!p.ai),host=people.find(p=>p.id===r.hostId);
+   const charges=r.boost&&host?[{player:host,count:people.length}]:people.map(player=>({player,count:1}));
+   const invalid=people.length<2||people.length!==r.players.length||
+    new Set(people.map(p=>this.community.id(p))).size!==people.length||
+    people.some(p=>p.socket?.readyState!==1)||
+    charges.some(({player,count})=>homeState(this,player).tickets![tier]<count);
+   if(invalid){
+    const message='연결된 참가자 2명 이상과 해당 등급 티켓이 필요해요.';
+    if(r.phase==='matching')this.cancel(r,message);
+    else for(const player of people){player.rematch=false;this.fail(player,message);}
+    return;
+   }
+   r.ticketDebits=charges.map(({player,count})=>{
+    homeState(this,player).tickets![tier]-=count;
+    return {playerId:player.id,count};
+   });
+   for(const player of people)this.community.send(player);
+  }
+  while(!r.custom&&r.mode!=='pvp'&&r.players.length<this.minimumPlayers){
    r.players.push(this.newBot(`로고스 AI ${r.players.filter(p=>p.ai).length+1}`,r));
   }
   const humanRatings=r.players.filter(x=>!x.ai).map(x=>x.rating),center=roomRating(humanRatings),bots=r.players.filter(x=>x.ai);
@@ -273,34 +358,59 @@ export class Game {
   if(r.countdownStartedAt===undefined){const now=Date.now();r.countdownStartedAt=now;r.countdownVersion=1;r.endsAt=r.endsAt>0?Math.min(r.endsAt,now+MATCH_COUNTDOWN_MS):now+MATCH_COUNTDOWN_MS;this.log(r,reason==='deck'?'공용 덱 배분 완료 · 제한 시간 60초 시작':'첫 1GO 성공 · 제한 시간 60초 시작');}
  }
  deckCountdown(r:Room){if(r.phase==='battle'&&r.deck.length<r.players.length&&!r.finalRound){r.finalRound=true;r.drawVote=undefined;r.nextDealAt=0;this.startCountdown(r,'deck');return true;}return false;}
- begin(r: Room) { const now = Date.now(); r.phase = 'battle'; r.startedAt=now; r.endsAt = this.durationMs > 0 ? now + this.durationMs : 0; r.nextDealAt = now + this.dealMs; r.drawVote=this.newDrawVote(r); for (const p of r.players) { p.actionAt = now; p.nextAI = now + thinkMs(p.ai ?? 'normal');this.botEmotion(p,'hello'); } this.deckCountdown(r);this.log(r, '대전 시작 · 30초마다 전원 1장, 전원이 먼저 동의하면 즉시 배분'); this.broadcast(r); }
+ begin(r: Room) { const now = Date.now(); r.phase = 'battle'; r.startedAt=now; r.endsAt = this.durationMs > 0 ? now + this.durationMs : 0; r.nextDealAt = now + this.dealMs; r.drawVote=this.newDrawVote(r); for (const p of r.players) { if(!p.ai&&!r.testMode)advanceQuest(homeState(this,p),'match'); p.actionAt = now; p.nextAI = now + thinkMs(p.ai ?? 'normal');this.botEmotion(p,'hello'); } this.deckCountdown(r);this.log(r, '대전 시작 · 30초마다 전원 1장, 전원이 먼저 동의하면 즉시 배분'); this.broadcast(r); }
  finish(r: Room, reason: string, forfeiter?: string) {
   if (!['battle', 'dealing', 'reveal'].includes(r.phase)) return;
   r.forfeiterId=forfeiter;r.phase = 'result'; r.decision = undefined;r.drawVote=undefined;r.exchange=undefined; r.reason = reason; r.expiresAt = Date.now()+this.resultMs;
   const eligible = r.players.filter(p => p.id !== forfeiter),debugWinner=eligible.find(p=>p.debugGoUsed),top = Math.max(...eligible.map(p => p.score)); const leaders = eligible.filter(p => p.score === top); r.winner = debugWinner?.id??(leaders.length === 1 ? leaders[0].id : null);
+  if(r.tier&&(!r.startedAt||!r.winner||r.testMode))this.refundTickets(r);
   const ratings = new Map(r.players.map(p => [p.id, p.rating]));
+  const tier=r.tier;
    for (const p of r.players) {
-    if(r.testMode){p.ratingDelta=0;p.reward=0;p.baseReward=0;p.coinReward=0;p.coinBase=0;continue;}
+    if(!p.ai&&!r.testMode&&r.startedAt&&r.winner===p.id&&p.id!==forfeiter){
+     const home=homeState(this,p),go=p.goHits??0;
+     advanceQuest(home,'win');
+     if(go===2)advanceQuest(home,'win2');
+     if(go>=3)advanceQuest(home,'win3');
+    }
+    if(r.testMode||r.mode==='pve'){p.ratingDelta=0;p.reward=0;p.baseReward=0;p.coinReward=0;p.coinBase=0;continue;}
    let delta = 0; for (const other of r.players) if (other !== p) {
     const actual = p.id===forfeiter ? 0 : other.id===forfeiter ? 1 : debugWinner&&p.id===debugWinner.id ? 1 : debugWinner&&other.id===debugWinner.id ? 0 : p.score===other.score ? .5 : p.score>other.score ? 1 : 0;
     const expected = 1 / (1 + 10 ** ((ratings.get(other.id)! - ratings.get(p.id)!) / 400)); delta += actual - expected;
    }
-   const rankRecord=p.ai?undefined:this.community.record(p);if(rankRecord&&!r.testMode&&(r.startedAt??0)>0&&r.players.length>=2&&p.id!==forfeiter)rankRecord.rankGames=(rankRecord.rankGames??0)+1;
+   const rankRecord=p.ai?undefined:this.community.record(p);if(rankRecord&&!r.testMode&&(r.startedAt??0)>0){rankRecord.gamesPlayed=(rankRecord.gamesPlayed??0)+1;if(p.id!==forfeiter)dailyProgress(homeState(this,p)).matches=1;if(r.players.length>=2&&p.id!==forfeiter){rankRecord.rankGames=(rankRecord.rankGames??0)+1;rankRecord.seasonGames=(rankRecord.seasonGames??0)+1;}}
    const playerTier=leagueFor(ratings.get(p.id)!).tier;
    const aiBonusPercent=p.id===r.winner&&!p.ai?Math.max(0,...r.players.filter(other=>other.ai).map(other=>aiTierBonusPercent(playerTier,leagueFor(ratings.get(other.id)!).tier))):0;
    const higherTierBonus=1+aiBonusPercent/100;
    p.ratingDelta = !p.ai&&p.id!==forfeiter&&(rankRecord?.rankGames??0)<3?0:Math.round(24 * delta / Math.max(1, r.players.length - 1));if(p.ratingDelta>0)p.ratingDelta=Math.round(p.ratingDelta*(100+aiBonusPercent)/100); p.ratingShield=false;if(p.ratingDelta<0){const loss=Math.round(-p.ratingDelta*1.5);p.ratingShield=p.score>=10;p.ratingDelta=-(p.ratingShield?Math.ceil(loss/2):loss);}p.rating = Math.max(0, p.rating + p.ratingDelta); p.ratingDelta=p.rating-(ratings.get(p.id)??p.rating);p.ratingShield=Boolean(p.ratingShield&&p.ratingDelta<0);
    const winner=p.id===r.winner&&p.id!==forfeiter, winnerGo=winner&&r.leaderId===p.id?Math.max(r.goCount,r.goTarget??0):0;
    p.baseReward=winner?goPointReward(winnerGo):0;p.opponentRating=roomRating(r.players.filter(other=>other!==p).map(other=>ratings.get(other.id)!));const bonus=higherTierBonus;p.rewardRatio=bonus;p.reward=winner?Math.round(goPointReward(winnerGo)*(100+aiBonusPercent)/100):0;p.points+=p.reward;
-   const gold=matchGold({go:winnerGo,finalCards:p.lastPlayed?.length??0,rating:ratings.get(p.id)!,opponents:r.players.filter(x=>x!==p).map(x=>ratings.get(x.id)!),score:p.score,scores:r.players.map(x=>x.score),elapsedMs:Math.max(0,Date.now()-(r.startedAt??Date.now())),difficulty:r.aiSetting,custom:r.custom});p.coinBase=winner?gold.base:0;p.coinAdjustment=winner?gold.adjustment:0;p.coinReward=winner?Math.round(gold.total*(100+aiBonusPercent)/100):0;p.coins=(p.coins??0)+p.coinReward;
+   if(tier&&rankRecord){
+    const leaguePoints=rankRecord.leaguePoints??={};
+    const legacy=tier==='silver'?rankRecord.legacyRookiePoints??0:0;
+    const before=(leaguePoints[tier]??0)+legacy;
+    const lost=Boolean(r.winner)||p.id===forfeiter;
+    const delta=!r.startedAt?0:winner?p.reward:lost?-LEAGUE_LOSS_POINTS:0;
+    p.leaguePoints=Math.max(0,before+delta);
+    p.leaguePointsDelta=p.leaguePoints-before;
+    if(p.leaguePointsDelta)leaguePoints[tier]=p.leaguePoints-legacy;
+   }
+   const gold=matchGold({go:winnerGo,finalCards:p.lastPlayed?.length??0,rating:ratings.get(p.id)!,opponents:r.players.filter(x=>x!==p).map(x=>ratings.get(x.id)!),score:p.score,scores:r.players.map(x=>x.score),elapsedMs:Math.max(0,Date.now()-(r.startedAt??Date.now())),difficulty:r.aiSetting,custom:r.custom});p.coinBase=winner?gold.base:0;p.coinAdjustment=winner?gold.adjustment:0;p.coinReward=winner?Math.round(gold.total*(100+aiBonusPercent)/100):0;if(r.tier){
+    const base=winner&&r.ticketDebits?sessionPrize(r.tier,r.players.length,0):0;
+    p.coinReward=winner&&r.ticketDebits?sessionPrize(r.tier,r.players.length,p.goHits??winnerGo):0;
+    p.coinBase=base;p.coinAdjustment=p.coinReward-base;
+   }
+   changeCoins(this,p,p.coinReward);
    if(p.accountId){const account=[...this.accounts.values()].find(a=>a.id===p.accountId);if(account){account.rating=p.rating;account.points=p.points;account.coins=p.coins??0;}}
   }
+  r.ticketDebits=undefined;
   r.resultPlayers=this.view(r,r.players[0]).players;this.log(r, reason); this.broadcast(r);for(const p of r.players)if(!p.ai)this.community.send(p);
  }
  cancel(r:Room,reason:string){
   if(!['matching','reveal','dealing','battle'].includes(r.phase))return;
+  this.refundTickets(r);
   this.rooms.delete(r.code);
-  for(const p of r.players){p.room=undefined;if(p.ai)continue;p.resumeNotice=reason;this.send(p.socket,{type:'home',rating:p.rating,coins:p.coins??0,points:p.points,message:reason});if(p.socket?.readyState===1)p.resumeNotice=undefined;}
+  for(const p of r.players){p.room=undefined;this.community.send(p);if(p.ai)continue;p.resumeNotice=reason;this.send(p.socket,{type:'home',rating:p.rating,coins:p.coins??0,points:p.points,message:reason});if(p.socket?.readyState===1)p.resumeNotice=undefined;}
  }
  debugSpecials(p:Player,msg:Record<string,unknown>){
   const r=p.room&&this.rooms.get(p.room),id=String(msg.requestId??'');
@@ -331,10 +441,10 @@ export class Game {
    r.players=r.players.filter(x=>x!==p);
    p.room=undefined;
    if(!r.players.some(x=>!x.ai)){for(const bot of r.players)bot.room=undefined;this.rooms.delete(r.code);}
-   else{if(r.hostId===p.id)r.hostId=r.players.find(x=>!x.ai)!.id;this.broadcast(r);}
+   else{if(r.hostId===p.id){r.hostId=r.players.find(x=>!x.ai)!.id;r.boost=false;for(const member of r.players)member.ready=member.id===r.hostId||Boolean(member.ai);}this.broadcast(r);}
    this.send(p.socket,{type:'home',rating:p.rating,coins:p.coins??0,points:p.points});this.publishRoomList();return;
   }
-  if (r) { if(r.exchange&&(r.exchange.fromId===p.id||r.exchange.toId===p.id))r.exchange=undefined; r.drawVote=undefined; this.finish(r, `${p.name} 님이 ${surrender?'항복했어요.':'대전을 포기했어요.'}`, p.id); r.players = r.players.filter(x => x !== p); if(r.custom&&r.hostId===p.id)r.hostId=r.players.find(x=>!x.ai)?.id; for (const x of r.players) x.rematch = false; if (!r.players.some(x => !x.ai)) this.rooms.delete(r.code); else { if (r.phase === 'matching' && r.players.length === 1) { r.players.push(this.newBot('로고스 AI',r)); } this.broadcast(r); } }
+  if (r) { if(r.exchange&&(r.exchange.fromId===p.id||r.exchange.toId===p.id))r.exchange=undefined; r.drawVote=undefined; this.finish(r, `${p.name} 님이 ${surrender?'항복했어요.':'대전을 포기했어요.'}`, p.id); r.players = r.players.filter(x => x !== p); if(r.custom&&r.hostId===p.id)r.hostId=r.players.find(x=>!x.ai)?.id; for (const x of r.players) x.rematch = false; if (!r.players.some(x => !x.ai)) this.rooms.delete(r.code); else { if (r.phase === 'matching' && r.mode!=='pvp' && r.players.length === 1) { r.players.push(this.newBot('로고스 AI',r)); } this.broadcast(r); } }
   p.room = undefined; this.send(p.socket, { type: 'home', rating: p.rating, coins:p.coins??0, points: p.points });
  }
  choice(p: Player, msg: Record<string, unknown>) {
@@ -357,6 +467,7 @@ export class Game {
   const r=p.room&&this.rooms.get(p.room),record=this.community.record(p);
   if(!r||r.phase!=='battle'||msg.matchId!==r.matchId)return this.fail(p,'진행 중인 경기가 없어요.');
   if(!record.superUser)return this.fail(p,'슈퍼 계정 전용 GO 버튼이에요.');
+  if(r.tier)return this.fail(p,'티켓 대전에서는 테스트 기능을 사용할 수 없어요.');
   if(p.debugGoUsed)return this.fail(p,'이번 경기에서 GO 버튼을 이미 사용했어요.');
   if(r.decision||r.leaderId)return this.fail(p,'다른 GO 선택이 진행 중이에요.');
   p.debugGoUsed=true;p.goHits=1;p.hitBaseScore=p.score;r.leaderId=p.id;r.goCount=1;r.highHitScore=Math.max(r.highHitScore??0,RULES.goThreshold);
@@ -421,6 +532,7 @@ export class Game {
   this.removeOwnedCard(r,p,card.id);p.storage=[...(p.storage??[]),card];p.storageVersion=(p.storageVersion??0)+1;
   p.handVersion++;p.actionAt=Date.now()+RULES.actionCooldownMs;
   if(r.exchange&&((r.exchange.fromId===p.id&&r.exchange.offerId===card.id)||(r.exchange.toId===p.id&&r.exchange.wantedId===card.id)))r.exchange=undefined;
+  if(!p.ai&&!r.testMode)advanceQuest(homeState(this,p),'storage');
   this.audit(p,'card_stored','info',{requestId:id,cardId:card.id,source:hand?'hand':'field'},r,[card]);
   this.log(r,`${p.name} 님이 카드를 보관했어요.`,p);this.send(p.socket,{type:'ack',requestId:id});this.broadcast(r);
  }
@@ -439,7 +551,7 @@ export class Game {
   if(!p.emoteLoadout)p.emoteLoadout=emoteSlots(this.community.record(p).store).filter((id):id is string=>Boolean(id));
   if(!p.emoteLoadout.includes(String(msg.emoji)))return this.fail(p,'장착하지 않은 감정표현이에요.');
   const now=Date.now();if(now-(p.reactionAt??0)<1800)return this.fail(p,'감정표현은 잠시 후 다시 보낼 수 있어요.');
-  p.reactionAt=now;p.reaction={id:randomUUID(),emoji:msg.emoji as Reaction,at:now};this.broadcast(r);
+  p.reactionAt=now;p.reaction={id:randomUUID(),emoji:msg.emoji as Reaction,at:now};if(!r.testMode)advanceQuest(homeState(this,p),'emote');this.broadcast(r);
  }
  syncDraft(p:Player,msg:Record<string,unknown>){
   const r=p.room&&this.rooms.get(p.room);
@@ -581,6 +693,7 @@ export class Game {
    else p.judgment.reason='이미 득점한 카드 조합이에요. 고 보너스 적용 전 점수를 높여보세요.';
   }
   if (p.judgment.accepted) {
+   if(!p.ai&&!r.testMode&&r.mode!=='pve'){const daily=dailyProgress(homeState(this,p));daily.sentences=Math.min(3,daily.sentences+1);}
    p.submittedSequences=[...(p.submittedSequences??[]),sequenceKey];
    p.baseScore=(p.baseScore??p.score)+baseGain;
    p.score += p.judgment.awardedPoints!;
@@ -588,6 +701,16 @@ export class Game {
    p.lastPlayed=(selected as Card[]).filter(c=>accepted.has(c.id));
    p.playedSentences=(p.playedSentences??[]).map(sentence=>sentence.filter(c=>!accepted.has(c.id))).filter(sentence=>sentence.length);
    p.playedSentences.push(p.lastPlayed);
+   if(!p.ai&&!r.testMode){
+    const home=homeState(this,p),state=dailyQuests(home),pattern=p.judgment.patternType;
+    advanceQuest(home,'sentences');
+    for(const quest of DAILY_QUESTS){
+     if(quest.kind&&p.lastPlayed.some(card=>card.kind===quest.kind))advanceQuest(home,quest.id);
+    }
+    if(state.ids.includes('patterns')&&state.patterns.length<3&&!state.patterns.includes(pattern)){
+     state.patterns.push(pattern);advanceQuest(home,'patterns');
+    }
+   }
    p.fieldVersion=(p.fieldVersion??0)+1;
    r.discard.push(...p.hand.filter(c => accepted.has(c.id))); p.hand = p.hand.filter(c => !accepted.has(c.id)); p.handVersion++;
    p.draftIds=msg.cards as string[];
@@ -619,7 +742,19 @@ export class Game {
   p.touchedAt = Date.now(); this.tick();
   if(msg.type!=='ping')this.audit(p,'request','info',msg);
   if(msg.type==='ranking')return this.community.ranking(p,msg.tier);
+  if(msg.type==='miniGameStatus')return this.community.miniStatus(p);
+  if(msg.type==='miniGameStart')return this.community.miniStart(p);
+  if(msg.type==='miniGameChoose')return this.community.miniChoose(p,msg);
+  if(msg.type==='flightStatus')return this.community.flightStatus(p);
+  if(msg.type==='flightPermit')return this.community.flightPermit(p,msg);
+  if(msg.type==='flightSubmit')return this.community.flightSubmit(p,msg);
+  if(msg.type==='flightStart')return this.community.flightStart(p);
+  if(msg.type==='flightGateReady')return this.community.flightGateReady(p,msg);
+  if(msg.type==='flightHazard')return this.community.flightHazard(p,msg);
+  if(msg.type==='flightPickup')return this.community.flightPickup(p,msg);
+  if(msg.type==='flightChoose')return this.community.flightChoose(p,msg);
   if(msg.type==='renameNickname')return renameNickname(this,p,msg);
+  if(msg.type==='tutorialComplete'||msg.type==='homeSave'||msg.type==='homeVisit'||msg.type==='buyTicket'||msg.type==='claimDaily'||msg.type==='claimMail'||msg.type==='studyStart'||msg.type==='studySubmit')return homeAction(this,p,msg);
   if(msg.type==='community')return this.community.send(p);
   if(msg.type==='adRewardTicket')return this.community.issueAdTicket(p,msg);
   if(msg.type==='adRewardStatus')return this.community.adStatus(p,msg);
@@ -634,7 +769,7 @@ export class Game {
   if(msg.type==='storeEquip')return this.community.equip(p,msg);
   if(msg.type==='register'||msg.type==='login')return this.authenticate(p,msg);
   if(msg.type==='logout')return this.logout(p);
-  if(msg.type==='setAvatar'){if(p.room)return this.fail(p,'프로필은 홈에서 변경해 주세요.');if(typeof msg.avatar!=='string'||!avatars.includes(msg.avatar as Kind))return this.fail(p,'사용할 수 없는 프로필입니다.');p.avatar=msg.avatar as Kind;const account=p.accountId&&[...this.accounts.values()].find(account=>account.id===p.accountId);if(account)account.avatar=p.avatar;this.send(p.socket,{type:'profileUpdated',avatar:p.avatar});return;}
+  if(msg.type==='setAvatar'){if(p.room)return this.fail(p,'프로필은 홈에서 변경해 주세요.');if(typeof msg.avatar!=='string'||!avatars.includes(msg.avatar as Kind))return this.fail(p,'사용할 수 없는 프로필입니다.');if(p.avatar!==msg.avatar)advanceQuest(homeState(this,p),'profile');p.avatar=msg.avatar as Kind;const account=p.accountId&&[...this.accounts.values()].find(account=>account.id===p.accountId);if(account)account.avatar=p.avatar;this.send(p.socket,{type:'profileUpdated',avatar:p.avatar});return;}
   if(msg.type==='robNoticeRead'){const room=p.room&&this.rooms.get(p.room);if(room&&msg.matchId===room.matchId&&typeof msg.noticeId==='string'){p.robNotices=(p.robNotices??[]).filter(n=>n.id!==msg.noticeId);this.send(p.socket,{type:'state',room:this.view(room,p)});}return;}
   if (msg.type === 'ping') {this.community.send(p);const r=p.room&&this.rooms.get(p.room);if(r&&r.phase==='result')this.send(p.socket,{type:'state',room:this.view(r,p)});return this.send(p.socket, { type: 'pong', now: Date.now() });}
   if(msg.type==='roomDifficulty')return this.setRoomDifficulty(p,msg.difficulty,msg.id);
@@ -646,13 +781,33 @@ export class Game {
     p.rematch=true;for(const x of previous.players)if(x.ai)x.rematch=true;
     if(this.allRematch(previous))this.reveal(previous);else this.broadcast(previous);
    }else{
-    const difficulty=previous.aiSetting;previous.retryQueued=true;this.leave(p);this.quick(p,difficulty);
+    const difficulty=previous.aiSetting;previous.retryQueued=true;this.leave(p);this.quick(p,difficulty,previous.mode,previous.tier);
    }
    return;
   }
-  if (msg.type === 'quick') return this.quick(p,msg.difficulty);
-  if (msg.type === 'roomList') return this.sendRoomList(p.socket);
-  if (msg.type === 'createRoom') return this.createRoom(p);
+  if(msg.type==='practiceBattle')return this.quick(p,'normal','pve');
+  if(msg.type==='sessionQuick')return this.quick(p,'normal','pvp',isMatchTier(msg.tier)?msg.tier:'silver');
+  if(msg.type==='setMatchTier'){if(isMatchTier(msg.tier)){p.defaultMatchTier=msg.tier;this.community.send(p);}return;}
+  if(msg.type==='roomReady'){
+   const room=this.lobbyRoom(p);
+   if(!room?.tier||room.hostId===p.id||typeof msg.ready!=='boolean')return;
+   if(msg.ready&&!room.boost&&!homeState(this,p).tickets![room.tier])return this.fail(p,'이 리그 티켓이 필요해요.');
+   p.ready=msg.ready;this.broadcast(room);return;
+  }
+  if(msg.type==='roomBoost'){
+   const room=this.lobbyRoom(p);
+   if(!room?.tier||room.hostId!==p.id)return this.fail(p,'방장만 부스팅을 변경할 수 있어요.');
+   if(typeof msg.enabled!=='boolean'||room.boost===msg.enabled)return;
+   room.boost=msg.enabled;for(const member of room.players)if(member.id!==p.id&&!member.ai)member.ready=false;
+   this.broadcast(room);this.publishRoomList();return;
+  }
+  if(msg.type==='quick'&&this.ticketEconomy)return this.fail(p,'게임을 새로고침하고 빠른 시작을 이용해 주세요.');
+  if (msg.type === 'quick') return this.quick(p,msg.difficulty,msg.mode==='pvp'||msg.mode==='pve'?msg.mode:undefined);
+  if (msg.type === 'roomList') {
+   this.sendRoomList(p.socket);
+   return this.send(p.socket,{type:'leaguePlayers',players:this.leaguePlayers()});
+  }
+  if (msg.type === 'createRoom') return this.createRoom(p,isMatchTier(msg.tier)?msg.tier:this.ticketEconomy?'silver':undefined);
   if (msg.type === 'joinRoom') return this.joinRoom(p,msg.code);
   if (msg.type === 'renameRoom') return this.renameRoom(p,msg.name);
   if (msg.type === 'addRoomAI') return this.addRoomAI(p);
@@ -682,9 +837,9 @@ export class Game {
  tick() {
   const now = Date.now(); this.community.cleanup();let aiSpent = 0;
   for (const r of this.rooms.values()) {
-   if (r.expiresAt > 0 && now >= r.expiresAt) { const message=r.phase==='result'?'경기 결과 보관 시간이 끝났어요. 다시 시작해 주세요.':'방이 만료되었어요.';for (const p of r.players) { p.room = undefined;if(p.ai)continue;p.resumeNotice=message;this.send(p.socket, { type: 'home', message, rating: p.rating, coins:p.coins??0, points: p.points });if(p.socket?.readyState===1)p.resumeNotice=undefined; } this.rooms.delete(r.code); continue; }
+   if (r.expiresAt > 0 && now >= r.expiresAt) { this.refundTickets(r);const message=r.phase==='result'?'경기 결과 보관 시간이 끝났어요. 다시 시작해 주세요.':'방이 만료되었어요.';for (const p of r.players) { p.room = undefined;if(p.ai)continue;p.resumeNotice=message;this.send(p.socket, { type: 'home', message, rating: p.rating, coins:p.coins??0, points: p.points });if(p.socket?.readyState===1)p.resumeNotice=undefined; } this.rooms.delete(r.code); continue; }
    if (r.phase === 'lobby') {for(const p of [...r.players])if(!p.ai&&p.disconnectedAt&&now-p.disconnectedAt>=this.reconnectMs)this.leave(p);}
-   else if (r.phase === 'matching') { for (const p of [...r.players]) if (!p.ai && p.disconnectedAt && now - p.disconnectedAt >= this.reconnectMs) this.leave(p); if (this.rooms.has(r.code) && now >= r.stageEndsAt && r.players.some(p => !p.ai && p.socket?.readyState === 1)) this.reveal(r); }
+   else if (r.phase === 'matching') { for (const p of [...r.players]) if (!p.ai && p.disconnectedAt && now - p.disconnectedAt >= this.reconnectMs) this.leave(p); if (this.rooms.has(r.code) && now >= r.stageEndsAt && (r.mode!=='pvp'||r.players.filter(p=>!p.ai&&p.socket?.readyState===1).length>=2) && r.players.some(p => !p.ai && p.socket?.readyState === 1)) this.reveal(r); }
    else if (r.phase === 'reveal' && now >= r.stageEndsAt) { r.phase = 'dealing'; r.stageEndsAt = now + this.dealingMs; this.deal(r, RULES.handSize); this.broadcast(r); }
    else if (r.phase === 'dealing' && now >= r.stageEndsAt) this.begin(r);
    if (['battle', 'reveal', 'dealing'].includes(r.phase)) { const missing = r.players.find(p => !p.ai && p.disconnectedAt && now - p.disconnectedAt >= this.reconnectMs); if (missing){if(r.phase!=='battle'||r.players.filter(p=>!p.ai).every(p=>p.disconnectedAt!==undefined))this.cancel(r,'연결이 끊겨 경기가 취소됐어요. 레이팅과 포인트는 변경되지 않았습니다.');else this.finish(r, `${missing.name} 님의 재접속 유예시간이 끝났어요.`, missing.id);} }

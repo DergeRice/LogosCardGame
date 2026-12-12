@@ -1,4 +1,5 @@
 import {normalizeAIDifficulty} from '../shared/progression.js';
+import {isMatchTier,type MatchTier} from '../shared/commerce.js';
 import type {Difficulty} from '../shared/rules.js';
 import {GoDecision} from './GoDecision.js';
 import './changa.css';
@@ -16,6 +17,9 @@ import {ResultFriends,InviteNotice} from './CommunityPanels.js';
 import {GameSettings} from './GameSettings.js';
 import {AdminDashboard} from './AdminDashboard.js';
 import {randomGuestName} from '../shared/guestNames.js';
+import type {MiniGameView} from '../shared/miniGame.js';
+import type {FlightView} from '../shared/flightGame.js';
+import {acknowledgePendingFlight,resendPendingFlight} from './flightSubmission.js';
 import {readSfxLevel,setSfxLevel as applySfxLevel,sfxGain} from './audioSettings.js';
 import {PracticeVoice} from './PracticeVoice.js';
 import {AudioDiagnostics} from './AudioDiagnostics.js';
@@ -75,7 +79,6 @@ import {CardViewer} from './CardViewer.js';
 import {MotionDiagnostics} from './MotionDiagnostics.js';
 import {RoomBrowser,RoomLobby} from './RoomPanels.js';
 import {AtlasIcon,NineSlicePanel} from './BrandSprites.js';
-import {PixiLoading} from './PixiLoading.js';
 import './brand-ui.css';
 
 function Illustration({ kind, card, className = '' }: { kind: Kind; card?: Card; className?: string }) {
@@ -104,22 +107,39 @@ function guestName() {
  const name=saved&&saved.length<=16?saved:randomGuestName();sessionStorage.setItem('logos-name',name);return name;
 }
 function ViewportPage({children}:{children:React.ReactNode}){useGameViewport();return children;}
+function useEntryAssets(){
+ const [cardLoad,setCardLoad]=useState(()=>({percent:localStorage.getItem('logos-assets-ready')===BUILD_VERSION?100:0,ready:localStorage.getItem('logos-assets-ready')===BUILD_VERSION,failed:0}));
+ useEffect(()=>{
+  if(cardLoad.ready)return;
+  let active=true,finishTimer:ReturnType<typeof setTimeout>|undefined;
+  const groups={cards:{done:0,total:CARD_FACE_URLS.length},art:{done:0,total:GAME_ASSET_URLS.length}};
+  const progress=(key:keyof typeof groups,done:number,total:number)=>{groups[key]={done,total};const all=Object.values(groups),percent=Math.min(99,Math.floor(all.reduce((n,g)=>n+g.done,0)/all.reduce((n,g)=>n+g.total,0)*100));if(active)setCardLoad(old=>({...old,percent:Math.max(old.percent,percent)}))};
+  void Promise.all([preloadCardFaces((done,total)=>progress('cards',done,total)),preloadGameAssets((done,total)=>progress('art',done,total))]).then(([cards,art])=>{
+   if(!active)return;const failed=cards.failed+art.failed;setCardLoad(old=>({...old,percent:failed?Math.min(99,old.percent):100,failed}));
+   if(!failed)finishTimer=setTimeout(()=>{if(active){localStorage.setItem('logos-assets-ready',BUILD_VERSION);setCardLoad(old=>({...old,ready:true}));}},500);
+  });return()=>{active=false;clearTimeout(finishTimer)};
+ },[]);
+ return cardLoad;
+}
 function GameEntry({practice=false}:{practice?:boolean}){
  const [entered,setEntered]=useState(()=>Boolean(localStorage.getItem('logos-account-token'))||(!new URLSearchParams(location.search).has('intro')&&sessionStorage.getItem('logos-entry')==='guest'));
+ const loading=useEntryAssets();
  const [departing,setDeparting]=useState(false);
  const finishEntry=()=>{setDeparting(true);setTimeout(()=>setEntered(true),580);};
  const onGuest=()=>{sessionStorage.setItem('logos-entry','guest');const saved=localStorage.getItem('logos-guest-name');if(saved)sessionStorage.setItem('logos-name',saved);finishEntry();};
- return entered?(practice?<ViewportPage><PracticeMode/></ViewportPage>:<App/>):<ViewportPage><LoginLanding onGuest={onGuest} departing={departing}/></ViewportPage>;
+ return entered&&loading.ready?(practice?<ViewportPage><PracticeMode/></ViewportPage>:<App/>):<ViewportPage><LoginLanding onGuest={onGuest} departing={departing} loading={loading} restoring={entered}/></ViewportPage>;
 }
 function App() {
  const [name, setName] = useState(guestName);
- const [connected, setConnected] = useState(false), [status, setStatus] = useState('연결 준비 중');
+ const [connected, setConnected] = useState(false), [, setStatus] = useState('연결 준비 중');
  const [room, setRoom] = useState<RoomView | null>(null), roomRef = useRef<RoomView | null>(null);
- const [aiSetting,setAiSetting]=useState<Difficulty>(()=>{const value=localStorage.getItem('logos-ai-difficulty');return value==='easy'||value==='hard'||value==='veryHard'?value:'normal'});
+
  const [profile, setProfile] = useState({avatar:'pronoun' as Kind, rating:1000, points:0, coins:0});
- const [rankings,setRankings]=useState<Record<number,RankedPeer[]>>({});
+ const [rankings,setRankings]=useState<Partial<Record<MatchTier,RankedPeer[]>>>({});
  const [nicknameResult,setNicknameResult]=useState<NicknameResult|null>(null);
  const [community,setCommunity]=useState<CommunityView|null>(null),[storeResult,setStoreResult]=useState<StoreResult|null>(null),[adTicket,setAdTicket]=useState<AdTicketResponse|null>(null);
+ const [miniGame,setMiniGame]=useState<MiniGameView|null>(null);
+ const [flight,setFlight]=useState<FlightView|null>(null);
  const [account,setAccount]=useState<string|null>(null);
  const [linkedProviders,setLinkedProviders]=useState<string[]>([]);
  const [uuid,setUuid]=useState(''),[accountProvider,setAccountProvider]=useState<string|null>(null);
@@ -133,11 +153,12 @@ function App() {
  const [pending, setPending] = useState(false), pendingAt = useRef(0), pendingId=useRef<string|null>(null), uiActions=useRef<string[]>([]), recalling=useRef<string[]>([]), selectedLive=useRef<string[]>([]), uiContext=useRef<Record<string,unknown>>({});
  const socketRef = useRef<WebSocket | null>(null);
  const [notice, setNotice] = useState('');
- const [cardLoad,setCardLoad]=useState(()=>({percent:localStorage.getItem('logos-assets-ready')===BUILD_VERSION?100:0,ready:localStorage.getItem('logos-assets-ready')===BUILD_VERSION,failed:0}));
+
  const [rooms,setRooms]=useState<RoomListing[]>([]),[roomBrowserOpen,setRoomBrowserOpen]=useState(false);
  const lastEvent = useRef('');
  const [correct,setCorrect]=useState<ScoreReveal|null>(null);
  const [exampleVoice,setExampleVoice]=useState(localStorage.getItem('logos-example-voice')!=='off');
+ useEffect(()=>{if(exampleVoice)void preloadSentenceVoice();},[exampleVoice]);
  const [example,setExample]=useState<SentenceExample|null>(null);
  const exampleShown=useRef('');
  const [failedJudgment,setFailedJudgment]=useState<{id:string;reason:string}|null>(null);
@@ -185,20 +206,10 @@ function App() {
   if(document.fullscreenElement||doc.webkitFullscreenElement){await exitGameFullscreen();return;}
   await enterGameFullscreen();
  }
- useEffect(()=>{
-  if(cardLoad.ready)return;
-  let active=true,finishTimer:ReturnType<typeof setTimeout>|undefined;
-  const groups={cards:{done:0,total:CARD_FACE_URLS.length},art:{done:0,total:GAME_ASSET_URLS.length}};
-  const progress=(key:keyof typeof groups,done:number,total:number)=>{groups[key]={done,total};const all=Object.values(groups),percent=Math.min(99,Math.floor(all.reduce((n,g)=>n+g.done,0)/all.reduce((n,g)=>n+g.total,0)*100));if(active)setCardLoad(old=>({...old,percent:Math.max(old.percent,percent)}))};
-  if(exampleVoice)void preloadSentenceVoice();
-  void Promise.all([preloadCardFaces((done,total)=>progress('cards',done,total)),preloadGameAssets((done,total)=>progress('art',done,total))]).then(([cards,art])=>{
-   if(!active)return;const failed=cards.failed+art.failed;setCardLoad(old=>({...old,percent:failed?Math.min(99,old.percent):100,failed}));
-   if(!failed)finishTimer=setTimeout(()=>{if(active){localStorage.setItem('logos-assets-ready',BUILD_VERSION);setCardLoad(old=>({...old,ready:true}));}},500);
-  });return()=>{active=false;clearTimeout(finishTimer)};
- },[]);
+
  useEffect(() => { const t = setInterval(() => { setNow(Date.now() + offset.current); if (pendingAt.current && Date.now() - pendingAt.current > 6000) { setPending(false); pendingAt.current = 0; trace('submit_timeout',{code:'SUBMIT_TIMEOUT',requestId:pendingId.current??''});pendingId.current=null;submission.current=null;setError('제출 응답이 늦습니다. 다시 제출하거나 새로고침으로 복귀해 주세요.'); } }, 1000); return () => clearInterval(t); }, []);
  useEffect(() => {
-  let stopped = false, retry: ReturnType<typeof setTimeout>, resumeCheck:ReturnType<typeof setTimeout>, attempts = 0, responseSerial=0;
+  let stopped = false, retry: ReturnType<typeof setTimeout>, resumeCheck:ReturnType<typeof setTimeout>, attempts = 0, responseSerial=0, sessionPlayerId='';
   const heartbeats=new Set<ReturnType<typeof setInterval>>();
   function connect() {
    if (stopped) return; setStatus(attempts ? '재연결 중 · 무료 서버를 깨우는 데 잠시 걸릴 수 있어요' : '서버 연결 중');
@@ -210,15 +221,21 @@ function App() {
     if(socketRef.current!==ws)return;responseSerial++;clearTimeout(resumeCheck);
     const msg = JSON.parse(event.data);
     if(msg.type==='nicknameResult'){setNicknameResult(msg);if(msg.ok){const oldName=sessionStorage.getItem('logos-name');if(msg.guest&&oldName){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(oldName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),stored=localStorage.getItem(oldKey);if(stored)localStorage.setItem(newKey,stored);}setName(msg.name);sessionStorage.setItem('logos-name',msg.name);if(msg.guest)localStorage.setItem('logos-guest-name',msg.name);setProfile(old=>({...old,coins:msg.coins}));setNotice('닉네임을 변경했어요.');}}
-    if(msg.type==='ranking')setRankings(old=>({...old,[msg.tier]:msg.players}));
+    if(msg.type==='ranking'&&isMatchTier(msg.tier)){const tier=msg.tier;setRankings(old=>({...old,[tier]:msg.players}));}
     if(msg.type==='community'){setCommunity(msg.community);setProfile(old=>({...old,coins:msg.community.store.gold}));}
+    if(msg.type==='miniGameState')setMiniGame(msg.data);
+    if(msg.type==='studyRound')window.dispatchEvent(new CustomEvent('logos-study-round',{detail:msg}));
+    if(msg.type==='studyResult')window.dispatchEvent(new CustomEvent('logos-study-result',{detail:msg}));
+    if(msg.type==='miniTicketRequired')window.dispatchEvent(new Event('logos-mini-ticket-required'));
+    if(msg.type==='flightPermit')window.dispatchEvent(new CustomEvent('logos-flight-permit',{detail:msg.runId}));
+    if(msg.type==='flightState'){setFlight(msg.data);acknowledgePendingFlight(sessionPlayerId,msg.data?.lastSubmittedRunId);}
     if(msg.type==='storeResult')setStoreResult({requestId:msg.requestId,source:msg.source,box:msg.box,rewards:msg.rewards});
     if(msg.type==='iapResult')window.dispatchEvent(new CustomEvent('logos-iap-result',{detail:msg}));
-    if(msg.type==='iapError')window.dispatchEvent(new CustomEvent('logos-iap-error',{detail:msg}));
+    if(msg.type==='appleIapStatus'||msg.type==='appleIapPreflight')window.dispatchEvent(new CustomEvent('logos-iap-response',{detail:msg}));
     if(msg.type==='adTicket')setAdTicket(old=>({ticket:msg.ticket,box:msg.box,expiresAt:msg.expiresAt,serial:(old?.serial??0)+1}));
     if(msg.type==='accountDeleted'){for(const key of Object.keys(localStorage))if(key.startsWith('logos-'))localStorage.removeItem(key);for(const key of Object.keys(sessionStorage))if(key.startsWith('logos-'))sessionStorage.removeItem(key);location.replace('/account-deleted.html');return;}
     if(msg.type==='notice')setNotice(msg.message);
-    if (msg.type === 'session') { if(localStorage.getItem('logos-account-token')&&!msg.account){localStorage.removeItem('logos-account-token');sessionStorage.removeItem('logos-entry');location.replace('/?intro');return;}const previousName=localStorage.getItem('logos-guest-name')||sessionStorage.getItem('logos-name');if(!msg.account&&previousName&&previousName!==msg.name){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(previousName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),oldValue=localStorage.getItem(oldKey);if(oldValue&&!localStorage.getItem(newKey))localStorage.setItem(newKey,oldValue);}setUuid(msg.uuid??msg.id??'');setAccountProvider(msg.account?.provider??null);setLinkedProviders(msg.account?.linkedProviders??(msg.account?.provider?[msg.account.provider]:[])); sessionStorage.setItem('logos-token', msg.token); sessionStorage.setItem('logos-name', msg.name); if(!msg.account){localStorage.setItem('logos-guest-token',msg.token);localStorage.setItem('logos-guest-name',msg.name);}setName(msg.name); setAccount(msg.account?.username??null); setProfile({avatar:msg.avatar, rating:msg.rating, points:msg.points, coins:msg.coins??0}); setConnected(true); setStatus('서버 연결됨'); attempts = 0; }
+    if (msg.type === 'session') { if(localStorage.getItem('logos-account-token')&&!msg.account){localStorage.removeItem('logos-account-token');sessionStorage.removeItem('logos-entry');location.replace('/?intro');return;}const previousName=localStorage.getItem('logos-guest-name')||sessionStorage.getItem('logos-name');if(!msg.account&&previousName&&previousName!==msg.name){const oldKey='logos-hub-demo-v1:'+encodeURIComponent(previousName),newKey='logos-hub-demo-v1:'+encodeURIComponent(msg.name),oldValue=localStorage.getItem(oldKey);if(oldValue&&!localStorage.getItem(newKey))localStorage.setItem(newKey,oldValue);}sessionPlayerId=msg.uuid??msg.id??'';setUuid(sessionPlayerId);setAccountProvider(msg.account?.provider??null);setLinkedProviders(msg.account?.linkedProviders??(msg.account?.provider?[msg.account.provider]:[])); sessionStorage.setItem('logos-token', msg.token); sessionStorage.setItem('logos-name', msg.name); if(!msg.account){localStorage.setItem('logos-guest-token',msg.token);localStorage.setItem('logos-guest-name',msg.name);}setName(msg.name); setAccount(msg.account?.username??null); setProfile({avatar:msg.avatar, rating:msg.rating, points:msg.points, coins:msg.coins??0}); setConnected(true); setStatus('서버 연결됨'); attempts = 0;resendPendingFlight(sessionPlayerId,(type,data)=>ws.send(JSON.stringify({type,...data}))); }
     if (msg.type === 'auth') { if(msg.authToken){localStorage.setItem('logos-account-token',msg.authToken);setAccount(msg.username);setAuthMode(null);setAuthPassword('');setNotice('계정이 연결됐어요. 이제 레이팅이 저장됩니다.');}else{localStorage.removeItem('logos-account-token');sessionStorage.removeItem('logos-token');location.reload();} }
     if (msg.type === 'state') {
      const r = msg.room as RoomView, previous = roomRef.current;if(r.phase!=='battle'||(previous&&previous.matchId!==r.matchId)||r.judgment?.submissionId===pendingId.current){pendingId.current=null;pendingAt.current=0;setPending(false);} offset.current = r.serverNow - Date.now();
@@ -239,10 +256,11 @@ function App() {
      if (msg.type === 'home') { setProfile(old=>({...old, rating:msg.rating??old.rating, points:msg.points??old.points, coins:msg.coins??old.coins})); roomRef.current = null; setRoom(null); setSelected([]); setCorrect(null);setViewingHandId(null);setEmoteOpen(false); submission.current=null; setPending(false); if (msg.message) setError(msg.message); }
     if(msg.type==='profileUpdated')setProfile(old=>({...old,avatar:msg.avatar}));
     if (msg.type === 'roomList') setRooms(msg.rooms as RoomListing[]);
+    if (msg.type === 'leaguePlayers') setCommunity(old=>old?{...old,leaguePlayers:msg.players}:old);
     if (msg.type === 'robView') { setRobPreview(msg); setStealId(''); setStealSource('hand'); }
     if (msg.type === 'exchangeView') { setExchangePreview(msg); setWantedId(''); }
     if (msg.type === 'exchangeResponse') setNotice(`${msg.fromName} 님의 답장: ${msg.reason}`);
-    if (msg.type === 'error') { recalling.current=[];setError(msg.message);if(!msg.requestId||msg.requestId===pendingId.current){pendingId.current=null;submission.current=null;setPending(false); pendingAt.current = 0;} }
+    if (msg.type === 'error') { window.dispatchEvent(new Event('logos-study-error')); window.dispatchEvent(new CustomEvent('logos-iap-error',{detail:msg})); recalling.current=[];setError(msg.message);if(!msg.requestId||msg.requestId===pendingId.current){pendingId.current=null;submission.current=null;setPending(false); pendingAt.current = 0;} }
     if (msg.type === 'ack'&&msg.requestId===pendingId.current) { pendingId.current=null;setPending(false); pendingAt.current = 0; setError(''); }
    };
    ws.onclose = ev => { clearInterval(heartbeat);heartbeats.delete(heartbeat);if(socketRef.current!==ws)return;clearTimeout(resumeCheck);setConnected(false); setPending(false); pendingAt.current = 0; if (stopped) return; if (ev.code === 4001) { setStatus('다른 창에서 이 세션을 사용 중이에요. 이 창을 새로고침하면 복귀합니다.'); return; } attempts++; setStatus('연결 끊김 · 자동으로 복귀 중'); retry = setTimeout(connect, Math.min(1000 * 2 ** Math.min(attempts, 3), 8000)); };
@@ -298,16 +316,15 @@ function App() {
  const playerRanks=new Map((room?.players??[]).slice().sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).map((player,index)=>[player.id,index+1]));
  const hasScore=Boolean(room?.players.some(player=>player.score!==0));
  const renderCard = (c: Card, style?: CSSProperties) => <button key={c.id} style={style} data-card-id={c.id} data-kind={c.kind} data-variant={c.variant??''} title={CATALOG[c.kind].name+' '+(['get2','get3','rob','exchange','protect','nothing'].includes(c.kind)?CATALOG[c.kind].example:effectLabel(c)||'카드당 1점')} className={'game-card '+CATALOG[c.kind].tone+(dealt.arriving.has(c.id)?' card-arriving':'')+(drag.preview?.id===c.id?' drag-source':'')+(drag.holdingId===c.id?' drag-holding':'')+(inspectMode?' inspect-mode':'')} aria-label={CATALOG[c.kind].name+(inspectMode?' 카드 확대':' 카드 선택')} disabled={(!interactionEnabled&&!inspectMode)||dealt.arriving.has(c.id)} draggable={false} onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()} onPointerDown={e=>{if(!inspectMode)drag.start(e,c.id,['get2','get3','rob','exchange','protect','nothing'].includes(c.kind));}} onClick={()=>{if(inspectMode){queueAction('card_inspect',c.id);setInspectCard(c);return;}drag.click(()=>['get2','get3','rob','exchange','protect','nothing'].includes(c.kind)?playSpecial(c):add(c.id));}}><Illustration kind={c.kind} card={c}/><CardLabel card={c}/></button>;
- if(!cardLoad.ready||cardLoad.failed)return <main className="card-preload-screen card-fill-loading"><PixiLoading progress={cardLoad.percent}/><strong className="loading-percent" role="progressbar" aria-label="리소스 로딩" aria-valuemin={0} aria-valuemax={100} aria-valuenow={cardLoad.percent}>{cardLoad.percent}%</strong><p className="loading-caption" role="status">{cardLoad.failed?'리소스를 모두 불러오지 못했어요':'리소스 불러오는 중'}</p>{cardLoad.failed>0&&<button className="primary preload-retry" onClick={()=>location.reload()}>다시 불러오기</button>}</main>;
- if(!community&&!room)return <main className="card-preload-screen card-fill-loading"><PixiLoading progress={100}/><p className="loading-caption" role="status">내 홈 불러오는 중 · {status}</p></main>;
+
  return <div className="shell" style={{'--equipped-board':`url(${JSON.stringify(COSMETICS.find(c=>c.id===(community?.store.board??'board-classic'))?.image??'/brand-ui/game-back.png')})` } as CSSProperties} data-fullscreen={fullscreen} data-viewport-height={Math.min(innerHeight,visualViewport?.height??innerHeight)}>
   <button className="settings-trigger" aria-label="설정 열기" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(open=>!open)}><AtlasIcon icon="settings"/></button>
-  {settingsOpen&&<GameSettings inGame={Boolean(room)} nickname={name} socket={socketRef.current} canLink={!room&&connected} onSurrender={room?.phase==='battle'?()=>{if(send('surrender')){setSettingsOpen(false);setEmoteOpen(false);}}:undefined} canSurrender={connected} uuid={uuid} account={account} provider={accountProvider} providers={linkedProviders} volume={volume} onVolume={value=>{setVolume(value);applySfxLevel(value);tone();}} showExamples={showExamples} onShowExamples={value=>{setShowExamples(value);setExampleVoice(value);localStorage.setItem('logos-show-examples',value?'on':'off');localStorage.setItem('logos-example-voice',value?'on':'off');}} onClose={()=>setSettingsOpen(false)} onLogout={()=>{if(send('logout'))setSettingsOpen(false)}}/>}
+  {settingsOpen&&<GameSettings onCoupon={code=>send('redeemCoupon',{code})} inGame={Boolean(room)} nickname={name} socket={socketRef.current} canLink={!room&&connected} onSurrender={room?.phase==='battle'?()=>{if(send('surrender')){setSettingsOpen(false);setEmoteOpen(false);}}:undefined} canSurrender={connected} uuid={uuid} account={account} provider={accountProvider} providers={linkedProviders} volume={volume} onVolume={value=>{setVolume(value);applySfxLevel(value);tone();}} showExamples={showExamples} onShowExamples={value=>{setShowExamples(value);setExampleVoice(value);localStorage.setItem('logos-show-examples',value?'on':'off');localStorage.setItem('logos-example-voice',value?'on':'off');}} onClose={()=>setSettingsOpen(false)} onLogout={()=>{if(send('logout'))setSettingsOpen(false)}}/>}
   {!connected && <div className="connection-banner" role="status">{status}. 새로고침해도 같은 세션으로 복귀합니다.</div>}
   {error && <div className="toast error" role="alert">{error}<button aria-label="알림 닫기" onClick={() => setError('')}>×</button></div>}
   {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>×</button></div>}
   {!room&&<InviteNotice data={community} send={send}/>}
-  {(!room||room.phase==='lobby') && <GameHub adTicket={adTicket} nicknameResult={nicknameResult} communityId={uuid} rankings={rankings} community={community} storeResult={storeResult} name={name} account={account} profile={profile} rooms={rooms} connected={connected} aiSetting={normalizeAIDifficulty(profile.rating,aiSetting)} onDifficulty={value=>{setAiSetting(value);localStorage.setItem('logos-ai-difficulty',value)}} onQuick={()=>{tone();if(matchMedia('(pointer:coarse)').matches)void enterGameFullscreen(true);sessionStorage.setItem('logos-entry','guest');send('quick',{difficulty:normalizeAIDifficulty(profile.rating,aiSetting)});}} send={send} onSettings={()=>setSettingsOpen(true)} onLogin={()=>setAuthMode('login')} onRegister={()=>setAuthMode('register')} onLogout={()=>send('logout')}/>}
+  {(!room||room.phase==='lobby') && <GameHub adTicket={adTicket} nicknameResult={nicknameResult} communityId={uuid} rankings={rankings} community={community} miniGame={miniGame} flight={flight} storeResult={storeResult} name={name} account={account} profile={profile} rooms={rooms} connected={connected&&Boolean(community)} send={send} onSettings={()=>setSettingsOpen(true)} onLogin={()=>setAuthMode('login')} onRegister={()=>setAuthMode('register')} onLogout={()=>send('logout')}/>}
   {!room&&roomBrowserOpen&&<RoomBrowser rooms={rooms} connected={connected} onClose={()=>setRoomBrowserOpen(false)} send={send}/>}
   {room?.phase==='lobby'&&<RoomLobby community={community} room={room} connected={connected} send={send}/>}
   {authMode&&!room&&<div className="account-backdrop" onClick={()=>setAuthMode(null)}><form className="account-dialog" role="dialog" aria-label={authMode==='register'?'계정 만들기':'계정 로그인'} onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();send(authMode,{username:authName,password:authPassword});}}><h2>{authMode==='register'?'계정 만들기':'계정 로그인'}</h2><p>같은 계정으로 웹과 Unity 웹뷰에서 레이팅을 이어갑니다.</p><label htmlFor="account-name">아이디</label><input id="account-name" autoComplete="username" minLength={3} maxLength={16} value={authName} onChange={e=>setAuthName(e.target.value)} required/><label htmlFor="account-password">비밀번호</label><input id="account-password" type="password" autoComplete={authMode==='register'?'new-password':'current-password'} minLength={10} maxLength={128} value={authPassword} onChange={e=>setAuthPassword(e.target.value)} required/><div className="account-dialog-actions"><button type="button" onClick={()=>setAuthMode(null)}>취소</button><button className="primary" disabled={!connected} type="submit">{authMode==='register'?'만들고 연동':'로그인'}</button></div></form></div>}
@@ -331,14 +348,14 @@ function App() {
   {viewingPlayer&&<OpponentFieldPreview player={viewingPlayer} onClose={()=>{void exitGameFullscreen();setViewingHandId(null);}}/>}
   {drag.preview&&<div ref={drag.trashZone} className={`card-trash-zone ${drag.preview.toTrash?'trash-hover':''}`} role="region" aria-label="카드 보관하기"><span aria-hidden="true">▣</span><b>{drag.preview.toTrash?'놓으면 보관함으로 이동합니다':'여기에 놓아 카드 보관하기'}</b></div>}
   {room?.robNotices?.[0]&&<div className="special-backdrop rob-notice-backdrop"><section className="special-dialog rob-notice" role="dialog" aria-label="ROB 피해 알림"><h2>카드를 빼앗겼어요!</h2><div className="rob-notice-body"><Illustration kind={room.robNotices[0].card.kind} card={room.robNotices[0].card}/><div><div className="exchange-sender"><Avatar kind={room.robNotices[0].fromAvatar} profileId={room.robNotices[0].fromProfileId??room.players.find(x=>x.id===room.robNotices![0].fromId)?.profileId} frameId={room.robNotices[0].fromFrameId??room.players.find(x=>x.id===room.robNotices![0].fromId)?.frameId}/><b>{room.robNotices[0].fromName}</b></div><p>님이 내 {room.robNotices[0].source==='field'?'필드':room.robNotices[0].source==='storage'?'보관함':'손패'}의<br/><strong>{CATALOG[room.robNotices[0].card.kind].name}{effectLabel(room.robNotices[0].card)&&' · '+effectLabel(room.robNotices[0].card)}</strong> 카드를 가져갔어요.</p></div></div><div className="special-actions"><button className="primary" onClick={()=>send('robNoticeRead',{noticeId:room.robNotices![0].id})}>확인</button></div></section></div>}
-  {room?.phase==='battle'&&specialCard&&<div className="special-backdrop"><section className={`special-dialog ${specialCard.kind==='exchange'?'exchange-dialog':'rob-dialog'}`} role="dialog" aria-label={specialCard.kind==='rob'?'ROB 카드 선택':'EXCHANGE 교환 요청'}>
+  {room?.phase==='battle'&&specialCard&&<div className="special-backdrop" onClick={event=>{if(event.target===event.currentTarget)setSpecialCard(null)}}><section className={`special-dialog ${specialCard.kind==='exchange'?'exchange-dialog':'rob-dialog'}`} role="dialog" aria-label={specialCard.kind==='rob'?'ROB 카드 선택':'EXCHANGE 교환 요청'}>
    <h2>{specialCard.kind==='rob'?'ROB · 원하는 카드 1장 뺏기':'EXCHANGE · 교환 요청'}</h2>
    {specialCard.kind==='rob'&&<>{robPreview?.cardId===specialCard.id&&robPreview.matchId===room.matchId?<div className="rob-all-cards">{robPreview.players.map(player=><section className="rob-player-group" key={player.id}><div className="rob-player-heading"><Avatar kind={player.avatar} profileId={room.players.find(x=>x.id===player.id)?.profileId} frameId={room.players.find(x=>x.id===player.id)?.frameId}/><b>{player.name}</b><small>{player.protected?"보호중":`${player.cards.filter(canTransferCard).length}장`}</small></div><div className="rob-player-cards">{player.cards.filter(canTransferCard).map(card=><div className="rob-card-choice" key={card.id}><button className={stealId===card.id&&specialTarget===player.id?'selected':''} disabled={!player.connected} aria-label={`${player.name}의 ${card.source==='field'?'필드':card.source==='storage'?'보관함':'손패'} ${CATALOG[card.kind].name} 카드 뺏기`} onClick={()=>{setSpecialTarget(player.id);setStealId(card.id);setStealSource(card.source);}}><Illustration kind={card.kind} card={card}/></button></div>)}</div>{player.cards.filter(canTransferCard).length===0&&<span className={player.protected?"rob-protected":"rob-no-cards"}>{player.protected?"protect로 보호중!":"선택 가능한 카드 없음"}</span>}</section>)}{robPreview.players.every(p=>p.cards.filter(canTransferCard).length===0)&&<span className="rob-no-cards">뺏을 카드가 없어요.</span>}</div>:<div className="rob-loading">상대 카드를 확인하는 중…</div>}</>}
    {specialCard.kind==='exchange'&&<div className="exchange-picker"><div className="exchange-column"><h3>내 카드 선택하기</h3><div className="exchange-cards">{(me?playerCards(me,hand):hand).filter(c=>c.id!==specialCard.id&&canTransferCard(c)).map(c=><button key={c.id} className={specialOffer===c.id?'selected':''} data-exchange-card-id={c.id} aria-label={`내 ${CATALOG[c.kind].name} 카드 선택`} onClick={()=>setSpecialOffer(c.id)}><Illustration kind={c.kind} card={c}/></button>)}</div></div><div className="exchange-column"><h3>상대 카드 선택하기</h3>{exchangePreview?.cardId===specialCard.id&&exchangePreview.matchId===room.matchId?exchangePreview.players.map(p=><div className="exchange-player" key={p.id}><div className="exchange-player-name"><Avatar kind={p.avatar} profileId={room?.players.find(x=>x.id===p.id)?.profileId} frameId={room?.players.find(x=>x.id===p.id)?.frameId}/><b>{p.name}</b><small>{p.cards.length}장</small></div><div className="exchange-cards">{p.cards.filter(canTransferCard).map(c=><button key={c.id} className={wantedId===c.id&&specialTarget===p.id?'selected':''} data-exchange-card-id={c.id} aria-label={`${p.name}의 ${CATALOG[c.kind].name} 카드 선택`} onClick={()=>{setSpecialTarget(p.id);setWantedId(c.id);}}><Illustration kind={c.kind} card={c}/></button>)}</div></div>):<div className="rob-loading">다른 플레이어의 카드를 확인하는 중…</div>}</div></div>}
    <div className="special-selection-summary" aria-live="polite">{specialTarget?`${room.players.find(p=>p.id===specialTarget)?.name??"상대"} · ${CATALOG[(specialCard.kind==="rob"?robTarget?.cards.find(c=>c.id===stealId):exchangePreview?.players.find(p=>p.id===specialTarget)?.cards.find(c=>c.id===wantedId))?.kind??"pronoun"].name}${specialCard.kind==="exchange"?(specialOffer?` · 내 ${CATALOG[(me?playerCards(me,hand):hand).find(c=>c.id===specialOffer)?.kind??"pronoun"].name}와 교환`:" · 내 카드도 선택해 주세요"):" · 선택 완료"}`:specialCard.kind==="rob"?"상대별 목록에서 뺏을 카드 한 장을 선택하세요. PROTECT 보유 상대는 보호중으로 표시됩니다.":"내가 줄 카드와 상대에게 받을 카드를 각각 선택하세요."}</div><div className="special-actions"><button onClick={()=>setSpecialCard(null)}>취소</button><button className="primary" disabled={!specialTarget||(specialCard.kind==='exchange'&&(!specialOffer||!wantedId||exchangePreview?.cardId!==specialCard.id))||(specialCard.kind==='rob'&&(!stealId||robPreview?.cardId!==specialCard.id||!robTarget?.connected))} onClick={()=>{send('special',{cardId:specialCard.id,targetId:specialTarget,offerId:specialOffer,wantedId,targetHandVersion:specialCard.kind==='exchange'?exchangePreview?.players.find(p=>p.id===specialTarget)?.handVersion:robTarget?.handVersion,stealId,stealSource,targetFieldVersion:specialCard.kind==='exchange'?exchangePreview?.players.find(p=>p.id===specialTarget)?.fieldVersion:robTarget?.fieldVersion,targetStorageVersion:specialCard.kind==='rob'?robTarget?.storageVersion:undefined,handVersion:room.handVersion,requestId:crypto.randomUUID()});setSpecialCard(null);setRobPreview(null);setExchangePreview(null);}}>{specialCard.kind==='rob'?'사용하기':'교환 요청 보내기'}</button></div>
   </section></div>}
   {room?.phase==='battle'&&room.exchange?.toId===room.you&&<div className="special-backdrop"><section className="special-dialog" role="dialog" aria-label="교환 요청 수락 또는 거절"><h2>카드 교환 요청</h2>{room.players.filter(p=>p.id===room.exchange?.fromId).map(p=><div className="exchange-sender" key={p.id}><Avatar kind={p.avatar} profileId={room?.players.find(x=>x.id===p.id)?.profileId} frameId={room?.players.find(x=>x.id===p.id)?.frameId}/><b>{p.name}</b><span>님이 교환을 요청했어요.</span></div>)}<div className="exchange-pair"><div><small>받을 카드</small>{room.exchange.offer&&<Illustration kind={room.exchange.offer.kind} card={room.exchange.offer}/>}</div><div><small>줄 카드</small>{room.exchange.wanted&&<Illustration kind={room.exchange.wanted.kind} card={room.exchange.wanted}/>}</div></div><p>선택된 카드로 교환할까요? · {Math.max(0,Math.ceil((room.exchange.expiresAt-now)/1000))}초</p><div className="special-actions"><button className="primary" disabled={!room.exchange.offer||!room.exchange.wanted} onClick={()=>send('exchangeReply',{exchangeId:room.exchange?.id,accept:true})}>교환 수락</button></div><div className="exchange-quick-replies" aria-label="교환 거절 빠른 답장"><small>거절 답장 보내기</small>{EXCHANGE_REPLIES.map(reason=><button key={reason} onClick={()=>send('exchangeReply',{exchangeId:room.exchange?.id,accept:false,reason})}>{reason}</button>)}</div></section></div>}
-  {inspectCard&&<div className="card-inspect-backdrop" onClick={()=>setInspectCard(null)}><section className="card-inspect-dialog" role="dialog" aria-label="카드 확대 보기" onClick={e=>e.stopPropagation()}><button className="card-inspect-close" aria-label="카드 확대 닫기" onClick={()=>setInspectCard(null)}>×</button><Illustration kind={inspectCard.kind} card={inspectCard}/></section></div>}
+  {inspectCard&&<div className="card-inspect-backdrop" onClick={()=>setInspectCard(null)}><section className="card-inspect-dialog" role="dialog" aria-label="카드 확대 보기" onClick={e=>e.stopPropagation()}><Illustration kind={inspectCard.kind} card={inspectCard}/></section></div>}
   {room?.phase === 'result' && me && <PersonalResult key={room.matchId} player={me} room={room} connected={connected} retry={()=>send('retryMatch')} home={()=>send('leave')}><ResultFriends room={room} data={community} send={send}/></PersonalResult>}
   {room?.phase==='battle'&&room.decision && (room.decision.playerId!==room.you||!scoreProgress.running) && <GoDecision key={room.decision.id} room={room} now={now} connected={connected} onChoice={choice=>send('choice',{decisionId:room.decision?.id,choice})}/>}
  </div>;

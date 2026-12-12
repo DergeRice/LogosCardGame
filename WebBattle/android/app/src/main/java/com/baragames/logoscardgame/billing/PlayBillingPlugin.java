@@ -60,14 +60,21 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
 
     @PluginMethod public void purchase(PluginCall call) {
         String productId = call.getString("productId", ""); if (productId.isEmpty()) { call.reject("상품 ID가 필요해요."); return; }
+        String accountHash = call.getString("accountHash", "");
+        if (!accountHash.matches("[0-9a-f]{64}")) { call.reject("로그인 계정 정보가 필요해요.", "ACCOUNT_REQUIRED"); return; }
+        if (!purchaseCalls.isEmpty()) { call.reject("다른 결제가 진행 중이에요.", "PURCHASE_BUSY"); return; }
         connected(() -> query(Collections.singletonList(productId), details -> {
             if (details.isEmpty()) { call.reject("Google Play 상품을 찾지 못했어요.", "PRODUCT_NOT_FOUND"); return; }
-            ProductDetails detail = details.get(0); ProductDetails.OneTimePurchaseOfferDetails offer = detail.getOneTimePurchaseOfferDetails();
+            ProductDetails detail = details.get(0); ProductDetails.OneTimePurchaseOfferDetails offer = null;
+            List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();
+            if (offers != null) for (ProductDetails.OneTimePurchaseOfferDetails candidate : offers) {
+                if ("standard".equals(candidate.getPurchaseOptionId())) { offer = candidate; break; }
+            }
             if (offer == null) { call.reject("일회성 상품 정보가 없어요.", "PRODUCT_NOT_READY"); return; }
             BillingFlowParams.ProductDetailsParams item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(detail).setOfferToken(offer.getOfferToken()).build();
             purchaseCalls.put(productId, call); Activity activity = getActivity();
             if (activity == null) { purchaseCalls.remove(productId); call.reject("결제 화면을 열 수 없어요."); return; }
-            BillingResult result = billing.launchBillingFlow(activity, BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(item)).build());
+            BillingResult result = billing.launchBillingFlow(activity, BillingFlowParams.newBuilder().setObfuscatedAccountId(accountHash).setProductDetailsParamsList(Collections.singletonList(item)).build());
             if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) { purchaseCalls.remove(productId); call.reject("결제를 시작하지 못했어요.", "PURCHASE_START_FAILED"); }
         }, call), call);
     }
@@ -90,10 +97,15 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
     }
 
     @Override public void onPurchasesUpdated(@NonNull BillingResult result, List<Purchase> purchases) {
-        if (result.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) return;
-        if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || purchases == null) return;
+        if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || purchases == null) {
+            String message = result.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED ? "구매를 취소했어요." : "Google Play 구매를 완료하지 못했어요.";
+            for (PluginCall call : purchaseCalls.values()) call.reject(message, "PURCHASE_NOT_COMPLETED");
+            purchaseCalls.clear();
+            return;
+        }
         for (Purchase purchase : purchases) for (String productId : purchase.getProducts()) {
             PluginCall call = purchaseCalls.remove(productId); if (call == null) continue;
+            if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) { call.reject("구매 승인 대기 중이에요. 승인 후 구매 내역을 다시 확인해 주세요.", "PURCHASE_PENDING"); continue; }
             JSObject data = new JSObject(); data.put("productId", productId); data.put("purchaseToken", purchase.getPurchaseToken()); data.put("orderId", purchase.getOrderId()); call.resolve(data);
         }
     }

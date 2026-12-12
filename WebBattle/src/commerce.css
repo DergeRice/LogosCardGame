@@ -1,0 +1,176 @@
+:root,body,#root{color-scheme:only light!important}
+
+.entry-preload{box-sizing:border-box;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#fffc;color:#213e34;font-variant-numeric:tabular-nums}
+.entry-preload progress{display:block;width:100%;min-width:0;accent-color:#3f7358}
+.entry-preload button{grid-column:1/-1}
+.session-quick{display:flex;align-items:center;border-radius:16px;background:#fff9;max-width:100%}
+.session-quick .hub-quick{flex:1}.session-quick>button:last-child{min-width:44px;padding:8px}.session-quick svg{width:24px;height:24px}
+.overlaid-hub{position:fixed;inset:0;display:grid;place-items:center;z-index:900;background:#17312688;padding:12px}
+.ranking-backdrop.overlaid-hub{inset:auto;left:var(--game-left,0px);top:var(--game-top,0px);width:var(--game-width,100vw);height:var(--game-height,100dvh);box-sizing:border-box;padding:20px}
+.ranking-backdrop>.hub-ranking{box-sizing:border-box;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:6px;width:min(660px,100%);min-width:0;height:min(620px,100%);max-height:100%;overflow:hidden;background:#fffdf6;color:#24463c;border-radius:16px;padding:10px}
+.ranking-backdrop .hub-page-heading{margin:0;gap:4px}
+.ranking-backdrop .hub-page-heading h1{font-size:15px;margin:0}
+.ranking-backdrop .hub-season-countdown{font-size:10px}
+.ranking-backdrop .hub-league-switch{margin:0;gap:12px}
+.ranking-backdrop .hub-league-switch>div{display:flex;align-items:center;gap:6px}
+.ranking-backdrop .hub-league-switch .quick-league-icon{width:56px;height:56px}
+.ranking-backdrop .hub-league-switch h2{font-size:13px;margin:0}
+.ranking-backdrop .hub-league-switch small{font-size:10px}
+.ranking-backdrop .hub-league-switch>button{min-width:30px;padding:2px 6px;font-size:18px;line-height:1}
+.ranking-backdrop .hub-ranking-list{margin:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.ranking-backdrop .hub-ranking-list>div{gap:6px;padding:4px 6px}
+.ranking-backdrop .hub-ranking-list .character-avatar{--profile-size:24px}
+.ranking-backdrop .hub-ranking-list .hub-rank-position{width:14px}
+.store-zones{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.store-zones button,.store-zones a,.commerce-products button,.overlaid-hub button{border-radius:10px;padding:8px 12px;background:#e6efe3;color:#24463c;border:1px solid #acbeaa}
+.store-zones button[aria-pressed=true]{background:#315c46;color:white}
+.commerce-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.commerce-products article{padding:12px;background:#fffdf5;border:1px solid #c4d4bd;border-radius:14px}
+.commerce-products small{display:block}
+.membership-products{max-width:980px;margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+.membership-products article{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center;padding:10px}
+.membership-art{width:100%;aspect-ratio:1.33;object-fit:contain;display:block}
+.membership-benefits{display:grid;gap:4px;align-content:start;flex:1;color:#24463c}
+.membership-benefits strong{display:flex;align-items:center;justify-content:center;gap:4px;font-size:clamp(12px,2.2vw,16px)}
+.membership-benefits strong img{width:18px;height:21px;object-fit:contain}
+.membership-benefits small{font-size:11px}
+.membership-products article>button{font-weight:800;font-size:16px}
+.membership-products article>button:disabled{opacity:1;background:#eef1e6;color:#465e50}
+@media(max-width:600px){.membership-products{grid-template-columns:minmax(0,1fr);max-width:360px}}
+
+.ticket-pack-grid button{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.ticket-pack-grid .currency-icon{width:14px!important;height:14px!important;max-width:14px;flex-basis:14px}
+.physical-card-shop{width:min(880px,100%);padding:12px 16px}
+.physical-card-shop .physical-card-banner{display:block;clear:both;width:100%;max-height:calc(var(--game-height,100dvh) * .62);object-fit:contain;margin:0 auto}
+.physical-card-shop .store-zones{justify-content:center;margin-bottom:0}
+.hub-shop [hidden]{display:none!important}.room-ticket-rule{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.daily-quest button{grid-column:1/-1;justify-self:start}
+.login-landing .landing-cta-preloading{opacity:1;animation:none;width:min(100%,520px);max-width:100%;min-width:0}
+@media(orientation:landscape) and (max-height:650px){.login-landing .landing-cta-preloading{flex:1 1 0;max-width:480px}}
+
+/* Home controls frame the character without covering the speech bubble. */
+.game-hub[data-hub-tab=home] .hub-hero{position:relative}
+.hub-home-top-actions{display:flex;justify-content:space-between;align-items:center;width:100%;z-index:3;flex:none}
+.game-hub .hub-home-top-actions>button,.game-hub .hub-play-side>button{
+ background:#edf1df;color:#304c45;border-radius:12px;padding:5px 12px;font-weight:800
+}
+.game-hub[data-hub-tab=home] .hub-play{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;justify-items:stretch;gap:12px;width:min(440px,100%);margin-inline:auto
+}
+.session-quick{width:100%;min-width:0;background:#315c46;overflow:hidden}
+.game-hub .session-quick>.hub-quick{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;width:100%;
+ background:none;box-shadow:none;border:0;color:white;padding:8px 5px
+}
+.session-quick .hub-quick span{min-width:0}
+.quick-league-icon{display:block;width:clamp(46px,10vw,68px);height:clamp(30px,7vw,52px);flex:none;object-fit:contain}
+@media(orientation:landscape) and (max-height:540px){.quick-league-icon{width:44px;height:44px}}
+@media(max-width:370px){.game-hub .session-quick>.hub-quick{padding-inline:4px!important}}
+.session-quick .hub-quick small{display:block;color:#dcebd7;line-height:1.25}
+.game-hub .session-quick>button:last-child{background:#fffdf0;align-self:stretch;border-radius:0;min-width:38px}
+.hub-play-side{position:relative;display:grid;gap:5px;padding-top:0}
+.game-hub .hub-play-side>button{white-space:nowrap;font-size:11px;min-height:27px;padding:3px 9px}
+@media(orientation:portrait){
+ .game-hub[data-hub-tab=home] .hub-character-stage{margin:6px auto 32px}
+ .game-hub[data-hub-tab=home] .hub-play{padding:9px 12px}
+}
+.shop-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:6px 0 12px;padding:4px;background:#e9eee1;border-radius:14px}
+.game-hub .shop-tabs>button{color:#365648;border-radius:10px;min-height:38px;padding:4px 0;white-space:nowrap;font-size:clamp(11px,3.4vw,15px)}
+.game-hub .shop-tabs>button[aria-selected=true]{background:#365f49;color:white}
+.game-hub .hub-membership-shop{
+ position:relative;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size;
+ --physical-banner-max-height:clamp(79.2px,23.4dvh,172.8px);
+ --physical-banner-width:min(90cqw,clamp(225px,48.6cqw,396px),calc(var(--physical-banner-max-height) * 1440 / 812));
+ --physical-banner-height:calc(var(--physical-banner-width) * 812 / 1440)
+}
+.hub-membership-shop #shop-products{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.hub-membership-shop .membership-products{padding-bottom:calc(var(--physical-banner-height) + 12px)}
+.hub-membership-shop .shop-tabs{flex:none}
+.game-hub .hub-membership-shop .shop-physical-banner{
+ position:absolute;z-index:1;right:12px;bottom:12px;
+ appearance:none;display:block;width:var(--physical-banner-width);
+ min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent
+}
+.shop-physical-banner img{display:block;width:100%;height:var(--physical-banner-height);object-fit:contain;object-position:right center}
+
+.game-hub[data-hub-tab=home][data-compact=false] .hub-home{grid-template-columns:minmax(0,1fr)}
+.game-hub[data-hub-tab=home][data-compact] .hub-hero{width:100%;max-width:none;margin-inline:auto;padding-inline:0}
+
+.game-hub[data-hub-tab=home] .hub-home{grid-template-rows:minmax(0,1fr)}
+.game-hub[data-hub-tab=home] .hub-hero{box-sizing:border-box}
+.game-hub .hub-home-top-actions{align-items:flex-start;gap:6px}
+.game-hub .hub-home-top-actions>.hub-ranking-trigger{display:grid;place-items:center;width:36px;height:36px;padding:5px;border-radius:12px}
+.hub-ranking-trigger>.game-control-icon{width:24px;height:24px}
+
+.inline-quests{box-sizing:border-box;width:min(230px,78%);padding:5px;border-radius:12px;background:#2b31338c;color:#fff}
+.game-hub .inline-quests h2{margin:0;font-size:12px}
+.inline-quest-list{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;max-height:min(170px,calc(var(--game-height,100dvh) * .28));overflow:auto;overscroll-behavior:contain}
+.inline-quest-list[hidden]{display:none}
+.inline-quests .daily-quest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;align-items:center;padding:4px 5px;border:1px solid #ffffff40;border-radius:7px;background:#ffffff15;font-size:10px;line-height:1.2}
+.inline-quests .daily-quest b{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere}
+.quest-progress{grid-column:1;grid-row:2;min-width:0;display:flex;align-items:center;gap:4px}
+.inline-quests .quest-progress progress{width:38px;max-width:55%;min-width:0;height:6px;accent-color:#9ddcd0}
+.inline-quests .quest-progress span{font-size:9px;white-space:nowrap}
+.inline-quests .quest-reward{grid-column:2;grid-row:1/3;display:grid;justify-items:center;gap:2px;min-width:43px;font-size:9px;font-weight:800;white-space:nowrap}
+.game-hub .inline-quests .quest-reward button{grid-column:1;grid-row:2;justify-self:stretch;min-height:17px;padding:1px 4px;border-radius:5px;background:#fff0af;color:#253d30;font:inherit}
+.game-hub .inline-quests .quest-reward button:disabled{background:#ffffff29;color:#fff}
+.inline-quests .quest-reward .currency-coin{width:13px!important;height:13px!important;max-width:13px;flex-basis:13px}
+.inline-quests .quest-ticket{width:14px;height:17px;object-fit:contain}
+.settings-coupon{display:grid;gap:4px}.settings-coupon div{display:flex;gap:5px}.settings-coupon input{flex:1;min-width:0}
+.game-hub[data-hub-tab=home] .hub-character-stage{clip-path:inset(0 0 -32px)}
+.game-hub[data-hub-tab=home] .hub-character-stage>.home-character-speech{top:2px}
+@media(orientation:portrait) and (max-width:750px){
+ .game-hub[data-hub-tab=home] .hub-character-stage>.home-character-speech{top:max(57px,calc(var(--home-head-y,160px) - 18px))}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .game-hub[data-hub-tab=home][data-compact] .hub-hero{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,37%);grid-template-rows:auto minmax(0,1fr);gap:5px 8px;padding:4px 0 2px;align-items:start}
+ .game-hub .hub-home-top-actions{display:contents}
+ .inline-quests{grid-column:1;grid-row:1/3;width:100%;max-width:210px}
+ .inline-quest-list{max-height:min(170px,max(55px,calc(var(--game-height,100dvh) - 134px)))}
+ .game-hub .hub-home-top-actions>button{grid-column:3;grid-row:1;justify-self:end}
+ .game-hub[data-hub-tab=home][data-compact] .hub-character-stage{grid-column:2;grid-row:1/3;width:100%;height:100%;margin:0;clip-path:inset(0)}
+ .game-hub[data-hub-tab=home] .hub-character-stage>.home-character-speech{top:8px}
+ .game-hub[data-hub-tab=home][data-compact] .hub-play{grid-column:3;grid-row:2;width:100%;max-width:100%;min-width:0;margin:0;align-self:center}
+}
+
+.hub-wallet>.hub-mail-button{position:relative}
+.hub-wallet .hub-mail-badge{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;
+ min-width:16px;height:16px;padding-inline:2px;border-radius:20px;background:#365f49;color:white;font-size:10px}
+
+.game-hub .quest-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:3px;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left}
+.quest-toggle small{color:#fff0af;font-size:10px}
+
+.game-hub .session-quick>.hub-quick>span{display:grid;gap:2px;text-align:center;word-break:keep-all}
+.match-tier-dialog{box-sizing:border-box;width:min(440px,calc(100% - 20px));padding:14px}
+.match-tier-dialog h2{margin:0 0 10px}
+.match-tier-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.overlaid-hub .match-tier-grid button{position:relative;display:block;min-width:0;padding:0;overflow:hidden;border:2px solid transparent;border-radius:12px;background:#122a3c;color:#fff}
+.overlaid-hub .match-tier-grid button[aria-pressed=true]{border-color:#48a35a;box-shadow:0 0 0 1px #48a35a}
+.match-tier-banner{display:block;width:100%;aspect-ratio:2.9;object-fit:cover;object-position:top}
+.match-tier-reward{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 2px;background:#122a3c;color:#fff;font-size:clamp(8px,1.8vw,12px);white-space:nowrap}
+.match-tier-grid .currency-icon{width:12px!important;height:12px!important;max-width:12px;flex-basis:12px}
+@media(max-width:420px){.match-tier-currency{display:none}.match-tier-reward{gap:2px}}
+
+.inline-quests .quest-reward-amount{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;gap:3px}
+.hub-ticket-wallet{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:12px;background:#fffdf1e8;color:#24463c;white-space:nowrap;font-size:10px}
+.hub-ticket-wallet>span{display:flex;align-items:center;gap:2px}
+.hub-ticket-wallet img{display:block;width:16px;height:21px;object-fit:contain}
+.game-hub[data-hub-tab=home] .hub-top{gap:5px}
+.game-hub[data-hub-tab=home] .hub-identity{min-width:0;overflow:hidden}
+.game-hub[data-hub-tab=home] .hub-identity>span:last-child{min-width:0}
+.game-hub[data-hub-tab=home] .hub-identity b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){
+ .hub-ticket-wallet{gap:4px;padding:3px 5px}
+ .hub-ticket-wallet>span{flex-direction:column;gap:0}
+ .hub-ticket-wallet img{height:15px}
+ .game-hub[data-hub-tab=home] .hub-wallet{gap:4px}
+ .game-hub[data-hub-tab=shop] .hub-wallet{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+ .game-hub[data-hub-tab=shop] .hub-identity{min-width:60px}
+}
+@media not all and (orientation:landscape) and (max-height:540px){
+ .game-hub[data-hub-tab=home] .hub-home-top-actions{height:clamp(98px,24dvh,180px);min-height:0}
+ .game-hub[data-hub-tab=home] .inline-quests{max-height:100%;display:flex;flex-direction:column}
+ .game-hub[data-hub-tab=home] .inline-quest-list{min-height:0}
+}
+.match-tier-dialog h2{margin-bottom:4px}
+.match-tier-note{margin:0 0 10px;font-size:11px}

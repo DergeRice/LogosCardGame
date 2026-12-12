@@ -18,10 +18,11 @@ namespace Logos.Native
         [DllImport("__Internal")] private static extern void LogosIosAppleSignIn(string nonce, string requestId, string receiver);
 #endif
         [Serializable] public sealed class Settings { public string gameUrl, levelPlayAppKey, rewardedAdUnitId, iosLevelPlayAppKey, iosRewardedAdUnitId, rewardedPlacement; public bool commerceEnabled; public bool childDirectedTreatment = true; }
-        [Serializable] private sealed class Request { public string id, method, productId, accountHash, transactionId, box, rewardTicket, clientId, nonce; }
+        [Serializable] private sealed class Request { public string id, method, productId, accountHash, accountId, transactionId, box, rewardTicket, clientId, nonce; }
         [Serializable] private sealed class Purchase { public bool success; public string productId, purchaseToken, receipt, transactionId, error; }
         [Serializable] private sealed class ProductPrice { public string id, price; }
-        [Serializable] private sealed class Reply { public string id, type = "logos-native-result", error, status, productId, purchaseToken, receipt, signedTransaction, transactionId, box, credential; public ProductPrice[] products; public bool success, rewarded, purchaseEnabled, adReady; }
+        [Serializable] private sealed class PendingTransaction { public string transactionId, productId; }
+        [Serializable] private sealed class Reply { public string id, type = "logos-native-result", error, status, productId, purchaseToken, receipt, signedTransaction, transactionId, box, credential; public ProductPrice[] products; public PendingTransaction[] transactions; public bool success, rewarded, purchaseEnabled, adReady, pending; }
         private readonly ConcurrentQueue<Action> dispatch = new ConcurrentQueue<Action>();
         private Settings settings;
         private string rewardedUnit;
@@ -84,7 +85,7 @@ namespace Logos.Native
 #else
                 "android"+
 #endif
-                "',request:function(method,args){var id=crypto.randomUUID();return new Promise(function(resolve,reject){var timeout=method==='rewarded'?600000:(method==='purchase'||method==='googleSignIn')?300000:30000;var timer=setTimeout(function(){pending.delete(id);reject(new Error('Native request timed out'));},timeout);pending.set(id,{resolve:resolve,reject:reject,timer:timer});var payload=JSON.stringify(Object.assign({},args||{},{id:id,method:method}));if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.logosNative)window.webkit.messageHandlers.logosNative.postMessage(payload);else prompt('LOGOS_NATIVE',payload);});}};window.addEventListener('logos-native-result',function(e){var r=e.detail,p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);r.success?p.resolve(r):p.reject(new Error(r.error||'Native request failed'));});window.dispatchEvent(new Event('logos-native-ready'));})();";
+                "',request:function(method,args){var id=crypto.randomUUID();return new Promise(function(resolve,reject){var timeout=method==='rewarded'?600000:(method==='purchase'||method==='storeKitPurchase'||method==='googleSignIn')?300000:30000;var timer=setTimeout(function(){pending.delete(id);reject(new Error('Native request timed out'));},timeout);pending.set(id,{resolve:resolve,reject:reject,timer:timer,method:method});var payload=JSON.stringify(Object.assign({},args||{},{id:id,method:method}));if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.logosNative)window.webkit.messageHandlers.logosNative.postMessage(payload);else prompt('LOGOS_NATIVE',payload);});}};window.addEventListener('logos-native-result',function(e){var r=e.detail,p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);if(p.method==='storeKitProducts'&&r.products)r.prices=Object.fromEntries(r.products.map(function(x){return [x.id,x.price]}));r.success?p.resolve(r):p.reject(new Error(r.error||'Native request failed'));});window.dispatchEvent(new Event('logos-native-ready'));})();";
             Evaluate(bootstrap);
         }
         // Called on Unity's main thread by UnitySendMessage.
@@ -97,11 +98,20 @@ namespace Logos.Native
                 && iosPurchases != null && iosPurchases.Ready
 #endif
                 , adReady=rewarded != null }); return; }
-            if (request.method == "products") {
+            if (request.method == "products" || request.method == "storeKitProducts") {
 #if UNITY_IOS && !UNITY_EDITOR
                 Send(new Reply { id=request.id, success=true, products=System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(iosPurchases.Products, p=>new ProductPrice { id=p.id, price=p.price })) });
 #else
                 Fail(request,"iOS 상품 조회가 아니에요.");
+#endif
+                return;
+            }
+            if (request.method == "storeKitUnfinished") {
+#if UNITY_IOS && !UNITY_EDITOR
+                if (!Guid.TryParse(request.accountId, out _)) { Fail(request,"게임 계정 정보가 올바르지 않아요."); return; }
+                Send(new Reply { id=request.id, success=true, transactions=System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(iosPurchases.Pending, p=>new PendingTransaction { transactionId=p.id, productId=p.productId })) });
+#else
+                Fail(request,"iPhone 구매 복구가 아니에요.");
 #endif
                 return;
             }
@@ -111,9 +121,9 @@ namespace Logos.Native
 #endif
                 Send(new Reply { id=request.id, success=true }); return;
             }
-            if (request.method == "confirmPurchase") {
+            if (request.method == "confirmPurchase" || request.method == "storeKitFinish") {
 #if UNITY_IOS && !UNITY_EDITOR
-                if (!string.IsNullOrEmpty(request.transactionId) && iosPurchases.Confirm(request.transactionId)) Send(new Reply { id=request.id, success=true });
+                if ((request.method != "storeKitFinish" || Guid.TryParse(request.accountId, out _)) && !string.IsNullOrEmpty(request.transactionId) && iosPurchases.Confirm(request.transactionId)) Send(new Reply { id=request.id, success=true });
                 else Fail(request,"미완료 Apple 주문을 찾지 못했어요.");
 #else
                 Fail(request,"Apple 주문이 아니에요.");
@@ -139,12 +149,20 @@ namespace Logos.Native
 #endif
                 return;
             }
+            if (request.method == "storeKitPurchase") {
+#if UNITY_IOS && !UNITY_EDITOR
+                if (!ValidProduct(request.productId) || !iosPurchases.BuyStoreKit(request.id,request.productId,request.accountId)) Fail(request,"App Store 상품을 준비하지 못했거나 구매가 진행 중이에요.");
+#else
+                Fail(request,"iPhone 구매가 아니에요.");
+#endif
+                return;
+            }
             if (request.method == "purchase") { if (settings.commerceEnabled) Buy(request); else Fail(request, "결제 서버 설정이 아직 완료되지 않았어요."); return; }
             if (request.method == "rewarded") { ShowAd(request); return; }
             // Consumption is performed server-side after verified durable credit. No client confirm endpoint.
             Fail(request, "지원하지 않는 앱 요청이에요.");
         }
-        private static bool ValidProduct(string product) => product == "diamonds_100" || product == "diamonds_300" || product == "diamonds_1000" || product == "diamonds_3000";
+        private static bool ValidProduct(string product) => product == "diamonds_100" || product == "diamonds_300" || product == "diamonds_1000" || product == "diamonds_3000" || product == "membership_naro" || product == "membership_dudu" || product == "membership_corish";
         private void Buy(Request request) {
             if (!ValidProduct(request.productId) || string.IsNullOrEmpty(request.accountHash) || request.accountHash.Length != 64 || activePurchase != null) { Fail(request, "상품이나 로그인 정보가 잘못됐거나 다른 결제가 진행 중이에요."); return; }
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -163,7 +181,7 @@ namespace Logos.Native
                 var reply = new Reply { id=id, success=true, productId=productId, transactionId=transactionId, signedTransaction=detail };
                 if (!string.IsNullOrEmpty(id)) Send(reply);
                 else Evaluate("window.dispatchEvent(new CustomEvent('logos-native-pending-purchase',{detail:"+JsonUtility.ToJson(reply)+"}));");
-            } else if (!string.IsNullOrEmpty(id) && status == "deferred") Send(new Reply { id=id, success=true, status="deferred" });
+            } else if (!string.IsNullOrEmpty(id) && status == "deferred") Send(new Reply { id=id, success=true, status="deferred", pending=true });
             else if (!string.IsNullOrEmpty(id)) Fail(new Request { id=id }, detail);
         }
 #endif
