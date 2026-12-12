@@ -2,6 +2,7 @@
 #import <WebKit/WebKit.h>
 #import <AuthenticationServices/AuthenticationServices.h>
 #import <GoogleSignIn/GoogleSignIn.h>
+#import "UnityFramework-Swift.h"
 
 extern UIViewController *UnityGetGLViewController(void);
 static NSString *const BattleHost = @"logos-card-battle.netlify.app";
@@ -11,6 +12,7 @@ static NSString *const BattleHost = @"logos-card-battle.netlify.app";
 @property(nonatomic,strong) ASAuthorizationController *apple;
 @property(nonatomic,copy) NSString *requestId;
 @property(nonatomic) BOOL closed;
+@property(nonatomic,strong) LogosStoreKit *storeKit;
 - (void)close;
 @end
 
@@ -25,10 +27,10 @@ static LogosBattleWebView *battle;
     [config.userContentController addScriptMessageHandler:self name:@"logosBattle"];
     NSString *bridge = @"(()=>{if(location.origin!=='https://logos-card-battle.netlify.app')return;"
         "const requests=new Map();let serial=0;"
-        "window.__logosIosComplete=({id,credential,error})=>{const p=requests.get(id);if(!p)return;"
-        "requests.delete(id);clearTimeout(p.timer);error?p.reject(new Error(error)):p.resolve({credential});};"
+        "window.__logosIosComplete=({id,error,...data})=>{const p=requests.get(id);if(!p)return;"
+        "requests.delete(id);clearTimeout(p.timer);error?p.reject(new Error(error)):p.resolve(data);};"
         "window.LogosNative={platform:'ios',request(method,args={}){return new Promise((resolve,reject)=>{"
-        "const id=String(++serial);const timer=setTimeout(()=>{requests.delete(id);reject(new Error('로그인 시간이 만료됐어요.'));},300000);"
+        "const id=String(++serial);const timer=setTimeout(()=>{requests.delete(id);reject(new Error('요청 시간이 만료됐어요.'));},300000);"
         "requests.set(id,{resolve,reject,timer});window.webkit.messageHandlers.logosBattle.postMessage({id,method,args});});}};})();";
     [config.userContentController addUserScript:[[WKUserScript alloc] initWithSource:bridge injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
     self.web = [[WKWebView alloc] initWithFrame:CGRectZero configuration:config];
@@ -60,8 +62,12 @@ static LogosBattleWebView *battle;
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 - (void)reply:(NSString *)idValue token:(NSString *)token error:(NSString *)error {
-    if (self.closed) return;
-    NSDictionary *message = @{@"id":idValue, @"credential":token ?: @"", @"error":error ?: @""};
+    [self reply:idValue data:@{@"credential":token ?: @"", @"error":error ?: @""}];
+}
+- (void)reply:(NSString *)idValue data:(NSDictionary *)payload {
+    if (self.closed || !idValue) return;
+    NSMutableDictionary *message = [payload mutableCopy];
+    message[@"id"] = idValue;
     NSData *data = [NSJSONSerialization dataWithJSONObject:message options:0 error:nil];
     NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
     [self.web evaluateJavaScript:[NSString stringWithFormat:@"window.__logosIosComplete(%@)",json] completionHandler:nil];
@@ -74,6 +80,12 @@ static LogosBattleWebView *battle;
     NSString *idValue = body[@"id"], *method = body[@"method"];
     NSDictionary *args = body[@"args"];
     if (![idValue isKindOfClass:NSString.class] || idValue.length > 32 || ![method isKindOfClass:NSString.class] || ![args isKindOfClass:NSDictionary.class]) return;
+    if ([method hasPrefix:@"storeKit"]) {
+        if (!self.storeKit) self.storeKit = [LogosStoreKit new];
+        __weak LogosBattleWebView *owner = self;
+        [self.storeKit handle:method args:args reply:^(NSDictionary *result) { [owner reply:idValue data:result]; }];
+        return;
+    }
     if (self.requestId) { [self reply:idValue token:nil error:@"로그인이 이미 진행 중이에요."]; return; }
     NSString *nonce = args[@"nonce"];
     if (![nonce isKindOfClass:NSString.class] || nonce.length != 64) { [self reply:idValue token:nil error:@"로그인 요청을 다시 시작해 주세요."]; return; }

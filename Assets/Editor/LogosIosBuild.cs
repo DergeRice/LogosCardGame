@@ -46,6 +46,11 @@ public static class LogosIosBuild
         string framework = project.GetUnityFrameworkTargetGuid();
         project.AddFrameworkToProject(framework, "WebKit.framework", false);
         project.AddFrameworkToProject(framework, "AuthenticationServices.framework", false);
+        project.AddFrameworkToProject(framework, "StoreKit.framework", false);
+        project.SetBuildProperty(framework, "SWIFT_VERSION", "5.0");
+        project.SetBuildProperty(framework, "SWIFT_INSTALL_OBJC_HEADER", "YES");
+        project.SetBuildProperty(framework, "SWIFT_OBJC_INTERFACE_HEADER_NAME", "UnityFramework-Swift.h");
+        project.SetBuildProperty(project.GetUnityMainTargetGuid(), "ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES", "YES");
         project.SetBuildProperty(framework, "CLANG_ENABLE_OBJC_ARC", "YES");
         project.WriteToFile(projectPath);
 
