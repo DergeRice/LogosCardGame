@@ -11,8 +11,14 @@ export function homeState(game:Game,p:Player):HomeProgress{
  const record=game.community.record(p);record.home??={};record.home.materials??={wood:0,fabric:0};const daily=dailyProgress(record.home);
  dailyQuests(record.home);
  record.home.tickets??=emptyTickets();
- const membership=record.home.membership;
  const today=Date.now();
+ const home=record.home;
+ const next=home.membershipQueue?.[0];
+ if(p.accountId&&p.socket?.readyState===1&&next&&(home.membership?.endAt??0)<=today){
+  home.membershipQueue!.shift();
+  home.membership={id:next.id,startAt:today,endAt:today+next.days*86400000,lastGiftDay:home.membership?.lastGiftDay};
+ }
+ const membership=home.membership;
  if(p.accountId&&p.socket?.readyState===1&&membership&&membership.endAt>today&&membership.lastGiftDay!==daily.day){
   const dayNumber=(day:string)=>Date.parse(day+'T00:00:00Z')/86400000;
   const first=membership.startAt===undefined?dayNumber(daily.day):dayNumber(koreanDay(membership.startAt));

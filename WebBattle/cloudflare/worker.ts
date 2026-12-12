@@ -1,3 +1,4 @@
+import {verifyAppleStorePurchase,type AppleStoreConfig} from '../server/appleStorePurchase.js';
 import {advanceQuest} from '../server/dailyQuests.js';
 import {changeCoins,homeState} from '../server/homeProgress.js';
 import {findAccounts,grantSuperAccount} from '../server/superAccount.js';
@@ -15,7 +16,7 @@ import {playAccessToken,verifyPlayPurchase,consumePlayPurchase} from '../server/
 import {COSMETICS,defaultHubSave,diamondPack} from '../shared/store.js';
 import {kstDay,validKstDay} from '../server/userStats.js';
 import {MAX_FLIGHT_SUBMISSION_BYTES,socketMessageAllowed,socketMessageCost} from '../shared/socketLimits.js';
-interface Env { COUPONS_JSON?:string; PLAY_MEMBERSHIPS_ENABLED?:string;GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
+interface Env { APPLE_IAP_ISSUER_ID?:string;APPLE_IAP_KEY_ID?:string;APPLE_IAP_PRIVATE_KEY?:string;APPLE_IAP_MODE?:string;APPLE_IAP_SANDBOX_ACCOUNTS?:string; COUPONS_JSON?:string; PLAY_MEMBERSHIPS_ENABLED?:string;GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;LEVELPLAY_S2S_PRIVATE_KEY?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
 type Attachment={googleReturn?:{identity:{sub:string;name?:string};expires:number};appleNonce?:{value:string;expires:number;audience:string};googleNonce?:{value:string;expires:number};id?:string;opened:number;tokens:number;at:number};
 type Player=ReturnType<Game['newPlayer']>;
 const bounded=(v:string,def:number,min:number,max:number)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):def;
@@ -114,6 +115,12 @@ export class BattleArena extends DurableObject<Env>{
    if(now-this.connectionsCleanedAt>=60000){this.ctx.storage.sql.exec('DELETE FROM connections WHERE expires<=?',now);this.connectionsCleanedAt=now;}
   });this.cache=next;this.pendingAdEvents=[];this.pendingIapEvents=[];
   if(deadline!==this.scheduledAlarm){if(deadline!==null)await this.ctx.storage.setAlarm(deadline);else await this.ctx.storage.deleteAlarm();this.scheduledAlarm=deadline;}
+ }
+ private appleStoreConfig(account?:string):AppleStoreConfig|undefined{
+  const {APPLE_IAP_ISSUER_ID:issuer,APPLE_IAP_KEY_ID:keyId,APPLE_IAP_PRIVATE_KEY:privateKey,APPLE_APP_ID:bundleId,APPLE_IAP_MODE:mode}=this.env;
+  if(!account||!issuer||!keyId||!privateKey||!bundleId||(mode!=='production'&&mode!=='sandbox'))return;
+  if(mode==='sandbox'&&!this.env.APPLE_IAP_SANDBOX_ACCOUNTS?.split(',').some(id=>id.trim()===account))return;
+  return {issuer,keyId,privateKey,bundleId,sandbox:mode==='sandbox'};
  }
  async fetch(request:Request):Promise<Response>{
   const url=new URL(request.url);
@@ -286,6 +293,41 @@ export class BattleArena extends DurableObject<Env>{
       home.tickets!.silver+=silver;home.tickets!.mini+=mini;
       this.game.community.send(p);
       this.game.send(adapter,{type:'notice',message:'쿠폰 보상을 받았어요.'});
+     }else if(msg.type==='appleIapStatus'||msg.type==='appleIapPreflight'||msg.type==='appleIapPurchase'){
+      const account=p.accountId, config=this.appleStoreConfig(account);
+      if(msg.type==='appleIapStatus'){
+       this.game.send(adapter,{type:'appleIapStatus',requestId,enabled:Boolean(config),sandbox:config?.sandbox??false});
+       return;
+      }
+      if(!account||!config)throw Error('App Store 결제가 아직 준비되지 않았어요.');
+      const product=typeof msg.productId==='string'?msg.productId:'';
+      const pack=diamondPack(product),plan=isMembership(product)?product:undefined;
+      if(!pack&&!plan)throw Error('올바른 App Store 상품을 선택해 주세요.');
+      if(!requestId||requestId.length>80)throw Error('유효한 구매 요청이 필요해요.');
+      const record=this.game.community.record(p),active=record.home?.membership;
+      if(msg.type==='appleIapPreflight'){
+       if(p.room)throw Error('상점은 홈에서 이용해 주세요.');
+       if(plan&&active&&active.endAt>Date.now()&&active.id!==plan)throw Error('다른 멤버십이 이용 중이에요.');
+       if(pack&&record.store.diamonds>100_000_000-pack.amount)throw Error('다이아몬드 보유 한도를 초과했어요.');
+       this.game.send(adapter,{type:'appleIapPreflight',requestId});
+       return;
+      }
+      const transactionId=typeof msg.transactionId==='string'?msg.transactionId:'';
+      if(!/^\d{1,24}$/.test(transactionId))throw Error('Apple 거래 번호가 올바르지 않아요.');
+      const hash='apple:'+ (config.sandbox?'sandbox:':'production:')+transactionId;
+      const prior=this.ctx.storage.sql.exec<{account_id:string;product_id:string}>('SELECT account_id,product_id FROM iap_events WHERE token_hash=?',hash).toArray()[0];
+      if(prior&&(prior.account_id!==account||prior.product_id!==product))throw Error('이미 다른 계정 또는 상품에 처리된 거래예요.');
+      let membershipQueued=false;
+      if(!prior){
+       await verifyAppleStorePurchase(config,transactionId,product,account);
+       if(plan)membershipQueued=this.game.community.grantMembership(account,plan,30,undefined,true)?.id!==plan;
+       else if(pack)record.store.diamonds+=pack.amount;
+       record.store.revision=(record.store.revision??0)+1;
+       this.pendingIapEvents.push({hash,account,product,at:Date.now()});
+       advanceQuest(homeState(this.game,p),'purchase');
+      }
+      this.game.community.send(p);
+      this.game.send(adapter,{type:'iapResult',platform:'ios',requestId,transactionId,productId:product,amount:pack?.amount??0,membership:plan,membershipQueued,duplicate:Boolean(prior)});
      }else if(msg.type==='iapPurchase'){
       if(!this.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)throw Error('Google Play 구매 검증을 준비 중이에요.');
       if(!p.accountId)throw Error('구매 전 Google 계정으로 로그인해 주세요.');

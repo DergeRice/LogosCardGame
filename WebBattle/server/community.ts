@@ -164,7 +164,7 @@ export class Community {
   if(tickets.mini<1){this.game.send(p.socket,{type:'miniTicketRequired'});return false;}
   tickets.mini--;this.send(p);return true;
  }
- grantMembership(id:string,plan:MembershipId,days:number,grantId?:string){
+ grantMembership(id:string,plan:MembershipId,days:number,grantId?:string,queueConflict=false){
   const record=this.records.get(id);
   if(!record||!isMembership(plan)||!Number.isInteger(days)||days<1||days>186)throw Error('계정 또는 멤버십 정보가 잘못됐어요.');
   record.home??={};
@@ -174,7 +174,10 @@ export class Community {
    const player=this.player(id);
    if(player)homeState(this.game,player);
   }
-  if(previous&&previous.endAt>now&&previous.id!==plan)throw Error('기존 멤버십이 끝난 뒤 다른 멤버십을 시작할 수 있어요.');
+  if(previous&&previous.endAt>now&&previous.id!==plan){
+   if(queueConflict){(record.home.membershipQueue??=[]).push({id:plan,days});return previous;}
+   throw Error('기존 멤버십이 끝난 뒤 다른 멤버십을 시작할 수 있어요.');
+  }
   const extendsCurrent=previous&&previous.endAt>now;
   record.home.membership={id:plan,startAt:extendsCurrent?(previous.startAt??now):now,endAt:Math.max(now,previous?.endAt??0)+days*86400000,lastGiftDay:previous?.lastGiftDay};
   if(grantId)(record.grants??=[]).push(grantId);

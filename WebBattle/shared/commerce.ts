@@ -5,6 +5,7 @@ export const MATCH_TIERS = {
  diamond: { label: '다이아', league: '챌린저', price: 100000 },
 } as const;
 export type MatchTier = keyof typeof MATCH_TIERS;
+export const LEAGUE_LOSS_POINTS=25;
 export const MATCH_TIER_IDS=Object.keys(MATCH_TIERS) as MatchTier[];
 export const MINI_TICKET_PRICE = 100;
 export type Ticket = MatchTier | 'mini';

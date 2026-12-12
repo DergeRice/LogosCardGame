@@ -40,6 +40,9 @@ test('four-player session prize and host boost settle once, draws refund',()=>{
  const game=new Game({ticketEconomy:true});
  const players=Array.from({length:4},(_,i)=>game.hello(socket(),null,'player '+i));
  const host=players[0],tickets=homeState(game,host).tickets!;
+ const opponent=game.community.record(players[1]);
+ opponent.legacyRookiePoints=20;
+ opponent.leaguePoints={gold:85};
  tickets.silver=4;
  game.createRoom(host,'silver');
  const room=game.rooms.get(host.room!)!;
@@ -59,11 +62,15 @@ test('four-player session prize and host boost settle once, draws refund',()=>{
  assert.ok(host.reward>0);
  assert.equal(game.community.record(host).leaguePoints?.gold,undefined);
  assert.equal(host.leaguePoints,host.reward);
+ assert.equal(players[1].leaguePoints,0);
+ assert.equal(players[1].leaguePointsDelta,-20);
+ assert.equal(opponent.leaguePoints.gold,85);
  assert.equal(sessionPrize('silver',2,0),1000);
  assert.equal(sessionPrize('silver',2,2),3000);
  assert.equal(sessionPrize('silver',2,3),7000);
  assert.equal(sessionPrize('silver',4,3),21000);
  tickets.silver=4;game.reveal(room);game.begin(room);game.finish(room,'draw');assert.equal(tickets.silver,4);
+ assert.equal(host.leaguePointsDelta,0);
 });
 test('quest rewards, membership daily gifts and flight tickets are single-use',t=>{
  let now=Date.parse('2026-12-08T10:00:00+09:00');t.mock.method(Date,'now',()=>now);

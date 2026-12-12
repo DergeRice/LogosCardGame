@@ -15,7 +15,7 @@ import './result-presentation.css';
 export function PersonalResult({player,room,connected,retry,home,children}:{player:PublicPlayer;room:RoomView;connected:boolean;retry:()=>void;home:()=>void;children?:ReactNode}){
  const league=room.tier&&MATCH_TIERS[room.tier].league;
  const total=league?(player.leaguePoints??0):player.rating;
- const delta=league?player.reward:player.ratingDelta;
+ const delta=league?(player.leaguePointsDelta??player.reward):player.ratingDelta;
  const before=Math.max(0,total-delta);
  const practice=room.mode==='pve';
  const [rating,setRating]=useState(before),[phase,setPhase]=useState<'rank'|'ready'|'flight'|'credited'>(practice?'credited':'rank');
