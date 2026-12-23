@@ -1,5 +1,4 @@
 import {CurrencyIcon} from './CurrencyIcon.js';
-import {MATCH_TIERS} from '../shared/commerce.js';
 import {TierBadge} from './TierBadge.js';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {ControlIcon} from './ControlIcon.js';
@@ -13,7 +12,7 @@ import './result-presentation.css';
 
 /** Rewards were already settled by the server; animation never grants currency. */
 export function PersonalResult({player,room,connected,retry,home,children}:{player:PublicPlayer;room:RoomView;connected:boolean;retry:()=>void;home:()=>void;children?:ReactNode}){
- const league=room.tier&&MATCH_TIERS[room.tier].league;
+ const league=player.leaguePoints!==undefined;
  const total=league?(player.leaguePoints??0):player.rating;
  const delta=league?(player.leaguePointsDelta??player.reward):player.ratingDelta;
  const before=Math.max(0,total-delta);
@@ -37,8 +36,8 @@ export function PersonalResult({player,room,connected,retry,home,children}:{play
   </div>}
   <div className="result-hero"><header className="result-heading"><h1>{room.forfeiterId===room.you?'패배':won?'승리!':room.winner==null?'무승부':'패배'}</h1>{practice?<p>AI 연습 · 레이팅 변동 0</p>:!won&&room.winner!=null&&<p>{`${winner}의 승리`}</p>}</header>
    {!practice&&<section className={`result-rank ${delta<0?'rating-down':delta>0?'rating-up':'rating-neutral'}`} aria-label={league?'리그 포인트':'내 랭크'}>
-    {room.tier?<img className="tier-badge" src={`/shop/league-icons/${room.tier}.webp`} alt=""/>:<TierBadge tier={leagueFor(player.rating).tier}/>}
-    <span className="result-tier-name">{league?`${league} 리그`:leagueFor(player.rating).label}</span>
+    {!league&&<TierBadge tier={leagueFor(player.rating).tier}/>}
+    <span className="result-tier-name">{league?'랭킹 포인트':leagueFor(player.rating).label}</span>
     <strong><AnimatedNumber value={rating} duration={1400} testId="result-rating"/>{league&&' PT'}</strong>
     <small>{`${delta>=0?'+':''}${delta}`}{league&&' PT'}</small>
     {!league&&player.ratingShield&&<div className="rating-shield" role="status"><img src="/brand-ui/rating-shield.png" alt=""/><b>보호막!</b><span>레이팅 감소 50%</span></div>}

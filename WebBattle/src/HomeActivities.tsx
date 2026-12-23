@@ -25,13 +25,13 @@ export function HomeActivities({community,send,connected}:Props){
       const count=Math.min(quest.target,daily?.progress[quest.id]??0);
       const claimed=daily?.claimed.includes(quest.id);
       const reward=quest.reward;
-      const amount='gold' in reward?reward.gold.toLocaleString():1;
-      const currency='gold' in reward?'골드':reward.ticket==='silver'?'실버 티켓':'미니게임 티켓';
+      const amount='gold' in reward?reward.gold.toLocaleString():reward.ticket==='silver'?'1,000':'100';
+      const currency='골드';
       return <article className="daily-quest" key={quest.id}>
        <b>{quest.label}</b>
        <div className="quest-progress"><progress aria-label={quest.label} max={quest.target} value={count}/><span>{count}/{quest.target}</span></div>
        <div className="quest-reward">
-        <span className="quest-reward-amount" aria-label={currency+' x'+amount}>{'gold' in reward?<CurrencyIcon currency="coin"/>:<img className="quest-ticket" src={'/shop/tickets/'+reward.ticket+'.webp'} alt=""/>}x{amount}</span>
+        <span className="quest-reward-amount" aria-label={currency+' x'+amount}><CurrencyIcon currency="coin"/>x{amount}</span>
         <button type="button" aria-label={quest.label+(claimed?' 수령 완료':' 보상 받기')+' · '+currency+' x'+amount} disabled={!connected||count<quest.target||claimed}
          onClick={()=>send('claimDaily',{id:quest.id,day:daily?.day})}>{claimed?'완료':'받기'}</button>
        </div>

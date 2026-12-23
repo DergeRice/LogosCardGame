@@ -1,5 +1,5 @@
 import {createPortal} from 'react-dom';
-import {MATCH_TIERS,MEMBERSHIPS,MINI_TICKET_PRICE,type MembershipId,type Ticket} from '../shared/commerce.js';
+import {MEMBERSHIPS,type MembershipId} from '../shared/commerce.js';
 import type {HomeProgress} from '../shared/homeProgress.js';
 import {Browser} from '@capacitor/browser';
 import {nativePlatform} from './nativeAuth.js';
@@ -23,7 +23,7 @@ import {BOXES,BOX_WEIGHTS,BOX_DUST,dustPrice,COSMETICS,DIAMOND_PACKS,LOOT_WEIGHT
 import type {StoreResult} from '../shared/community.js';
 import './store-community.css';
 
-const SHOP_TABS=[['memberships','멤버십'],['boxes','박스'],['diamonds','재화'],['tickets','티켓'],['exchange','교환소']] as const;
+const SHOP_TABS=[['memberships','멤버십'],['boxes','박스'],['diamonds','재화'],['exchange','교환소']] as const;
 type ShopTab=typeof SHOP_TABS[number][0];
 
 export function StorePanel({initialTab,home,membershipSales,accountId,adTicket,adEnabled=false,save,result,send,connected,superUser=false,serverNow}:{initialTab?:ShopTab;home?:HomeProgress;membershipSales?:boolean;accountId:string;adTicket?:AdTicketResponse|null;adEnabled?:boolean;serverNow?:number;superUser?:boolean;save:HubSave|null;result:StoreResult|null;send:(type:string,extra?:Record<string,unknown>)=>boolean;connected:boolean}){
@@ -102,17 +102,13 @@ export function StorePanel({initialTab,home,membershipSales,accountId,adTicket,a
    }}>{label}</button>)}
  </div>
  <div id="shop-products" role="tabpanel" aria-labelledby={`shop-tab-${zone}`}>
- {zone==='tickets'&&<div className="diamond-pack-grid ticket-pack-grid">{(['mini','silver','gold','platinum','diamond'] as Ticket[]).map(id=>{
-  const label=id==='mini'?'미니게임':MATCH_TIERS[id].label,price=id==='mini'?MINI_TICKET_PRICE:MATCH_TIERS[id].price;
-  return <article key={id}><img className="diamond-pack-art" src={`/shop/tickets/${id}.webp`} alt="" draggable={false}/><h3>{label} 티켓</h3><button type="button" aria-label={`${label} 티켓 1장 구매 · ${price.toLocaleString()} 골드`} disabled={!connected||!save||save.gold<price} onClick={()=>send('buyTicket',{ticket:id,revision:save?.revision??0})}><CurrencyIcon currency="coin"/>{price.toLocaleString()}</button></article>;
- })}</div>}
  {iosStore&&(zone==='memberships'||zone==='diamonds')&&accountId&&<button className="hub-pill" disabled={!connected||buying} onClick={()=>{setPurchaseError(null);void recoverApple(true)}}>미완료 구매 복구</button>}
  {zone==='memberships'&&<div className="commerce-products membership-products">{(Object.keys(MEMBERSHIPS) as MembershipId[]).map(id=>{
   const plan=MEMBERSHIPS[id],active=membership?.id===id&&membership.endAt>now,otherActive=membership&&membership.endAt>now&&membership.id!==id;
   return <article key={id} aria-label={plan.label}>
    <img className="membership-art" src={`/shop/memberships/${id.slice('membership_'.length)}.webp`} alt="" draggable={false}/>
    <div className="membership-benefits">
-    <strong><img src="/shop/tickets/silver.webp" alt=""/>매일 실버 티켓 {plan.silver}장</strong>
+    <strong>무제한 대전 · 매일 {(plan.silver*1000).toLocaleString()} 골드</strong>
     <small>광고 제거 · 30일 · 자동 갱신 없음</small>
     {active&&<small>{new Date(membership.endAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})}까지 이용 중</small>}
    </div>

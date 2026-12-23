@@ -3,10 +3,8 @@ import {COSMETICS} from '../shared/store.js';
 import './cosmetic-frames.css';
 import {BASIC_SUPPLY_KINDS,type BasicSupplyKind} from '../shared/basicSupply.js';
 import './basic-supply.css';
-import {TierBadge} from './TierBadge.js';
 import {useEffect,useMemo,useState,type CSSProperties} from 'react';
 import { CATALOG, RULES, type Kind, type RoomView, type PublicPlayer } from '../shared/rules.js';
-import {leagueFor} from './hubModel.js';
 
 
 export function Avatar({kind,className='',frameId,profileId}:{kind:Kind;className?:string;frameId?:string;profileId?:string}){
@@ -19,7 +17,7 @@ export function Avatar({kind,className='',frameId,profileId}:{kind:Kind;classNam
  return frame?.image.startsWith('/')?<span className="avatar-with-frame">{portrait}<img className="avatar-frame-art" src={frame.image} alt="장착한 프레임" draggable={false}/></span>:frame?.image.startsWith('#')?<span className="avatar-with-frame" style={{outline:`3px solid ${frame.image}`,borderRadius:'50%'}}>{portrait}</span>:portrait;
 }
 export function Profile({ player, mine = false }: { player: PublicPlayer; mine?: boolean }) {
- return <article className={`match-profile ${mine ? 'mine' : 'rival'}`}><Avatar kind={player.avatar} profileId={player.profileId} frameId={player.frameId}/><small>{mine ? 'YOU' : player.ai ? 'AI PLAYER' : 'PLAYER'}</small><h3>{player.name}</h3><span><TierBadge tier={leagueFor(player.rating).tier}/>{leagueFor(player.rating).label}</span></article>;
+ return <article className={`match-profile ${mine ? 'mine' : 'rival'}`}><Avatar kind={player.avatar} profileId={player.profileId} frameId={player.frameId}/><small>{mine ? 'YOU' : player.ai ? 'AI PLAYER' : 'PLAYER'}</small><h3>{player.name}</h3></article>;
 }
 export function MatchPresentation({ room, now, cancel }: { room: RoomView; now: number; cancel: () => void }) {
  const me = room.players.find(p => p.id === room.you)!;

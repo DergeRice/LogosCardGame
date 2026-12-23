@@ -63,7 +63,7 @@ export class BattleArena extends DurableObject<Env>{
  constructor(ctx:DurableObjectState,env:Env){
   super(ctx,env);
   this.audit=new AuditStore(ctx.storage.sql,env.CAPTURE_DIAGNOSTICS==='1');
-  this.game=new Game({ticketEconomy:true,membershipSales:env.PLAY_MEMBERSHIPS_ENABLED==='1',adRewardsEnabled:Boolean(env.LEVELPLAY_S2S_PRIVATE_KEY||env.LEVELPLAY_IOS_S2S_PRIVATE_KEY),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
+  this.game=new Game({ticketEconomy:true,unifiedPlay:true,membershipSales:env.PLAY_MEMBERSHIPS_ENABLED==='1',adRewardsEnabled:Boolean(env.LEVELPLAY_S2S_PRIVATE_KEY||env.LEVELPLAY_IOS_S2S_PRIVATE_KEY),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
   ctx.blockConcurrencyWhile(async()=>{
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY,value TEXT NOT NULL)');
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS connections (ip TEXT PRIMARY KEY,count INTEGER NOT NULL,expires INTEGER NOT NULL)');

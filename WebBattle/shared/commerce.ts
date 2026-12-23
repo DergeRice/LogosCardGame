@@ -6,6 +6,8 @@ export const MATCH_TIERS = {
 } as const;
 export type MatchTier = keyof typeof MATCH_TIERS;
 export const LEAGUE_LOSS_POINTS=25;
+export const DAILY_FREE_PLAYS=10;
+export const unifiedPoints=(points?:Partial<Record<MatchTier,number>>,legacy=0)=>Math.max(0,legacy+Object.values(points??{}).reduce((sum,value)=>sum+value,0));
 export const MATCH_TIER_IDS=Object.keys(MATCH_TIERS) as MatchTier[];
 export const MINI_TICKET_PRICE = 100;
 export type Ticket = MatchTier | 'mini';

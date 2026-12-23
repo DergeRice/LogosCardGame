@@ -1,5 +1,5 @@
 import {advanceQuest} from './dailyQuests.js';
-import {emptyTickets,isMatchTier,isMembership,type MatchTier,type MembershipId} from '../shared/commerce.js';
+import {emptyTickets,isMatchTier,isMembership,unifiedPoints,type MatchTier,type MembershipId} from '../shared/commerce.js';
 import {homeState} from './homeProgress.js';
 import type {HomeProgress,SeasonReward} from '../shared/homeProgress.js';
 import {FREE_BOX_INTERVALS,type FreeBox} from '../shared/freeBoxes.js';
@@ -29,8 +29,10 @@ export class Community {
  grantWelcomeReward(record:CommunityRecord):boolean{
   if(record.welcomeRewardGranted)return false;
   const home=record.home??={};
-  const tickets=home.tickets??=emptyTickets();
-  tickets.silver+=10;
+  if(!this.game.unifiedPlay){
+   const tickets=home.tickets??=emptyTickets();
+   tickets.silver+=10;
+  }
   record.welcomeRewardGranted=true;
   record.store.revision=(record.store.revision??0)+1;
   return true;
@@ -38,7 +40,7 @@ export class Community {
  markActive(p:Player){const record=this.record(p),day=kstDay();if(record.lastActiveDay!==day){record.lastActiveDay=day;record.activeDays=(record.activeDays??0)+1;}return record;}
  player(id:string){return [...this.game.sessions.values()].find(p=>this.id(p)===id);}
  peer(id:string):Peer|undefined{const p=this.player(id),r=p?this.record(p):this.records.get(id);return r?{id,name:r.name,avatar:r.avatar,profileId:r.store.profile,characterId:r.store.character,frameId:r.store.frame,online:Boolean(p?.socket?.readyState===1)}:undefined;}
- view(p:Player):CommunityView{const r=this.markActive(p);this.rollMiniSeason();this.rollFlightSeason();const {studyRun,usedCoupons,...home}=homeState(this.game,p);return {membershipSales:this.game.membershipSales,home,seasonRewards:r.seasonRewards??[],leaguePlayers:this.game.leaguePlayers(),leaguePoints:{...r.leaguePoints,silver:(r.leaguePoints?.silver??0)+(r.legacyRookiePoints??0)},serverNow:Date.now(),adEnabled:this.game.adRewardsEnabled&&!(r.home?.membership&&r.home.membership.endAt>Date.now()),...(r.superUser?{superUser:true}:{}),rankGames:r.rankGames??0,gamesPlayed:r.gamesPlayed??0,activeDays:r.activeDays??0,ratingHistory:r.ratingHistory??[],miniGameHistory:r.miniGame?.history??[],flightHistory:r.flight?.history??[],friends:r.friends.map(id=>this.peer(id)).filter((x):x is Peer=>Boolean(x)),incoming:r.incoming.map(id=>this.peer(id)).filter((x):x is Peer=>Boolean(x)),outgoing:[...this.records.values()].filter(x=>x.incoming.includes(r.id)).map(x=>x.id),invites:[...this.invites.values()].filter(i=>i.to===r.id&&i.expiresAt>Date.now()).map(({to,...i})=>i),store:{...r.store,gold:p.coins??0}};}
+ view(p:Player):CommunityView{const r=this.markActive(p);this.rollMiniSeason();this.rollFlightSeason();const {studyRun,usedCoupons,...home}=homeState(this.game,p);return {membershipSales:this.game.membershipSales,home,seasonRewards:r.seasonRewards??[],leaguePlayers:this.game.leaguePlayers(),leaguePoints:this.game.unifiedPlay?{silver:unifiedPoints(r.leaguePoints,r.legacyRookiePoints)}:{...r.leaguePoints,silver:(r.leaguePoints?.silver??0)+(r.legacyRookiePoints??0)},serverNow:Date.now(),adEnabled:this.game.adRewardsEnabled&&!(r.home?.membership&&r.home.membership.endAt>Date.now()),...(r.superUser?{superUser:true}:{}),rankGames:r.rankGames??0,gamesPlayed:r.gamesPlayed??0,activeDays:r.activeDays??0,ratingHistory:r.ratingHistory??[],miniGameHistory:r.miniGame?.history??[],flightHistory:r.flight?.history??[],friends:r.friends.map(id=>this.peer(id)).filter((x):x is Peer=>Boolean(x)),incoming:r.incoming.map(id=>this.peer(id)).filter((x):x is Peer=>Boolean(x)),outgoing:[...this.records.values()].filter(x=>x.incoming.includes(r.id)).map(x=>x.id),invites:[...this.invites.values()].filter(i=>i.to===r.id&&i.expiresAt>Date.now()).map(({to,...i})=>i),store:{...r.store,gold:p.coins??0}};}
  send(p:Player){this.game.send(p.socket,{type:'community',community:this.view(p)});}
  publish(){for(const p of this.game.sessions.values())if(p.socket?.readyState===1)this.send(p);}
  migrate(p:Player,oldId:string){const nextId=this.id(p),old=this.records.get(oldId);if(oldId===nextId||!old)return;const target=this.records.get(nextId);if(!target){old.id=nextId;this.records.set(nextId,old);}else{target.friends=[...new Set([...target.friends,...old.friends])].filter(x=>x!==nextId);target.incoming=[...new Set([...target.incoming,...old.incoming])].filter(x=>x!==nextId);}this.records.delete(oldId);for(const r of this.records.values()){r.friends=[...new Set(r.friends.map(x=>x===oldId?nextId:x))].filter(x=>x!==r.id);r.incoming=[...new Set(r.incoming.map(x=>x===oldId?nextId:x))].filter(x=>x!==r.id);}}
@@ -101,7 +103,7 @@ export class Community {
  ranking(p:Player,tier:unknown){
   if(isMatchTier(tier)){
    const rows=[...this.records.values()].flatMap(r=>{
-    const points=(r.leaguePoints?.[tier]??0)+(tier==='silver'?r.legacyRookiePoints??0:0);
+    const points=this.game.unifiedPlay?unifiedPoints(r.leaguePoints,r.legacyRookiePoints):(r.leaguePoints?.[tier]??0)+(tier==='silver'?r.legacyRookiePoints??0:0);
     return points>0||(tier==='silver'&&r.legacyRookiePoints!==undefined)?[{id:r.id,name:r.name,avatar:r.avatar,profileId:r.store.profile,frameId:r.store.frame,points}]:[];
    }).sort((a,b)=>b.points-a.points||a.id.localeCompare(b.id));
    this.game.send(p.socket,{type:'ranking',tier,players:rows.slice(0,100),total:rows.length});
@@ -159,7 +161,7 @@ export class Community {
  }
  miniStatus(p:Player){const progress=this.miniProgress(p);if(progress.run&&Date.now()>=progress.run.endsAt){this.finishMiniRun(progress,this.record(p));this.send(p);}this.game.send(p.socket,{type:'miniGameState',data:this.miniView(progress)});}
  private useMiniTicket(p:Player){
-  if(!this.game.ticketEconomy)return true;
+  if(!this.game.ticketEconomy||this.game.unifiedPlay)return true;
   const tickets=homeState(this.game,p).tickets!;
   if(tickets.mini<1){this.game.send(p.socket,{type:'miniTicketRequired'});return false;}
   tickets.mini--;this.send(p);return true;
@@ -233,7 +235,7 @@ export class Community {
   if(typeof runId!=='string'||runId.length<8||runId.length>80)return this.game.fail(p,'비행 기록이 올바르지 않습니다.');
   if(progress.lastSubmittedRunId===runId)return this.flightStatus(p);
   const record=this.record(p);
-  if(this.game.ticketEconomy&&(record.flightPermit?.id!==runId||Date.now()-record.flightPermit.at>900000))return this.game.fail(p,'미니게임 티켓으로 시작한 경기만 기록할 수 있어요.');
+  if(this.game.ticketEconomy&&(record.flightPermit?.id!==runId||Date.now()-record.flightPermit.at>900000))return this.game.fail(p,'정상적으로 시작한 경기만 기록할 수 있어요.');
   const result=verifyFlightSteps(msg.steps);
   if(!result)return this.game.fail(p,'비행 기록을 확인할 수 없습니다.');
   record.flightPermit=undefined;progress.run=undefined;progress.lastSubmittedRunId=runId;progress.plays++;

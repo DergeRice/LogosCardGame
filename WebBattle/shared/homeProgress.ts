@@ -1,5 +1,5 @@
 import type {DailyQuestState} from './dailyQuests.js';
-export type DailyProgress={day:string;login:number;sentences:number;matches:number};
+export type DailyProgress={day:string;login:number;sentences:number;matches:number;freePlaysUsed?:number};
 export type HomePlacement={id:string;itemId:string;x:number;y:number};
 import type {Membership,Tickets} from "./commerce.js";
 export type StudyRun={id:string;bookId:string;mode?:'learn'|'test';startedAt?:number;rows:{index:number;choices:string[];reverse?:boolean;answer?:number}[];expiresAt:number};

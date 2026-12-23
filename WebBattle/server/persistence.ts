@@ -97,6 +97,7 @@ export function restore(game:Game,records:Map<string,string>):Map<string,Player>
   r.deck=r.deck.filter(c=>cardEffect(c).add!==-2);
   r.discard=r.discard.filter(c=>cardEffect(c).add!==-2);
   if(r.exchange){const owners=[players.get(r.exchange.fromId),players.get(r.exchange.toId)];if(owners.some((p,i)=>!p||![...p.hand,...(p.playedSentences??[]).flat(),...(p.lastPlayed??[])].some(c=>c.id===(i?r.exchange!.wantedId:r.exchange!.offerId))))r.exchange=undefined;}
+  if(game.unifiedPlay&&['lobby','matching'].includes(r.phase)){r.tier=undefined;r.boost=false;r.mode=r.mode==='pve'?'pve':'pvp';for(const id of r.players){const p=players.get(id);if(p)p.ready=true;}}
   game.rooms.set(r.code,{...r,log:[],players:r.players.map(id=>players.get(id)!).filter(Boolean)});
  }
  const lifetimePoints=new Map([...players.values()].map(p=>[p.accountId??p.id,p.points]));
