@@ -124,7 +124,7 @@ export function GameHub(p:Props){
   {tutorialStep!==null&&<div className="hub-modal-backdrop" onClick={()=>{if(!tutorialRequired)setTutorialStep(null)}}><section className="hub-modal" role="dialog" aria-modal="true" aria-label="튜토리얼" onClick={e=>e.stopPropagation()}><small>튜토리얼 {tutorialStep+1} / {tutorial.length}</small><h2>{tutorial[tutorialStep][0]}</h2><p>{tutorial[tutorialStep][1]}</p><div className="hub-modal-actions"><button disabled={tutorialStep===0} onClick={()=>setTutorialStep(tutorialStep-1)}>이전</button><button className="hub-pill" onClick={()=>tutorialStep===3?(tutorialRequired?p.send('tutorialComplete'):setTutorialStep(null)):setTutorialStep(tutorialStep+1)}>{tutorialStep===3?'시작할게요':'다음'}</button></div></section></div>}
   {subscriptionPrompt&&createPortal(<div className="hub-modal-backdrop overlaid-hub" onClick={()=>setSubscriptionPrompt(false)}>
    <section className="hub-modal" role="dialog" aria-modal="true" aria-label="무료 대전 이용 한도" onClick={event=>event.stopPropagation()}>
-    <h2>오늘 무료 대전 10판을 모두 사용했어요</h2><p>계속 플레이하려면 유료 구독이 필요해요.</p>
+    <h2>오늘 무료 대전 {DAILY_FREE_PLAYS}판을 모두 사용했어요</h2><p>계속 플레이하려면 유료 구독이 필요해요.</p>
     <div className="hub-modal-actions"><button onClick={()=>setSubscriptionPrompt(false)}>닫기</button><button onClick={()=>{setSubscriptionPrompt(false);switchTab('shop');}}>멤버십 보기</button></div>
    </section></div>,document.body)}
   {dialog&&<div className="hub-modal-backdrop" onClick={()=>setDialog(null)}><section className="hub-modal" role="dialog" aria-modal="true" aria-label={dialog.title} onClick={e=>e.stopPropagation()}><h2>{dialog.title}</h2><p>{dialog.body}</p></section></div>}
