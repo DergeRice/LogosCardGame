@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import curriculum from '../shared/logosvoca.json' with {type:'json'};
-import {prepareStudyVoice,speakStudyWord,unlockStudyVoice} from './studyVoice.js';
+import {prepareStudyVoice,preloadStudyWords,speakStudyWord,unlockStudyVoice} from './studyVoice.js';
 import './study-panel.css';
 
 type Mode='learn'|'test';
@@ -52,6 +52,7 @@ export function StudyPanel({connected,send}:Props){
  const start=(mode:Mode)=>{
   unlockStudyVoice();
   if(!book||!send('studyStart',{bookId,mode}))return;
+  preloadStudyWords(book.words.map(word=>word.eng));
   if(mode==='learn')setLearnQueue(Array.from({length:rounds},()=>{
    const words=[...book.words];
    for(let i=words.length-1;i>0;i--){

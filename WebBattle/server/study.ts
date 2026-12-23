@@ -29,7 +29,8 @@ export function studyAction(game:Game,p:ReturnType<Game['newPlayer']>,home:HomeP
    const reverse=isTimedTest&&Boolean(randomInt(2)),key=reverse?'eng':'kor';
    const answer=book.words[index][key];
    const distractors=[...new Set(book.words.map(word=>word[key]).filter(value=>value!==answer))];
-   return {index,reverse,choices:shuffled([answer,...shuffled(distractors).slice(0,isTimedTest?4:3)])};
+   const choices=shuffled([answer,...shuffled(distractors).slice(0,isTimedTest?4:3)]);
+   return {index,reverse,choices,answer:choices.indexOf(answer)};
   });
   home.studyRun={id:randomUUID(),bookId:book.id,rows,expiresAt:Date.now()+15*60000};
   game.send(p.socket,{type:'studyRound',id:home.studyRun.id,bookId:book.id,mode:'test',questions:rows.map(({index,choices,reverse})=>({word:book.words[index][reverse?'kor':'eng'],reverse,choices}))});
@@ -45,7 +46,10 @@ export function studyAction(game:Game,p:ReturnType<Game['newPlayer']>,home:HomeP
   !Array.isArray(answers)||answers.length!==run.rows.length||
   answers.some((answer,i)=>!Number.isInteger(answer)||answer< -1||answer>=run.rows[i].choices.length))
   return game.fail(p,'학습을 마친 뒤 제출해 주세요.');
- const correct=run.rows.map(row=>row.choices.indexOf(book.words[row.index][row.reverse?'eng':'kor']));
+ // Save the answer index with the issued question so catalog updates cannot change its grade.
+ if(!learn&&run.rows.some(row=>row.answer===undefined))
+  return game.fail(p,'단어장 자료가 업데이트됐어요. 테스트를 다시 시작해 주세요.');
+ const correct=run.rows.map(row=>row.answer!);
  const hits=Array.isArray(answers)?correct.filter((answer,index)=>answer===answers[index]).length:0;
  delete home.studyRun;
  advanceQuest(home,'study');
