@@ -94,3 +94,66 @@
     display: none;
   }
 }
+/* Leave the board stationary while points move from the cards to the HUD. */
+.battle.score-building .field-feedback-wrap,
+.battle.score-burst .field-feedback-wrap {
+  animation: none;
+}
+
+.battle .sentence-card {
+  container-type: inline-size;
+}
+
+.battle .sentence-card .card-score-badge > b,
+.battle .sentence-card .card-score-badge:has(>b:nth-child(2)) > b {
+  font-size: clamp(10px, 32cqw, 30px);
+  padding: 3px 8cqw;
+  line-height: 1;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.battle .table-player strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .battle .sentence-card.score-active .illustration {
+    animation: card-hit 220ms ease-out;
+  }
+
+  .battle .table-player:has(.rolling-number.rolling) strong {
+    animation: score-rise 420ms ease-out;
+    color: #116445;
+    text-shadow: 0 1px 0 white, 0 0 8px #ffda55;
+  }
+
+  .battle .score-calculation[data-phase=complete] > .rolling-number {
+    animation: score-rise 460ms ease-out;
+    color: #135b40;
+    text-shadow: 0 2px 0 #fff5b2, 0 0 12px #ffcf29;
+  }
+}
+
+@keyframes card-hit {
+  0% { transform: scale(.95); }
+  45% { transform: scale(1.04); filter: brightness(1.25); }
+  100% { transform: none; }
+}
+
+@keyframes score-rise {
+  0% { transform: scale(.92); }
+  38% { transform: scale(1.22); }
+  100% { transform: none; }
+}
+
+body:has(.battle) > #root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.battle .table-feedback-slot .score-calculation.score-only {
+  box-sizing: border-box;
+  min-height: 0;
+}

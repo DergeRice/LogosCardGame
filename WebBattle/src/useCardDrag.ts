@@ -1,9 +1,11 @@
+import {useCardMovement} from './useCardMovement.js';
 import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 type Preview={id:string;index:number|null;toHand:boolean;toTrash:boolean};
 type Gesture={id:string;pointer:number;x:number;y:number;lastX:number;lastY:number;active:boolean;touch:boolean;swipe:boolean;scrollStart:number;scroller:HTMLElement|null;fromField:boolean;holdReady:boolean;holdTimer:ReturnType<typeof setTimeout>|undefined;index:number|null;toHand:boolean;toTrash:boolean;trashOnly:boolean;target:HTMLElement;capture:HTMLElement|null;oldTouchAction:string};
 export function useCardDrag(enabled:boolean,selected:string[],move:(id:string,index:number)=>void,returnCard:(id:string)=>void,discard:(id:string)=>void){
  const board=useRef<HTMLElement>(null),handZone=useRef<HTMLDivElement>(null),trashZone=useRef<HTMLDivElement>(null);
  const [preview,setPreview]=useState<Preview|null>(null),[holdingId,setHoldingId]=useState<string|null>(null);
+ useCardMovement(board,handZone,selected,Boolean(preview));
  const live=useRef({enabled,selected,move,returnCard,discard});live.current={enabled,selected,move,returnCard,discard};
  const gesture=useRef<Gesture|null>(null),suppressClick=useRef(false),frame=useRef(0);
  const cancel=()=>{cancelAnimationFrame(frame.current);frame.current=0;const g=gesture.current;gesture.current=null;if(g){clearTimeout(g.holdTimer);g.target.style.touchAction=g.oldTouchAction;try{if(g.capture?.hasPointerCapture(g.pointer))g.capture.releasePointerCapture(g.pointer)}catch{}}setPreview(null);setHoldingId(null)};
