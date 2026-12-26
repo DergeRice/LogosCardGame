@@ -157,3 +157,20 @@ body:has(.battle) > #root {
   box-sizing: border-box;
   min-height: 0;
 }
+
+/* Keep Korean words intact at normal widths; allow a break in unspaced names. */
+:is(.shell, .overlaid-hub, .hub-modal-backdrop, .login-landing)
+  :is(button, [role=tab], h1, h2, h3, [role=dialog] p) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+:is(.shell, .overlaid-hub, .hub-modal-backdrop, .login-landing)
+  :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+html,
+body {
+  -webkit-text-size-adjust: 100%;
+}

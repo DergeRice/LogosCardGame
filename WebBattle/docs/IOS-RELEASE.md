@@ -1,12 +1,14 @@
 # iOS 출시 현황 — 2026-12-07
 
+이 문서는 별도 Capacitor 빌드에 해당합니다. 기존 StoreKit 2 출시 경로는 Unity main의 Docs/IOS-UNITY-RELEASE.md를 사용합니다.
+
 ## 확인된 프로젝트
 
 - Capacitor 프로젝트: `ios/App/App.xcodeproj`, 앱 ID `com.baragames.logoscardgame`.
 - 서명 팀 `78KBLJG22W`, Apple 로그인 entitlement, Google iOS URL scheme이 기존 프로젝트에 있다.
 - 1024px 앱 아이콘과 지원/개인정보/계정 삭제 웹페이지가 있다.
 - Google/Apple 로그인은 `src/nativeAuth.ts`의 Capacitor SocialLogin 경로를 사용한다.
-- Android Unity 래퍼의 `LogosNative`는 Android 전용이다. iOS에 그 브리지가 있다고 가정하지 않는다.
+- Capacitor의 iOS 앱에는 Unity StoreKit 브리지가 포함되지 않는다.
 
 최신 웹 빌드의 `cap sync ios`가 통과해 웹 리소스와 3개 네이티브 플러그인 참조를 동기화했다. 이는 Xcode 컴파일 성공을 뜻하지 않는다.
 
@@ -27,7 +29,7 @@ npx cap open ios
 
 1. Xcode의 App 타깃과 기존 서명 팀을 확인한다. 기존 App Store Connect 버전보다 높은 build number를 사용한다.
 2. 실제 iPhone에서 신규 로그인, 재로그인, Apple 로그인, 계정 삭제, 최초 튜토리얼·완료 후 재접속, 홈 저장, 네트워크 재연결을 검사한다.
-3. 세로/가로, 키보드, safe area, 앱 복귀 시 화면과 로그인 상태를 검사한다.
+3. 세로/가로, 키보드, safe area, 앱 복귀, 카드 이동·점수 카운트업, WebView 스크롤바, 두 줄 한글 버튼을 검사한다.
 4. StoreKit 기능을 구현한 빌드에서 sandbox 구매·취소·중복 전달·완료되지 않은 거래 복구를 검사한다.
 5. Archive → Validate App → Distribute App으로 TestFlight에 올린 뒤 처리 완료와 테스터 설치를 확인한다. 심사 메타데이터·연령 등급·개인정보 응답은 실제 수집 기능에 맞춰 작성한다.
 

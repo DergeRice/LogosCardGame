@@ -58,6 +58,8 @@ extern "C" void LogosIosWebCreate(const char *urlString, const char *receiver) {
         logosView.scrollView.backgroundColor = UIColor.whiteColor;
         logosView.scrollView.showsVerticalScrollIndicator = NO;
         logosView.scrollView.showsHorizontalScrollIndicator = NO;
+        logosView.scrollView.bounces = NO;
+        logosView.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
         [host.view addSubview:logosView];
         [logosView loadRequest:[NSURLRequest requestWithURL:address]];
     });

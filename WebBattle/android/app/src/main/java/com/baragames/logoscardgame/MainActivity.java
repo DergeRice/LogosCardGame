@@ -4,6 +4,8 @@ import android.content.Intent;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.PluginHandle;
 import android.os.Bundle;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 import com.baragames.logoscardgame.billing.PlayBillingPlugin;
 import ee.forgr.capacitor.social.login.GoogleProvider;
 import ee.forgr.capacitor.social.login.SocialLoginPlugin;
@@ -14,6 +16,15 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PlayBillingPlugin.class);
         super.onCreate(savedInstanceState);
+        WebView webView = getBridge().getWebView();
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            webView.getSettings().setAlgorithmicDarkeningAllowed(false);
+        } else if (android.os.Build.VERSION.SDK_INT >= 29) {
+            webView.getSettings().setForceDark(WebSettings.FORCE_DARK_OFF);
+        }
     }
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
