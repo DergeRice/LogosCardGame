@@ -80,6 +80,7 @@ import {MotionDiagnostics} from './MotionDiagnostics.js';
 import {RoomBrowser,RoomLobby} from './RoomPanels.js';
 import {AtlasIcon,NineSlicePanel} from './BrandSprites.js';
 import './brand-ui.css';
+import './game-surface.css';
 
 function Illustration({ kind, card, className = '' }: { kind: Kind; card?: Card; className?: string }) {
  const face=card?.variant&&VARIANTS[card.variant]?.kind===kind?card.variant:kind;

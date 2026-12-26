@@ -1,0 +1,96 @@
+/* Keep the game's scroll areas usable without browser scroll tracks. */
+:is(.shell, .overlaid-hub, .hub-modal-backdrop),
+:is(.shell, .overlaid-hub, .hub-modal-backdrop) * {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+}
+
+:is(.shell, .overlaid-hub, .hub-modal-backdrop)::-webkit-scrollbar,
+:is(.shell, .overlaid-hub, .hub-modal-backdrop) *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.ranking-backdrop > .hub-ranking {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.ranking-backdrop .hub-ranking-list b,
+.game-hub .hub-identity b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-hub .hub-identity,
+.game-hub .hub-identity > span:last-child,
+.game-hub .hub-tabs button {
+  min-width: 0;
+}
+
+.game-hub .hub-tabs button {
+  padding-inline: 2px;
+}
+
+.game-hub .session-quick > button.hub-quick:only-child {
+  background: linear-gradient(#479970, #277452 55%, #195537) !important;
+  border: 2px solid #184a35;
+  box-shadow: inset 0 3px 0 #ffffff52, inset 0 -4px 0 #12382566;
+  color: #fff !important;
+  text-shadow: 0 2px 1px #143e2c;
+  padding-block: 6px !important;
+  touch-action: manipulation;
+}
+
+.session-quick .hub-quick > span {
+  color: inherit;
+  font-size: clamp(18px, 5vw, 25px);
+  line-height: 1.1;
+}
+
+.game-hub .session-quick > button.hub-quick:enabled:active {
+  box-shadow: inset 0 3px 7px #123825aa;
+  background: #225e43 !important;
+}
+
+@media (max-width: 560px) {
+  .game-hub[data-hub-tab=shop] .hub-wallet {
+    gap: 3px;
+    flex-wrap: nowrap;
+  }
+
+  .game-hub[data-hub-tab=shop] .hub-wallet > span {
+    display: grid;
+    justify-items: center;
+    padding: 3px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  .game-hub[data-hub-tab=shop] .hub-identity {
+    gap: 4px;
+    padding-inline: 0;
+  }
+}
+
+.game-hub .hub-membership-shop .shop-physical-banner {
+  position: static;
+  flex: none;
+  align-self: flex-end;
+  margin-top: 6px;
+}
+
+.hub-membership-shop .membership-products {
+  padding-bottom: 4px;
+}
+
+@media (max-height: 480px) {
+  .game-hub .hub-membership-shop {
+    --physical-banner-max-height: 52px;
+  }
+
+  .game-hub .hub-membership-shop .hub-page-heading {
+    display: none;
+  }
+}
