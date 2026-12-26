@@ -171,11 +171,12 @@ export class Community {
   if(!record||!isMembership(plan)||!Number.isInteger(days)||days<1||days>186)throw Error('계정 또는 멤버십 정보가 잘못됐어요.');
   record.home??={};
   if(grantId&&record.grants?.includes(grantId))return record.home.membership;
-  const now=Date.now(),previous=record.home.membership;
-  if(previous&&previous.endAt<=now){
+  const now=Date.now();
+  if(record.home.membership && record.home.membership.endAt<=now){
    const player=this.player(id);
    if(player)homeState(this.game,player);
   }
+  const previous=record.home.membership;
   if(previous&&previous.endAt>now&&previous.id!==plan){
    if(queueConflict){(record.home.membershipQueue??=[]).push({id:plan,days});return previous;}
    throw Error('기존 멤버십이 끝난 뒤 다른 멤버십을 시작할 수 있어요.');

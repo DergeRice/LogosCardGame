@@ -64,5 +64,5 @@ await window.LogosNative.request('rewarded', {box:'silver',rewardTicket});
 
 설정은 `Resources/LogosNativeSettings.json`에 빌드 중 주입하고 finally에서 복구한다. `.p8`/서비스 계정 private key를 Unity Resources에 넣지 않는다.
 
-### 릴리스 빌드 주의 (2026-12-07)
-AAB 빌드는 LOGOS_COMMERCE_ENABLED를 반드시 1 또는 0으로 지정한다. 누락 시 빌드를 중단한다. 이미 준비된 결제를 쓰는 릴리스는 1을 사용하며, 0은 의도적으로 결제를 제외하는 빌드 전용이다. Resources JSON의 기본 false는 빌드가 끝나면 복원되는 개발 기본값이다.
+### 릴리스 빌드 주의 (2026-12-14)
+Play AAB 빌드는 `LOGOS_COMMERCE_ENABLED=1`을 요구한다. 2026-12-14 폰에서 확인한 Play 버전 115는 번들에 `commerceEnabled:false`가 포함되어 다이아 구매를 누르면 구매창 대신 "Google Play 결제를 준비 중이에요"가 나왔다. 현재 상품이 판매 중이므로 `0`을 지정한 AAB도 빌드 단계에서 막는다. Resources JSON의 기본 false는 빌드가 끝나면 복원되는 개발 기본값이며 설치된 앱의 설정은 AAB 안의 값을 따로 확인해야 한다.

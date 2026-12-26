@@ -13,10 +13,11 @@ namespace Logos.Native.Editor
         public static void AndroidDeviceTest() => Build(false);
 
         private static void Build(bool appBundle) {
-            // Require an explicit release choice instead of silently disabling purchases.
+            // Play releases must include the verified purchase bridge. A disabled
+            // bridge leaves visible diamond offers that cannot open Play Billing.
             var commerceMode=Environment.GetEnvironmentVariable("LOGOS_COMMERCE_ENABLED");
-            if(appBundle && commerceMode!="1" && commerceMode!="0")
-                throw new InvalidOperationException("Set LOGOS_COMMERCE_ENABLED=1 for the verified Play store, or explicitly set 0 for a release without purchases.");
+            if(appBundle && commerceMode!="1")
+                throw new InvalidOperationException("Set LOGOS_COMMERCE_ENABLED=1 for a Play release with diamond and membership purchases.");
             var settingsPath="Assets/LogosNative/Resources/LogosNativeSettings.json";
             var original=File.ReadAllText(settingsPath);
             var originalPlayerSettings=File.ReadAllBytes("ProjectSettings/ProjectSettings.asset");

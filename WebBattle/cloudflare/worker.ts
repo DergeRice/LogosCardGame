@@ -345,10 +345,16 @@ export class BattleArena extends DurableObject<Env>{
        const verified=await verifyPlayPurchase(this.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON,productId,purchaseToken,p.accountId);
        const record=this.game.community.record(p);
        if(record.store.diamonds>100_000_000-verified.amount)throw Error('다이아몬드 보유 한도를 초과했어요.');
-       if(plan)this.game.community.grantMembership(p.accountId,plan,30);
-       else record.store.diamonds+=verified.amount;record.store.revision=(record.store.revision??0)+1;
+       let membershipQueued=false;
+       if(plan){
+        const active=this.game.community.grantMembership(p.accountId,plan,30,undefined,true);
+        membershipQueued=active?.id!==plan;
+       }else{
+        record.store.diamonds+=verified.amount;
+       }
+       record.store.revision=(record.store.revision??0)+1;
        this.pendingIapEvents.push({hash,account:p.accountId,product:productId,at:Date.now()});
-       advanceQuest(homeState(this.game,p),'purchase');this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:verified.amount,membership:plan,duplicate:false});
+       advanceQuest(homeState(this.game,p),'purchase');this.game.community.send(p);this.game.send(adapter,{type:'iapResult',requestId,productId,amount:verified.amount,membership:plan,membershipQueued,duplicate:false});
        // serial() flushes the credit and token ledger in one SQLite transaction.
        this.outbox?.push(()=>this.ctx.waitUntil(consumePlayPurchase(verified.accessToken,productId,purchaseToken).catch(()=>{})));
       }

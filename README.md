@@ -1,5 +1,7 @@
 # LOGOS Card Battle
 
+[그래머 카드 작업 및 출시 기록](Docs/WORKLOG.md)
+
 Web game source: [WebBattle](WebBattle/README.md)
 
 - Live game: https://logos-card-battle.netlify.app/

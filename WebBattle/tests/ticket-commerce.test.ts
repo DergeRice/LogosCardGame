@@ -147,3 +147,52 @@ test('mini tickets cost 100 gold and both mini-game starts report a missing tick
  assert.equal(messages.at(-1)?.type,'flightPermit');
  assert.equal(homeState(game,player).tickets?.mini,0);
 });
+
+for (const [plan, silver] of [
+ ['membership_naro', 1], ['membership_dudu', 5], ['membership_corish', 20],
+] as const) {
+ test(plan + ' delivers one claimable gift per Korean calendar day for 30 days', t => {
+  const start = Date.parse('2026-12-14T23:59:59+09:00');
+  let now = start;
+  t.mock.method(Date, 'now', () => now);
+  const game = new Game({ ticketEconomy: true });
+  const player = game.hello(socket(), null, 'tester');
+  player.accountId = 'daily-' + plan;
+  homeState(game, player);
+  game.community.grantMembership(game.community.id(player), plan, 30);
+  for (let day = 0; day < 30; day++) {
+   now = day === 0 ? start : start + 1000 + (day - 1) * 86400000;
+   const home = homeState(game, player);
+   const mail = home.mail!;
+   assert.equal(mail.length, 1);
+   assert.equal(mail[0].silver, silver);
+   const claim = { type: 'claimMail', day: mail[0].day };
+   game.handle(player, claim);
+   game.handle(player, claim);
+   assert.equal(homeState(game, player).mail!.length, 0);
+   assert.equal(home.tickets!.silver, (day + 1) * silver);
+  }
+  now += 86400000;
+  assert.equal(homeState(game, player).mail!.length, 0);
+  now = start + 30 * 86400000;
+  assert.equal(homeState(game, player).mail!.length, 0);
+ });
+}
+
+test('a verified purchase preserves a queued membership at the renewal boundary', t => {
+ let now = Date.parse('2026-12-14T10:00:00+09:00');
+ t.mock.method(Date, 'now', () => now);
+ const game = new Game({ ticketEconomy: true });
+ const player = game.hello(socket(), null, 'tester');
+ player.accountId = 'renewal-tester';
+ homeState(game, player);
+ const grant = (plan: 'membership_naro' | 'membership_dudu' | 'membership_corish') =>
+  game.community.grantMembership(player.accountId!, plan, 30, undefined, true);
+ grant('membership_naro');
+ grant('membership_dudu');
+ now += 30 * 86400000;
+ grant('membership_corish');
+ const home = homeState(game, player);
+ assert.equal(home.membership?.id, 'membership_dudu');
+ assert.equal(home.membershipQueue?.[0]?.id, 'membership_corish');
+});
