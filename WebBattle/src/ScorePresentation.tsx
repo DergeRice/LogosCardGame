@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {SCORE_MOTION,type ScoreReveal} from './scoreAnimation.js';
-import {PixiScoreBurst} from './PixiScoreBurst.js';
 export function useReducedMotion(){
  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(media.matches);media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);return reduced;
@@ -30,5 +29,5 @@ export function useScoreProgress(reveal:ScoreReveal|null){
 export function ScoreCalculation({reveal,completed,running}:{reveal:ScoreReveal;completed:number;running:boolean}){
  const step=reveal.steps[Math.max(0,completed-1)],target=completed?step.value:0;
  const interval=reveal.duration/Math.max(1,reveal.steps.length);
- return <section className={`score-calculation score-only ${reveal.judgment.accepted?'confirmed':''}`} aria-label="문장 점수" data-phase={running?'calculating':'complete'} data-step-kind={step?.kind??'base'} data-beat={completed%2}><span key={`${completed}-${running}`} className={`score-detonation ${running?'building':'finished'}`} aria-hidden="true"><i className="score-shockwave"/>{Array.from({length:16},(_,i)=><i key={i} className="score-spark" style={{'--spark-angle':`${i*22.5}deg`,'--spark-distance':`${24+(i%4)*10}px`} as CSSProperties}/>)}</span><PixiScoreBurst beat={`${completed}-${running}`}/><AnimatedNumber value={target} duration={Math.min(interval*.85,350)} testId="sentence-total"/></section>;
+ return <section className={`score-calculation score-only ${reveal.judgment.accepted?'confirmed':''}`} aria-label="문장 점수" data-phase={running?'calculating':'complete'} data-step-kind={step?.kind??'base'} data-beat={completed%2}><span key={`${completed}-${running}`} className={`score-detonation ${running?'building':'finished'}`} aria-hidden="true"><i className="score-shockwave"/>{Array.from({length:16},(_,i)=><i key={i} className="score-spark" style={{'--spark-angle':`${i*22.5}deg`,'--spark-distance':`${24+(i%4)*10}px`} as CSSProperties}/>)}</span><AnimatedNumber value={target} duration={Math.min(interval*.85,350)} testId="sentence-total"/></section>;
 }

@@ -34,12 +34,9 @@
 }
 
 .game-hub .session-quick > button.hub-quick:only-child {
-  background: linear-gradient(#479970, #277452 55%, #195537) !important;
-  border: 2px solid #184a35;
-  box-shadow: inset 0 3px 0 #ffffff52, inset 0 -4px 0 #12382566;
+  background: #315c46 !important;
+  box-shadow: none;
   color: #fff !important;
-  text-shadow: 0 2px 1px #143e2c;
-  padding-block: 6px !important;
   touch-action: manipulation;
 }
 
@@ -49,28 +46,65 @@
   line-height: 1.1;
 }
 
-.game-hub .session-quick > button.hub-quick:enabled:active {
-  box-shadow: inset 0 3px 7px #123825aa;
-  background: #225e43 !important;
+
+
+.game-hub .hub-wallet > .wallet-balances {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-@media (max-width: 560px) {
+.wallet-balances > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: 12px;
+  background: #eee8d6;
+  color: #715524;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hub-wallet > button {
+  flex: none;
+}
+
+@media (max-width: 500px) and (orientation: portrait) {
+  .game-hub[data-hub-tab=shop] .hub-top {
+    position: relative !important;
+    align-items: start;
+    padding-top: 4px !important;
+  }
+
   .game-hub[data-hub-tab=shop] .hub-wallet {
-    gap: 3px;
+    gap: 4px;
+  }
+
+  .game-hub[data-hub-tab=shop] .hub-wallet > .wallet-balances {
+    position: absolute;
+    bottom: 2px;
+    right: 0;
+    left: 0;
     flex-wrap: nowrap;
   }
 
-  .game-hub[data-hub-tab=shop] .hub-wallet > span {
-    display: grid;
-    justify-items: center;
-    padding: 3px;
-    font-size: 10px;
-    line-height: 1.2;
+  .game-hub[data-hub-tab=shop] .hub-identity .character-avatar {
+    --profile-size: 27px;
   }
 
   .game-hub[data-hub-tab=shop] .hub-identity {
-    gap: 4px;
-    padding-inline: 0;
+    gap: 5px;
+  }
+
+  .game-hub[data-hub-tab=shop] .hub-identity small {
+    display: none;
   }
 }
 
@@ -173,4 +207,26 @@ body:has(.battle) > #root {
 html,
 body {
   -webkit-text-size-adjust: 100%;
+}
+
+.battle {
+  position: relative;
+}
+
+.battle-effects {
+  position: absolute;
+  inset: 0;
+  display: block;
+  z-index: 19;
+  pointer-events: none;
+}
+
+.battle-effects canvas {
+  display: block;
+}
+
+.battle:has(.battle-effects[data-pixi=ready]) .score-detonation,
+.battle:has(.battle-effects[data-pixi=ready]) .pointer-field.fever-active::before,
+.battle:has(.battle-effects[data-pixi=ready]) .pointer-field.fever-active::after {
+  display: none;
 }
