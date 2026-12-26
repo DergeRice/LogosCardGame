@@ -11,7 +11,7 @@ Unity 웹 대전 화면은 iOS에서 WKWebView로 운영 게임을 엽니다. �
 ## Git 체크아웃과 아카이브
 
 ```bash
-git clone --branch codex/ios-release https://github.com/DergeRice/LogosCardGame.git
+git clone --branch main https://github.com/DergeRice/LogosCardGame.git
 cd LogosCardGame
 git lfs pull
 bash Tools/build-ios.sh 101 1.0.0
@@ -23,7 +23,7 @@ bash Tools/build-ios.sh 101 1.0.0
 
 ## 실기기 및 업로드
 
-iPhone에서 로비의 웹 대전 진입과 닫기, Google·Apple 로그인, 재접속, 가로·세로 전환을 확인합니다. Xcode Organizer에서 아카이브를 선택해 **Validate App → Distribute App → App Store Connect**로 TestFlight에 올립니다. [Apple 빌드 업로드](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
+iPhone에서 로비의 웹 대전 진입과 닫기, Google·Apple 로그인, 재접속, 가로·세로 전환을 확인합니다. 320pt급 및 노치가 있는 iPhone에서 문장판과 손패가 겹치지 않는지, 손패로 돌려보내기와 점수 카운트업이 끝나는지, 목록을 밀어도 WebView 스크롤 표시가 생기지 않는지 확인합니다. Xcode Organizer에서 아카이브를 선택해 **Validate App → Distribute App → App Store Connect**로 TestFlight에 올립니다. [Apple 빌드 업로드](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
 
 ## StoreKit 상품과 서버 설정
 
@@ -58,3 +58,9 @@ App Store Connect Sandbox 계정으로 실제 iPhone에서 검사합니다. Xcod
 4. 다른 게임 계정에서는 해당 거래를 복구할 수 없는지 확인합니다. 취소·승인 대기·서버 조회 실패 시 재화가 늘지 않는지도 확인합니다.
 
 App Store Server API에서 앱·상품·거래 ID·환경·계정 토큰·수량·취소 상태를 확인한 뒤 지급합니다. 지급과 중복 방지 기록이 저장된 뒤 StoreKit 거래를 완료합니다. 이미 지급된 거래의 사후 환불 회수 자동화는 별도 작업입니다. [Apple 거래 조회](https://developer.apple.com/documentation/appstoreserverapi/get-transaction-info) · [StoreKit 미완료 거래](https://developer.apple.com/documentation/storekit/transaction/unfinished)
+## App Store Connect 등록 점검
+
+- 기존 앱에서 Bundle ID와 서명 팀을 확인하고 다음 빌드 번호를 정합니다. 한국어 설명, 지원 URL, 개인정보 처리방침 URL, 연령 등급, 앱 개인정보 응답과 최신 iPhone 스크린샷을 채웁니다.
+- 심사 메모에 로그인 절차, AI 연습 진입, 계정 삭제 위치, 스토어 검증 순서를 적습니다. 로그인이 필요한 경우 심사팀이 기능에 접근할 방법을 제공합니다.
+- TestFlight에서 Google·Apple 로그인과 Sandbox 거래를 검증합니다. 상품 등록 상태, 계약, 서버 환경, 심사 제출 결과는 App Store Connect에서 확인합니다.
+- [앱 심사 지침과 최소 기능 요건](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality)

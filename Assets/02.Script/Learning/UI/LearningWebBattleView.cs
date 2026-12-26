@@ -48,8 +48,17 @@ public sealed class LearningWebBattleView : MonoBehaviour
         {
             root = activity.Call<AndroidJavaObject>("findViewById", 16908290); // android.R.id.content
             webView = new AndroidJavaObject("android.webkit.WebView", activity);
+            webView.Call("setVerticalScrollBarEnabled", false);
+            webView.Call("setHorizontalScrollBarEnabled", false);
+            webView.Call("setOverScrollMode", 2); // OVER_SCROLL_NEVER
+            using var androidVersion = new AndroidJavaClass("android.os.Build$VERSION");
+            int sdk = androidVersion.GetStatic<int>("SDK_INT");
             using (var settings = webView.Call<AndroidJavaObject>("getSettings"))
             {
+                if (sdk >= 33)
+                    settings.Call("setAlgorithmicDarkeningAllowed", false);
+                else if (sdk >= 29)
+                    settings.Call("setForceDark", 0); // FORCE_DARK_OFF
                 settings.Call("setJavaScriptEnabled", true);
                 settings.Call("setDomStorageEnabled", true);
                 settings.Call("setAllowFileAccess", false);
