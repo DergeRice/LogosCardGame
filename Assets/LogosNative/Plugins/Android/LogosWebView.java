@@ -25,6 +25,8 @@ public final class LogosWebView {
         activity.runOnUiThread(() -> {
             if (view != null) return;
             view = new WebView(activity);
+        view.setVerticalScrollBarEnabled(false);
+        view.setHorizontalScrollBarEnabled(false);
             if (android.os.Build.VERSION.SDK_INT >= 33)
                 view.getSettings().setAlgorithmicDarkeningAllowed(false);
             else if (android.os.Build.VERSION.SDK_INT >= 29)
