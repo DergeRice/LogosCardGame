@@ -52,3 +52,20 @@ test('quiz and gold are server gated and deduplicated, raw receipts remain priva
  consumeFreePlay(g,p);consumeFreePlay(g,p);assert.equal(canPlayFree(g,p),false);
  dailyProgress(home,Date.now()+86400000);assert.equal(home.daily?.freePlaysUsed??0,0);
 });
+
+test('sandbox access and free-play quota apply only to a designated signed-in account',()=>{
+ const g=new Game({unifiedPlay:true,planGate:false});
+ const tester=g.newPlayer('tester'),guest=g.newPlayer('guest'),other=g.newPlayer('other');
+ tester.accountId='tester';other.accountId='other';
+ g.sandboxAccounts.add('tester');
+ for(const p of [guest,other,tester]){
+  const view=g.community.view(p);
+  assert.equal(view.planGate,p===tester);
+  assert.deepEqual(view.planStores,p===tester?['ios']:[]);
+  consumeFreePlay(g,p);consumeFreePlay(g,p);
+  assert.equal(canPlayFree(g,p),p!==tester);
+ }
+ tester.accountId=undefined;
+ assert.deepEqual(g.storesFor(tester),[]);
+ assert.equal(g.planEnabled(tester),false);
+});

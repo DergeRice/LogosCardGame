@@ -47,6 +47,12 @@ function applyGoBenefit(judgment:Judgment,go:number){
 export class Game {
  adRewardsEnabled=false;
  planGate=false;
+ // Sandbox access uses the authenticated account ID, never a client-supplied flag.
+ readonly sandboxAccounts=new Set<string>();
+ planEnabled(p:Pick<Player,'accountId'>){return this.planGate||!!p.accountId&&this.sandboxAccounts.has(p.accountId);}
+ storesFor(p:Pick<Player,'accountId'>){
+  return p.accountId&&this.sandboxAccounts.has(p.accountId)?['ios']:this.planStores;
+ }
  planStores:string[]=[];
  unifiedPlay=false;
  ticketEconomy=false;
@@ -767,7 +773,7 @@ export class Game {
   p.touchedAt = Date.now(); this.tick();
   if(msg.type!=='ping')this.audit(p,'request','info',msg);
   const action=String(msg.type);
-  if(this.planGate&&(/^(miniGame|flight|study|homeSave|homeVisit|buyTicket|claimDaily|lessonAnswer|friendRequest|friendInvite|setAvatar|renameNickname|store)/.test(action))){
+  if(this.planEnabled(p)&&(/^(miniGame|flight|study|homeSave|homeVisit|buyTicket|claimDaily|lessonAnswer|friendRequest|friendInvite|setAvatar|renameNickname|store)/.test(action))){
    const record=this.community.record(p);
    const legacyInventory=record.legacyPurchases&&['storeOpen','storeEquip','storeEmotes','storeRedeem'].includes(action);
    if(!hasPlan(homeState(this,p))&&!legacyInventory&&!record.superUser)return this.fail(p,'구독 전용 기능이에요.');

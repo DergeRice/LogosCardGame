@@ -1,3 +1,4 @@
+import {isPlan} from '../shared/plans.js';
 type Send=(type:string,extra?:Record<string,unknown>)=>boolean;
 type Reply={requestId?:string;enabled?:boolean;sandbox?:boolean;membership?:string;message?:string;transactionId?:string;duplicate?:boolean};
 
@@ -34,4 +35,23 @@ export async function purchaseStoreKit(send:Send,accountId:string,productId:stri
  if(!result.transactionId)throw Error('Apple 거래 정보를 받지 못했어요.');
  await settleStoreKit(send,accountId,productId,result.transactionId);
  return true;
+}
+
+// Unity's restore callback starts FetchPurchases; OnPurchasesFetched may arrive later.
+export async function restorePlans(send:Send,accountId:string){
+ const bridge=window.LogosNative!;
+ await bridge.request('restoreSubscriptions');
+ const settled=new Set<string>();
+ let failure:unknown;
+ for(const wait of [0,300,600,1200,2000]){
+  if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+  const {transactions}=await bridge.request('storeKitUnfinished',{accountId});
+  for(const row of transactions){
+   if(!isPlan(row.productId)||settled.has(row.transactionId))continue;
+   settled.add(row.transactionId);
+   try{await settleStoreKit(send,accountId,row.productId,row.transactionId);return;}
+   catch(error){failure=error;}
+  }
+ }
+ if(failure)throw failure;
 }

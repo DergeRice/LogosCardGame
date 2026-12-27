@@ -3,7 +3,7 @@ import type {CommunityView} from '../shared/community.js';
 import {PLANS,type PlanId} from '../shared/plans.js';
 import {lessons} from '../shared/principle.js';
 import {purchaseDiamondPack} from './nativePurchase.js';
-import {refreshPlan,purchaseStoreKit,settleStoreKit,storeKitStatus} from './storeKitPurchase.js';
+import {refreshPlan,purchaseStoreKit,restorePlans,storeKitStatus} from './storeKitPurchase.js';
 import {ControlIcon} from './ControlIcon.js';
 import {StudyPanel} from './StudyPanel.js';
 import './plan-panels.css';
@@ -32,7 +32,7 @@ export function PlanCover({open}:{open:()=>void}){
 }
 export function Plans({community,send,connected,account,login,close,subscribed}:Props&{account:string;login:()=>void;close:()=>void;subscribed:boolean}){
  const [note,setNote]=useState(''),[busy,setBusy]=useState(false),[prices,setPrices]=useState<Record<string,string>>({});
- const [legal,setLegal]=useState('');
+ const [legal,setLegal]=useState(''),[sandbox,setSandbox]=useState(false);
  const bridge=window.LogosNative,platform=bridge?.platform,ios=platform==='ios';
  const enabled=Boolean(account&&bridge?.plansVersion&&connected&&community?.planStores?.includes(platform!));
  const active=community?.home?.subscription;
@@ -43,6 +43,7 @@ export function Plans({community,send,connected,account,login,close,subscribed}:
    try{
     const status=await storeKitStatus(send);
     if(!status.enabled||!live)return;
+    setSandbox(!!status.sandbox);
     const data=await bridge!.request('storeKitProducts');
     if(live)setPrices(data.prices);
    }catch{if(live)setNote('App Store 연결을 확인해 주세요.')}
@@ -56,11 +57,7 @@ export function Plans({community,send,connected,account,login,close,subscribed}:
   setBusy(true);setNote('');
   try{
    if(!id){
-    if(ios){
-     await bridge.request('restoreSubscriptions');
-     const {transactions}=await bridge.request('storeKitUnfinished',{accountId:account});
-     for(const row of transactions)await settleStoreKit(send,account,row.productId,row.transactionId);
-    }
+    if(ios)await restorePlans(send,account);
     const status=await refreshPlan(send);
     setNote(status.enabled?'구독을 복원했어요.':'이 계정의 활성 구독을 찾지 못했어요. 결제 직후라면 같은 상품에서 구매 내역을 다시 확인해 주세요.');
    }else if(ios){
@@ -87,14 +84,15 @@ export function Plans({community,send,connected,account,login,close,subscribed}:
  return <div className="hub-modal-backdrop overlaid-hub" onClick={e=>{if(e.currentTarget===e.target&&!busy)close()}}>
   <section className="hub-modal plan-sheet" role="dialog" aria-modal="true" aria-label="플랜 안내">
    <h2>{subscribed?'구독 플랜':'무료 플랜'}</h2>
-   <p>{subscribed?'그래머 카드 무제한 대전과 모든 탭을 이용할 수 있어요.':'하루 두 판까지 무료예요. AI 연습도 포함되며 한국 시간 자정에 다시 채워져요.'}</p>
+   {sandbox&&<p role="status">Apple 샌드박스 테스트 계정</p>}
+   <p>{subscribed?'그래머 카드 무제한 대전과 모든 탭을 이용할 수 있어요.':community?.planGate===false?'현재 구독 출시 전이라 무료로 모든 탭과 무제한 대전을 이용할 수 있어요. 정식 무료 플랜은 매일 두 판입니다.':'하루 두 판까지 무료예요. AI 연습도 포함되며 한국 시간 자정에 다시 채워져요.'}</p>
    {subscribed&&active&&<p>{new Date(active.expiresAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})} {active.renews?'갱신 예정':'만료 예정'}</p>}
    {!subscribed&&<><h3>구독 플랜</h3><p>무제한 대전, 미니게임, 확인 문제와 단어 학습, 미션, 상점, 프로필 꾸미기를 이용해요.</p>
     <div className="plan-choices">{(Object.keys(PLANS) as PlanId[]).map(id=><button key={id} disabled={busy||!enabled||(ios&&!prices[id])} onClick={()=>void perform(id)}><b>{PLANS[id].duration}</b>{prices[id]??PLANS[id].won.toLocaleString('ko-KR')+'원'}</button>)}</div>
     <p>선택한 기간의 총액이 결제되며 해지 전까지 매월 또는 매년 자동 갱신됩니다. 무료 플랜은 자동으로 결제되지 않아요.</p>
     {!account?<button onClick={login}>계정 로그인</button>:!enabled&&<p>구독 판매 준비 중입니다. 승인된 앱에서 이용할 수 있어요.</p>}</>}
    <p>해지하면 다음 갱신이 중단되며 결제한 기간까지 이용할 수 있어요. 환불은 결제한 스토어에 요청해 주세요.</p>
-   {platform&&<div className="plan-links"><button disabled={busy} onClick={()=>void bridge!.request('manageSubscriptions')}>구독 관리·해지</button><button disabled={busy||!enabled} onClick={()=>void perform()}>구매 복원</button></div>}
+   {bridge?.plansVersion&&<div className="plan-links"><button disabled={busy} onClick={()=>void bridge!.request('manageSubscriptions')}>구독 관리·해지</button><button disabled={busy||!enabled} onClick={()=>void perform()}>구매 복원</button></div>}
    <div className="plan-links"><button onClick={()=>setLegal('/privacy.html')}>개인정보 처리방침</button><button onClick={()=>setLegal('/terms.html')}>이용약관</button></div>
    {legal&&<><iframe style={{width:'100%',height:'45dvh',border:0,background:'white'}} title="정책 안내" src={legal}/><button onClick={()=>setLegal('')}>안내 접기</button></>}
    {note&&<p role="status">{note}</p>}<button className="hub-pill" disabled={busy} onClick={close}>닫기</button>

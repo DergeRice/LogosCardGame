@@ -58,7 +58,12 @@ export class BattleArena extends DurableObject<Env>{
  constructor(ctx:DurableObjectState,env:Env){
   super(ctx,env);
   this.audit=new AuditStore(ctx.storage.sql,env.CAPTURE_DIAGNOSTICS==='1');
-  this.game=new Game({ticketEconomy:true,unifiedPlay:true,membershipSales:false,adRewardsEnabled:false,planGate:env.PLAN_GATE==='1',planStores:(env.PLAN_STORES??'').split(',').filter(s=>s==='android'?!!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:s==='ios'&&!!env.APPLE_IAP_MODE&&!!env.APPLE_IAP_PRIVATE_KEY),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
+  this.game=new Game({ticketEconomy:true,unifiedPlay:true,membershipSales:false,adRewardsEnabled:false,planGate:env.PLAN_GATE==='1',planStores:(env.PLAN_STORES??'').split(',').filter(s=>s==='android'?!!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:s==='ios'&&env.APPLE_IAP_MODE==='production'&&!!env.APPLE_IAP_PRIVATE_KEY&&!!env.APPLE_IAP_KEY_ID&&!!env.APPLE_IAP_ISSUER_ID&&!!env.APPLE_APP_ID),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
+  if(env.APPLE_IAP_MODE==='sandbox'){
+   for(const id of env.APPLE_IAP_SANDBOX_ACCOUNTS?.split(',')??[]){
+    if(this.appleStoreConfig(id.trim()))this.game.sandboxAccounts.add(id.trim());
+   }
+  }
   ctx.blockConcurrencyWhile(async()=>{
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY,value TEXT NOT NULL)');
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS connections (ip TEXT PRIMARY KEY,count INTEGER NOT NULL,expires INTEGER NOT NULL)');
@@ -264,7 +269,7 @@ export class BattleArena extends DurableObject<Env>{
       const apple=this.appleStoreConfig(account),google=this.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON;
       const platform=msg.type==='iapPurchase'?'android':'ios';
       const prior=record.receipt,home=homeState(this.game,p);
-      if(!refresh&&(!requestId||!this.game.planStores.includes(platform)||(platform==='ios'&&!apple)))throw Error('구독 판매 준비 중이에요.');
+      if(!refresh&&(!requestId||!this.game.storesFor(p).includes(platform)||(platform==='ios'&&!apple)))throw Error('구독 판매 준비 중이에요.');
       if(msg.type==='appleIapPreflight'){
        if(p.room||(home.subscription?.expiresAt??0)>Date.now())throw Error('진행 중인 게임 또는 구독을 확인해 주세요.');
        this.game.send(adapter,{type:'appleIapPreflight',requestId});return;

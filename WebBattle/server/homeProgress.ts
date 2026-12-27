@@ -90,11 +90,11 @@ export function homeAction(game:Game,p:Player,msg:Record<string,unknown>){
 
 export function canPlayFree(game:Game,p:Player){
  const home=homeState(game,p);
- return !game.planGate||game.community.record(p).superUser===true||hasPlan(home)||(home.daily?.freePlaysUsed??0)<DAILY_FREE_PLAYS;
+ return !game.planEnabled(p)||game.community.record(p).superUser===true||hasPlan(home)||(home.daily?.freePlaysUsed??0)<DAILY_FREE_PLAYS;
 }
 export function consumeFreePlay(game:Game,p:Player){
  const home=homeState(game,p);
- if(!game.planGate||game.community.record(p).superUser||hasPlan(home))return;
+ if(!game.planEnabled(p)||game.community.record(p).superUser||hasPlan(home))return;
  const daily=dailyProgress(home);daily.freePlaysUsed=(daily.freePlaysUsed??0)+1;
 }
 
