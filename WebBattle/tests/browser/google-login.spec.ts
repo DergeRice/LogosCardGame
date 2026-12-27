@@ -52,5 +52,35 @@ test('cached game account skips provider selection, including intro URL',async({
 test('expired cached account returns to sign-in instead of silently entering another guest',async({page})=>{
  await page.addInitScript(()=>{if(!sessionStorage.getItem('invalid-cache-test')){localStorage.setItem('logos-account-token','expired-token');sessionStorage.setItem('invalid-cache-test','1')}});
  await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const m=JSON.parse(String(raw));if(m.type==='hello')ws.send(JSON.stringify({type:'session',id:'guest',token:'guest-token',name:'게스트',avatar:'pronoun',rating:1000,points:0,coins:0,account:null}));}));
- await page.goto('/',{waitUntil:'domcontentloaded'});await expect(page.getByRole('main',{name:'로고스 카드게임 로그인'})).toBeVisible({timeout:60000});expect(await page.evaluate(()=>localStorage.getItem('logos-account-token'))).toBe(null);
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ // The same heading is present during asset preload, before the server checks the token.
+ await page.waitForURL('**/?intro',{waitUntil:'domcontentloaded',timeout:60000});
+ await expect(page.getByRole('main',{name:'그래머 카드 로그인'})).toBeVisible();
+ expect(await page.evaluate(()=>localStorage.getItem('logos-account-token'))).toBe(null);
+});
+
+test('iOS WebView waits for its native bridge before requesting Apple login',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(window,'webkit',{value:{messageHandlers:{logosNative:{postMessage:()=>{}}}},configurable:true});
+ });
+ const requests:string[]=[];
+ await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{
+  const msg=JSON.parse(String(raw));
+  if(msg.type==='hello')ws.send(JSON.stringify({type:'session',name:'게스트',token:'guest'}));
+  if(msg.type==='googleBegin'||msg.type==='appleBegin')requests.push(msg.type+'-'+msg.platform);
+  if(msg.type==='appleBegin')ws.send(JSON.stringify({type:'appleChallenge',nonce}));
+ }));
+ await page.goto('/');
+ const apple=page.getByRole('button',{name:'Apple로 로그인'});
+ await expect(apple).toBeVisible({timeout:60000});
+ await expect(apple).toBeDisabled();
+ await expect(page.getByRole('button',{name:'Google로 로그인'})).toHaveCount(0);
+ expect(requests).toEqual([]);
+ await page.evaluate(()=>{
+  Object.defineProperty(window,'LogosNative',{value:{platform:'ios'}});
+  window.dispatchEvent(new Event('logos-native-ready'));
+  window.dispatchEvent(new Event('logos-native-ready'));
+ });
+ await expect(apple).toBeEnabled();
+ expect(requests).toEqual(['appleBegin-ios']);
 });

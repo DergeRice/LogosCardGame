@@ -1,5 +1,16 @@
 # 그래머 카드 작업 기록
 
+## 2026-12-28 · 그래머 카드 v0.9.259와 iOS 1.1.6 (123)
+
+- 08:40 KST [App Store Connect 1.1.6](https://appstoreconnect.apple.com/apps/6829671850/distribution/ios/version/inflight)로 빌드 123 업로드 100%와 EXPORT SUCCEEDED를 확인했다. iOS SDK 26.5의 2027년 4월 기한과 UnityRuntime.framework dSYM 누락 경고가 있다. 브라우저 접근이 없어 처리 완료·빌드 교체·심사 제출은 미확인이다. 마지막으로 선택된 빌드는 122다. 한국 App Store 공개 조회 0건이며 Play 운영 118, 내부 119, 구독 두 상품은 초안이다.
+- v0.9.258에서 로그인 그림과 접근성 이름, 브라우저 제목, 서비스 소개·문의 문구를 그래머 카드로 변경했다. 작은 화면의 그림과 데스크톱의 로그인 버튼이 화면 밖으로 나가거나 하단 안내와 겹치는 현상을 고쳤다. v0.9.259는 WKWebView 메시지 처리기가 먼저 등록된 경우 Unity 브리지가 도착할 때까지 기다리고 iOS에는 Apple·게스트 로그인만 제공한다. iOS용 Google 로그인 구현은 없다. [운영 웹](https://logos-card-battle.netlify.app/)에서 v0.9.259와 새 제목 이미지를 확인했다.
+- Chromium·WebKit 로그인 레이아웃 10건, 로그인 타이밍·캐시·팝업 8건, 구독 복원과 무료 한도 모의 검사 통과. 만료 토큰 검사는 로딩 화면이 먼저 나타나는 문제 때문에 실제 로그인 복귀 주소까지 기다리도록 수정했다. TypeScript·Vite 통과. 실제 스토어 구매는 포함하지 않았다.
+- 원본 Unity에서 LOGOS_IOS_SIMULATOR=1이면 Builds/iOS-Simulator-번호로 arm64 시뮬레이터용, 기본값이면 Builds/iOS-번호로 실기기용을 내보낸다. 완료 후 SDK·아키텍처와 결제 설정을 원복한다. 웹 게임에서는 이전 스태미나 알림 자동 요청과 iOS 시작 권한 요청을 건너뛴다. iPhone 17 Pro Max와 iPad Pro 13 시뮬레이터 재시작 후 알림 없이 새 타이틀, 캐릭터, Apple·게스트 버튼을 확인했다. Builds/Verification/Grammar-123/에 1320×2868과 2064×2752 원본을 저장했다.
+- 실기기용 123 아카이브의 서명과 개인 팀, 표시 이름, 번들, 버전, 알림 설정 및 122와 동일한 1024 아이콘을 확인했다. iPhone 16 Pro에서 122를 123으로 업데이트하고 실행했다. Unity IAP에서 월 5,900원, 연 59,000원, 다이아 100·300·1000·3000의 1,200·2,900·8,900·24,900원을 모두 구매 가능으로 조회했다. 심사용 계정 사전 검증 성공과 게스트의 구독·제한 비활성을 운영 서버에서 재확인했다. 구매 승인, 지급, 갱신 및 복원 실거래는 미검증이다.
+- 새 제목은 내장 image_gen으로 기존 title-mobile.webp를 편집한 뒤 WebBattle/public/landing/grammar-card.webp 및 grammar-card-mobile.webp로 저장했다. 원본은 보존했다. 최종 프롬프트는 아래와 같다.
+
+> Edit the supplied transparent game title. Replace only the large Korean text with exactly “그래머 카드” (five syllables 그 래 머 카 드, space after 머). Keep “게임으로 재밌게 배우는 영문법” exactly on the smaller line above. Preserve the rounded glossy gold lettering, dark green outline, arch, sparkles and leaves. Wide centered 3:1 logo, full edges visible. Transparent background, no other text.
+
 ## 2026-12-27 · WebBattle v0.9.257 및 iOS 122 기기 확인
 
 - iPhone 16 Pro에 1.1.6 (122)를 설치하고 설치 목록에서 그래머 카드 이름과 패키지를 확인했다. 실행 명령이 시간 초과됐고 이후 iPhone은 사용 불가, Android는 미연결이다. 화면 확인과 실제 구독 결제·복원은 미검증이다.

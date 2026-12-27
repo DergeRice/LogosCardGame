@@ -16,6 +16,8 @@ public static class LocalNotificationScheduler
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoInitialize()
     {
+        // The WebView game has no stamina reminders. Other scenes still opt in as before.
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "6.WebBattleScreen") return;
         Initialize();
     }
 

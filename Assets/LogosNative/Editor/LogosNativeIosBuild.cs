@@ -15,12 +15,17 @@ namespace Logos.Native.Editor
                 throw new ArgumentException("LOGOS_IOS_BUILD_NUMBER must be a positive integer.");
             const string settingsPath = "Assets/LogosNative/Resources/LogosNativeSettings.json";
             var originalSettings = File.ReadAllText(settingsPath);
+            var simulator = Environment.GetEnvironmentVariable("LOGOS_IOS_SIMULATOR") == "1";
+            var oldSdk = PlayerSettings.iOS.sdkVersion;
+            var oldArchitecture = PlayerSettings.iOS.simulatorSdkArchitecture;
             var oldId = PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS);
             var oldBuild = PlayerSettings.iOS.buildNumber;
             var oldTeam = PlayerSettings.iOS.appleDeveloperTeamID;
             var oldSigning = PlayerSettings.iOS.appleEnableAutomaticSigning;
             var oldTarget = PlayerSettings.iOS.targetOSVersionString;
             try {
+                PlayerSettings.iOS.sdkVersion = simulator ? iOSSdkVersion.SimulatorSDK : iOSSdkVersion.DeviceSDK;
+                if (simulator) PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
                 var config = JsonUtility.FromJson<LogosCommerceBridge.Settings>(originalSettings);
                 config.commerceEnabled = Environment.GetEnvironmentVariable("LOGOS_IOS_COMMERCE_ENABLED") == "1";
                 File.WriteAllText(settingsPath, JsonUtility.ToJson(config));
@@ -34,12 +39,22 @@ namespace Logos.Native.Editor
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                     scenes = new[] { "Assets/01.Scene/6.WebBattleScreen.unity" },
                     target = BuildTarget.iOS,
-                    locationPathName = "Builds/iOS-" + buildNumber,
+                    locationPathName = (simulator ? "Builds/iOS-Simulator-" : "Builds/iOS-") + buildNumber,
                     options = BuildOptions.None
                 });
                 if (report.summary.result != BuildResult.Succeeded) throw new Exception("Unity iOS build failed: " + report.summary.result);
+#if UNITY_IOS
+                // Only this web-only player omits the legacy stamina reminder permission prompt.
+                var plistPath = Path.Combine(report.summary.outputPath, "Info.plist");
+                var plist = new UnityEditor.iOS.Xcode.PlistDocument();
+                plist.ReadFromFile(plistPath);
+                plist.root.SetBoolean("UnityNotificationRequestAuthorizationOnAppLaunch", false);
+                plist.WriteToFile(plistPath);
+#endif
                 Debug.Log("LOGOS_IOS_BUILD_OK");
             } finally {
+                PlayerSettings.iOS.simulatorSdkArchitecture = oldArchitecture;
+                PlayerSettings.iOS.sdkVersion = oldSdk;
                 PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, oldId);
                 PlayerSettings.iOS.buildNumber = oldBuild;
                 PlayerSettings.iOS.appleDeveloperTeamID = oldTeam;

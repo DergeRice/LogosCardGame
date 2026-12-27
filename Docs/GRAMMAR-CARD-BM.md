@@ -1,5 +1,13 @@
 # 그래머 카드 서비스 운영 기준
 
+## 2026-12-28 · 배포 기준과 심사 동선
+
+- 08:40 KST [App Store Connect 1.1.6](https://appstoreconnect.apple.com/apps/6829671850/distribution/ios/version/inflight)로 빌드 123 업로드 100%와 EXPORT SUCCEEDED를 확인했다. iOS SDK 26.5의 2027년 4월 기한과 UnityRuntime.framework dSYM 누락 경고가 있다. 브라우저 접근이 없어 처리 완료·빌드 교체·심사 제출은 미확인이다. 마지막으로 선택된 빌드는 122다. 한국 App Store 공개 조회 0건이며 Play 운영 118, 내부 119, 구독 두 상품은 초안이다.
+- 운영 웹 v0.9.259, 승인 전 서버 정책 유지. iOS 빌드 123을 iPhone 16 Pro에 설치하고 실행했다. StoreKit에서 정기 결제 두 상품의 원화 표시와 구매 가능 상태를 조회했다. 실제 결제·복원·만료 검증은 남아 있다. 12월 28일 Play 재조회에서 공개 118, 내부 119, 두 구독은 초안이다.
+- iOS 심사자는 게스트로 로그인한 뒤 프로필 → 계정 로그인에서 전달받은 게임 계정으로 접속한다. 첫 안내를 마치고 홈 → 무료 플랜에서 1개월 또는 1년을 선택하거나 구매 복원, 구독 관리·해지를 확인한다. Apple 계정 비밀번호나 개발자 계정은 전달하지 않는다. 제출 전 이 경로를 실기기에서 확인한다. 스토어 계정과 심사용 게임 계정은 서로 다르다.
+- [Apple 엔지니어 답변](https://developer.apple.com/forums/thread/806452)에 따르면 첫 공개 전에는 운영 API 접근이 제한된다. 현재 샌드박스 200, 운영 401은 이 설명과 일치한다. 샌드박스 결과를 운영 거래로 인정하지 않는다. 최초 공개 직후 운영 API를 재확인하고 실제 거래를 검증한다. 일반 판매는 그때까지 닫아 둔다.
+- [첫 구독의 버전 동시 제출](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/)과 [스크린샷 규격](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)을 참조한다. 로그인 화면 외에 실제 게임 진행 화면과 결제 화면을 별도로 준비한다. 제출 시 수출 규정, 연령·개인정보, 심사 연락처와 각 상품의 심사 정보를 검토한다.
+
 ## 2026-12-27 판매 전 검증 상태
 
 - WebBattle v0.9.257의 운영 서버는 승인 전 설정이다. 인증된 심사용 게임 계정 하나에 한해 iOS 샌드박스 구매와 무료 제한을 시험한다. 게스트와 일반 이용자는 판수 무제한, 구독 판매 중지 상태다. 광고 보상은 모두 꺼져 있다. 심사용 계정은 스토어 샌드박스 계정과 별개다.

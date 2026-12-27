@@ -3,7 +3,7 @@ import sharp from 'sharp';
 test.use({autoGuest:false});
 test('illustrated entry reveals two login choices and retains guest credentials for return',async({page})=>{
  const hello:any[]=[];await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const msg=JSON.parse(String(raw));if(msg.type==='hello'){hello.push(msg);ws.send(JSON.stringify({type:'session',token:'guest-account-token',name:'게스트 1234',avatar:'pronoun',rating:1000,points:0,account:null}));ws.send(JSON.stringify({type:'home',rating:1000,points:0}))}}));
- await page.goto('/');await expect(page.getByRole('heading',{name:'로고스 카드게임',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:/Google로 로그인/})).toBeEnabled();await expect(page.getByRole('button',{name:/Apple ID로 로그인/})).toBeEnabled();await expect(page.getByText('업데이트 예정',{exact:true})).toHaveCount(0);await expect(page.locator('.entry-login-options button')).toHaveCount(3);await expect(page.locator('.quick-start')).toHaveCount(0);expect(hello.length).toBe(0);
+ await page.goto('/');await expect(page.getByRole('heading',{name:'그래머 카드',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:/Google로 로그인/})).toBeEnabled();await expect(page.getByRole('button',{name:/Apple ID로 로그인/})).toBeEnabled();await expect(page.getByText('업데이트 예정',{exact:true})).toHaveCount(0);await expect(page.locator('.entry-login-options button')).toHaveCount(3);await expect(page.locator('.quick-start')).toHaveCount(0);expect(hello.length).toBe(0);
  await expect(page.locator('.landing-art[data-pixi="ready"] canvas')).toBeVisible();
  const timing=await page.locator('.landing-cta').evaluate(el=>parseFloat(getComputedStyle(el).animationDelay));expect(timing).toBe(1.4);
  await page.waitForTimeout(3400);await page.screenshot({path:'docs/screenshots/login-only.png'});
@@ -23,6 +23,7 @@ test('desktop login keeps every button clickable above the version and copyright
  for(const size of [{width:1440,height:900},{width:1366,height:768},{width:1280,height:720}]){
   await page.setViewportSize(size);await page.goto('/?intro');await expect(page.locator('.landing-art[data-pixi="ready"] canvas')).toBeVisible();
   const buttons=page.locator('.entry-login-options button');
+  await expect(buttons.last()).toBeVisible({timeout:60000});
   for(const button of await buttons.all()){
    const box=(await button.boundingBox())!;expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(size.height-34);
   }
@@ -30,7 +31,7 @@ test('desktop login keeps every button clickable above the version and copyright
   expect(footer.y).toBeGreaterThan((await buttons.last().boundingBox())!.y+(await buttons.last().boundingBox())!.height);
   await expect(page.getByRole('button',{name:/게스트로 로그인/})).toBeEnabled();
  }
- await page.getByRole('button',{name:/게스트로 로그인/}).click();await expect(page.locator('.welcome-profile')).toBeVisible();
+ await page.getByRole('button',{name:/게스트로 로그인/}).click();await expect(page.getByRole('tab',{name:'홈'})).toBeVisible();
 });
 
 test('login art and buttons fit narrow portrait screens',async({page})=>{

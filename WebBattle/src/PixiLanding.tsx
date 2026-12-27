@@ -3,8 +3,8 @@ import type {Application,Particle,Sprite} from 'pixi.js';
 import {isMobileGraphics,pixiResolution,watchContextLoss} from './pixiRuntime.js';
 import {isUnityWebView} from './unityWebView.js';
 
-const desktopAssets=['/landing/cards.png','/landing/title.png','/landing/mascots.png'];
-const mobileAssets=['/landing/cards-mobile.webp','/landing/title-mobile.webp','/landing/mascots-mobile.webp'];
+const desktopAssets=['/landing/cards.png','/landing/grammar-card.webp','/landing/mascots.png'];
+const mobileAssets=['/landing/cards-mobile.webp','/landing/grammar-card-mobile.webp','/landing/mascots-mobile.webp'];
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const spring=(t:number)=>1-Math.exp(-5*t)*Math.cos(2.5*Math.PI*t);
 

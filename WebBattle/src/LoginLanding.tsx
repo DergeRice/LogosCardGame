@@ -4,11 +4,11 @@ import {PixiLanding} from './PixiLanding.js';
 
 export function LoginLanding({onGuest,departing=false,loading,restoring=false}:{onGuest:()=>void;departing?:boolean;loading?:{ready:boolean;percent:number;failed:number};restoring?:boolean}){
  const [ready,setReady]=useState(false),show=useCallback(()=>setReady(true),[]);
- return <><main className={`login-landing ${ready?'landing-ready':''} ${departing?'landing-departing':''}`} aria-label="로고스 카드게임 로그인">
+ return <><main className={`login-landing ${ready?'landing-ready':''} ${departing?'landing-departing':''}`} aria-label="그래머 카드 로그인">
   <div className="landing-background" aria-hidden="true"/>
   <div className="landing-content">
    <PixiLanding onReady={show}/>
-   <h1 className="landing-visually-hidden">로고스 카드게임</h1>
+   <h1 className="landing-visually-hidden">그래머 카드</h1>
    <div className={loading&&!loading.ready?"landing-cta landing-cta-preloading":"landing-cta"}>
     {loading&&!loading.ready?<div className="entry-preload" role="status">
      <progress aria-label="리소스 로딩" max={100} value={loading.percent}/>
