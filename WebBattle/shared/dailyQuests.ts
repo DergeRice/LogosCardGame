@@ -10,7 +10,7 @@ export const DAILY_QUESTS:DailyQuest[]=[
  gold('frame','프레임 변경하기',100),gold('character','캐릭터 변경하기',200),
  gold('storage','보관함에 카드 넣기',100),gold('win','승리하기',200),
  gold('win2','2GO로 승리하기',900),gold('win3','3GO로 승리하기',1900),
- gold('friend','친구 요청 보내기',200),gold('room','게임방 만들기',100),
+ gold('principle','프린서플 확인 문제 3개 풀기',200,3),gold('room','게임방 만들기',100),
  gold('login','접속하기',50),gold('sentences','문장 3번 완성하기',200,3),
  gold('miniStart','미니게임 플레이하기',100),
  gold('study','단어 학습 하기',100,1,4),gold('perfect','단어 학습 100점 맞기',200,1,4),

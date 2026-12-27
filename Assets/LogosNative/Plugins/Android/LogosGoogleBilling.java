@@ -42,6 +42,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
     private static final Map<String, String> purchaseTokens = new HashMap<>();
 
     private LogosGoogleBilling() { }
+    private static boolean isPlan(String id) { return "grammar_monthly".equals(id) || "grammar_yearly".equals(id); }
 
     public static void purchase(final String productId, final String accountHash, final String callbackObject, final String callbackMethod) {
         final Activity activity = UnityPlayer.currentActivity;
@@ -49,7 +50,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
             emitFailure(callbackObject, callbackMethod, productId, "현재 화면을 찾지 못했어요.");
             return;
         }
-        if (productId == null || !java.util.Arrays.asList("diamonds_100", "diamonds_300", "diamonds_1000", "diamonds_3000", "membership_naro", "membership_dudu", "membership_corish").contains(productId)) {
+        if (productId == null || !java.util.Arrays.asList("diamonds_100", "diamonds_300", "diamonds_1000", "diamonds_3000", "grammar_monthly", "grammar_yearly").contains(productId)) {
             emitFailure(callbackObject, callbackMethod, productId, "상품 ID가 비어있어요.");
             return;
         }
@@ -62,7 +63,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
     }
 
     public static void confirm(final String productId) {
-        if (billingClient == null || productId == null) {
+        if (billingClient == null || productId == null || isPlan(productId)) {
             return;
         }
         final String token = purchaseTokens.get(productId);
@@ -117,7 +118,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
     // on the next tap instead of showing ITEM_ALREADY_OWNED and stranding it.
     private static void recoverOrLaunch(final Activity activity, final String productId) {
         final QueryPurchasesParams params = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.INAPP)
+            .setProductType(isPlan(productId) ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP)
             .build();
         billingClient.queryPurchasesAsync(params, (result, purchases) -> {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
@@ -137,7 +138,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
     private static void queryAndLaunch(final Activity activity, final String productId) {
         final QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
             .setProductId(productId)
-            .setProductType(BillingClient.ProductType.INAPP)
+            .setProductType(isPlan(productId) ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP)
             .build();
         final QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
             .setProductList(Collections.singletonList(product))
@@ -155,26 +156,32 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
             }
 
             final ProductDetails detail = details.get(0);
-            // Billing 8 one-time products require the token for the selected purchase option.
-            // Only the configured standard buy option is sold; never pick a rental/discount accidentally.
-            ProductDetails.OneTimePurchaseOfferDetails selectedOffer = null;
-            final List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();
-            if (offers != null) {
-                for (ProductDetails.OneTimePurchaseOfferDetails offer : offers) {
+            String offerToken = null;
+            if (isPlan(productId)) {
+                List<ProductDetails.SubscriptionOfferDetails> plans = detail.getSubscriptionOfferDetails();
+                if (plans != null) for (ProductDetails.SubscriptionOfferDetails plan : plans) {
+                    if ("standard".equals(plan.getBasePlanId()) && plan.getOfferId() == null) {
+                        offerToken = plan.getOfferToken();
+                        break;
+                    }
+                }
+            } else {
+                List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();
+                if (offers != null) for (ProductDetails.OneTimePurchaseOfferDetails offer : offers) {
                     if ("standard".equals(offer.getPurchaseOptionId()) && offer.getRentalDetails() == null
-                        && (offer.getOfferId() == null || offer.getOfferId().isEmpty())) {
-                        selectedOffer = offer;
+                            && (offer.getOfferId() == null || offer.getOfferId().isEmpty())) {
+                        offerToken = offer.getOfferToken();
                         break;
                     }
                 }
             }
-            if (selectedOffer == null || selectedOffer.getOfferToken().isEmpty()) {
+            if (offerToken == null || offerToken.isEmpty()) {
                 failActive("현재 계정에서 구매할 수 있는 상품 옵션이 없어요.");
                 return;
             }
             final BillingFlowParams.ProductDetailsParams productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
                 .setProductDetails(detail)
-                .setOfferToken(selectedOffer.getOfferToken())
+                .setOfferToken(offerToken)
                 .build();
             final BillingFlowParams flowParams = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(Collections.singletonList(productParams))
@@ -219,7 +226,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
         if (productId == null) {
             return;
         }
-        purchaseTokens.put(productId, purchase.getPurchaseToken());
+        if (!isPlan(productId)) purchaseTokens.put(productId, purchase.getPurchaseToken());
         try {
             final JSONObject receiptPayload = new JSONObject();
             receiptPayload.put("json", purchase.getOriginalJson());

@@ -19,6 +19,7 @@ function request(send:Send,type:string,fields:Record<string,unknown>={}){
  });
 }
 
+export const refreshPlan=(send:Send)=>request(send,'planRefresh');
 export const storeKitStatus=(send:Send)=>request(send,'appleIapStatus');
 export async function settleStoreKit(send:Send,accountId:string,productId:string,transactionId:string){
  const result=await request(send,'appleIapPurchase',{productId,transactionId});

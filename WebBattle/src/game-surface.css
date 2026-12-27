@@ -108,26 +108,6 @@
   }
 }
 
-.game-hub .hub-membership-shop .shop-physical-banner {
-  position: static;
-  flex: none;
-  align-self: flex-end;
-  margin-top: 6px;
-}
-
-.hub-membership-shop .membership-products {
-  padding-bottom: 4px;
-}
-
-@media (max-height: 480px) {
-  .game-hub .hub-membership-shop {
-    --physical-banner-max-height: 52px;
-  }
-
-  .game-hub .hub-membership-shop .hub-page-heading {
-    display: none;
-  }
-}
 /* Leave the board stationary while points move from the cards to the HUD. */
 .battle.score-building .field-feedback-wrap,
 .battle.score-burst .field-feedback-wrap {

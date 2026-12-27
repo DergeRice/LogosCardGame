@@ -12,12 +12,32 @@ namespace Logos.Native.Editor
         public static void Android() => Build(true);
         public static void AndroidDeviceTest() => Build(false);
 
+        // Play upload certificate, distinct from the Play-distributed APK signing key.
+        const string PlayUploadSha1 = "16A5BAD5796DBBFC24944C674F56BB88701F0002";
+        private static void VerifyUploadKey(string store, string alias, string password) {
+            var keytool = Path.Combine(EditorApplication.applicationContentsPath,
+                "PlaybackEngines/AndroidPlayer/OpenJDK/bin/keytool" + (Application.platform == RuntimePlatform.WindowsEditor ? ".exe" : ""));
+            var info = new System.Diagnostics.ProcessStartInfo(keytool) {
+                UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true,
+                Arguments = "-exportcert -keystore \"" + store + "\" -alias \"" + alias + "\" -storepass:env LOGOS_STORE_PASS"
+            };
+            info.EnvironmentVariables["LOGOS_STORE_PASS"] = password;
+            using (var proc = System.Diagnostics.Process.Start(info))
+            using (var data = new MemoryStream())
+            using (var sha = System.Security.Cryptography.SHA1.Create()) {
+                proc.StandardOutput.BaseStream.CopyTo(data);
+                proc.WaitForExit();
+                if (proc.ExitCode != 0 || BitConverter.ToString(sha.ComputeHash(data.ToArray())).Replace("-", "") != PlayUploadSha1)
+                    throw new InvalidOperationException("Wrong Play upload certificate. Check WebBattle/android/keystore.properties.");
+            }
+        }
+
         private static void Build(bool appBundle) {
             // Play releases must include the verified purchase bridge. A disabled
             // bridge leaves visible diamond offers that cannot open Play Billing.
             var commerceMode=Environment.GetEnvironmentVariable("LOGOS_COMMERCE_ENABLED");
             if(appBundle && commerceMode!="1")
-                throw new InvalidOperationException("Set LOGOS_COMMERCE_ENABLED=1 for a Play release with diamond and membership purchases.");
+                throw new InvalidOperationException("Set LOGOS_COMMERCE_ENABLED=1 for a Play release with diamond purchases.");
             var settingsPath="Assets/LogosNative/Resources/LogosNativeSettings.json";
             var original=File.ReadAllText(settingsPath);
             var originalPlayerSettings=File.ReadAllBytes("ProjectSettings/ProjectSettings.asset");
@@ -30,8 +50,6 @@ namespace Logos.Native.Editor
             var oldCustom=PlayerSettings.Android.useCustomKeystore;var oldBundle=EditorUserBuildSettings.buildAppBundle;
             try {
                 var config=JsonUtility.FromJson<LogosCommerceBridge.Settings>(original);
-                config.levelPlayAppKey=Environment.GetEnvironmentVariable("LOGOS_LEVELPLAY_APP_KEY")??config.levelPlayAppKey;
-                config.rewardedAdUnitId=Environment.GetEnvironmentVariable("LOGOS_LEVELPLAY_REWARDED_ID")??config.rewardedAdUnitId;
                 config.commerceEnabled=commerceMode=="1";
                 File.WriteAllText(settingsPath,JsonUtility.ToJson(config));AssetDatabase.ImportAsset(settingsPath);
                 // Play-installed apps use Google's app-signing certificate, so a locally
@@ -44,8 +62,11 @@ namespace Logos.Native.Editor
                 PlayerSettings.Android.targetSdkVersion=appBundle ? AndroidSdkVersions.AndroidApiLevel36 : oldTarget;
                 EditorUserBuildSettings.buildAppBundle=appBundle;
                 var props=Environment.GetEnvironmentVariable("LOGOS_KEYSTORE_PROPERTIES");
+                if (appBundle && string.IsNullOrEmpty(props))
+                    props = Path.GetFullPath("WebBattle/android/keystore.properties");
                 if(!string.IsNullOrEmpty(props)) {
                     var entries=File.ReadAllLines(props).Where(l=>l.Contains("=")).Select(l=>l.Split(new[]{'='},2)).ToDictionary(p=>p[0].Trim(),p=>p[1].Trim());
+                    if (appBundle) VerifyUploadKey(entries["storeFile"], entries["keyAlias"], entries["storePassword"]);
                     PlayerSettings.Android.useCustomKeystore=true;
                     PlayerSettings.Android.keystoreName=entries["storeFile"];
                     PlayerSettings.Android.keystorePass=entries["storePassword"];

@@ -53,6 +53,9 @@ public final class LogosWebView {
                     Uri uri = request.getUrl();
                     if (allowed(uri.toString())) return false;
                     String host = uri.getHost();
+                    if (!request.isForMainFrame() && "https".equals(uri.getScheme())
+                        && "www.youtube-nocookie.com".equals(host) && uri.getPath() != null
+                        && uri.getPath().startsWith("/embed/")) return false;
                     if (request.isForMainFrame() && request.hasGesture() && "https".equals(uri.getScheme())
                         && ("product.kyobobook.co.kr".equals(host) || "www.aladin.co.kr".equals(host)
                         || ("www.google.com".equals(host) && "/search".equals(uri.getPath())))) {

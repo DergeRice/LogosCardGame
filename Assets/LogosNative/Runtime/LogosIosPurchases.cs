@@ -17,10 +17,11 @@ namespace Logos.Native
         private string requestId;
         private string requestedProduct;
         private bool busy;
+        private readonly Dictionary<string, string> restored = new Dictionary<string, string>();
         public bool Ready { get; private set; }
-        public IEnumerable<(string id, string price)> Products => store.GetProducts().Select(p => (p.definition.id, p.metadata.localizedPriceString));
+        public IEnumerable<(string id, string price)> Products => store.GetProducts().Where(p=>p.availableToPurchase).Select(p => (p.definition.id, p.metadata.localizedPriceString));
         public IEnumerable<(string id, string productId, string signedTransaction)> Pending =>
-            pending.Select(pair => (pair.Key, ProductId(pair.Value), pair.Value.Info.Apple?.jwsRepresentation ?? ""));
+            pending.Select(pair => (pair.Key, ProductId(pair.Value), pair.Value.Info.Apple?.jwsRepresentation ?? "")).Concat(restored.Where(x=>!pending.ContainsKey(x.Key)).Select(x=>(x.Key,x.Value,"")));
 
         public LogosIosPurchases(Action<string, string, string, string, string> reportResult, Action onCatalogReady)
         {
@@ -47,9 +48,8 @@ namespace Logos.Native
                 new ProductDefinition("diamonds_300", ProductType.Consumable),
                 new ProductDefinition("diamonds_1000", ProductType.Consumable),
                 new ProductDefinition("diamonds_3000", ProductType.Consumable),
-                new ProductDefinition("membership_naro", ProductType.Consumable),
-                new ProductDefinition("membership_dudu", ProductType.Consumable),
-                new ProductDefinition("membership_corish", ProductType.Consumable)
+                new ProductDefinition("grammar_monthly", ProductType.Subscription),
+                new ProductDefinition("grammar_yearly", ProductType.Subscription)
             });
         }
         private void Disconnected(StoreConnectionFailureDescription failure)
@@ -60,8 +60,7 @@ namespace Logos.Native
         }
         private void ProductsFetched(List<Product> products)
         {
-            Ready = new[] { "diamonds_100", "diamonds_300", "diamonds_1000", "diamonds_3000" }
-                .All(id => products.Any(product => product.definition.id == id && product.availableToPurchase));
+            Ready = products.Any(product => product.availableToPurchase);
             foreach (var product in products)
                 Debug.Log($"LOGOS_IOS_PRODUCT: {product.definition.id} available={product.availableToPurchase} price={product.metadata.localizedPriceString}");
             catalogReady();
@@ -70,6 +69,10 @@ namespace Logos.Native
         private void ProductsFailed(ProductFetchFailed failure) { Ready = false; Debug.LogWarning("LOGOS_IOS_PRODUCTS_FAILED: " + failure.FailureReason); }
         private void PurchasesFetched(Orders orders)
         {
+            restored.Clear();
+            foreach (var order in orders.ConfirmedOrders)
+                if (ProductId(order) == "grammar_monthly" || ProductId(order) == "grammar_yearly")
+                    if (!string.IsNullOrEmpty(order.Info.TransactionID)) restored[order.Info.TransactionID] = ProductId(order);
             foreach (var order in orders.PendingOrders) PurchasePending(order);
         }
         private void PurchasesFailed(PurchasesFetchFailureDescription failure) { Debug.LogWarning("LOGOS_IOS_PURCHASES_FAILED: " + failure.Message); }
@@ -124,9 +127,13 @@ namespace Logos.Native
             store.PurchaseProduct(product);
             return true;
         }
+        public void Restore(Action<bool> done)
+        {
+            store.RestoreTransactions((ok, _) => { if (ok) store.FetchPurchases(); done(ok); });
+        }
         public bool Confirm(string transactionId)
         {
-            if (!pending.TryGetValue(transactionId, out var order)) return false;
+            if (!pending.TryGetValue(transactionId, out var order)) return restored.Remove(transactionId);
             store.ConfirmPurchase(order);
             return true;
         }

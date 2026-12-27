@@ -11,14 +11,14 @@ type Props = {
 };
 
 export function HomeActivities({community,send,connected}:Props){
- const [expanded,setExpanded]=useState(false);
+ const [expanded,setExpanded]=useState(true);
  const daily=community?.home?.quests;
  const quests=(daily?.ids??[]).map(dailyQuest).filter((quest):quest is DailyQuest=>Boolean(quest));
  const completed=quests.filter(quest=>(daily?.progress[quest.id]??0)>=quest.target).length;
  const claimable=quests.filter(quest=>!daily?.claimed.includes(quest.id)&&(daily?.progress[quest.id]??0)>=quest.target).length;
- return <section className="inline-quests" aria-label="일일 퀘스트">
+ return <section className="inline-quests" aria-label="오늘의 미션">
    <h2><button type="button" className="quest-toggle" aria-controls="daily-quest-list" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-    <span>일일 퀘스트 {completed}/{quests.length||4}{!expanded&&claimable>0&&<small> · 받을 보상 {claimable}개</small>}</span><span aria-hidden="true">{expanded?'▴':'▾'}</span>
+    <span>오늘의 미션 {completed}/{quests.length||4}{!expanded&&claimable>0&&<small> · 받을 보상 {claimable}개</small>}</span><span aria-hidden="true">{expanded?'▴':'▾'}</span>
    </button></h2>
    <div className="inline-quest-list" id="daily-quest-list" hidden={!expanded}>
      {quests.map(quest=>{

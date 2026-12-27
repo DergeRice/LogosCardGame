@@ -1,9 +1,6 @@
 using System;
-using System.Collections.Concurrent;
-using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine;
-using Unity.Services.LevelPlay;
 
 namespace Logos.Native
 {
@@ -17,19 +14,14 @@ namespace Logos.Native
         [DllImport("__Internal")] private static extern void LogosIosWebDestroy();
         [DllImport("__Internal")] private static extern void LogosIosAppleSignIn(string nonce, string requestId, string receiver);
 #endif
-        [Serializable] public sealed class Settings { public string gameUrl, levelPlayAppKey, rewardedAdUnitId, iosLevelPlayAppKey, iosRewardedAdUnitId, rewardedPlacement; public bool commerceEnabled; public bool childDirectedTreatment = true; }
-        [Serializable] private sealed class Request { public string id, method, productId, accountHash, accountId, transactionId, box, rewardTicket, clientId, nonce; }
+        [Serializable] public sealed class Settings { public string gameUrl; public bool commerceEnabled; }
+        [Serializable] private sealed class Request { public string id, method, productId, accountHash, accountId, transactionId, clientId, nonce; }
         [Serializable] private sealed class Purchase { public bool success; public string productId, purchaseToken, receipt, transactionId, error; }
         [Serializable] private sealed class ProductPrice { public string id, price; }
         [Serializable] private sealed class PendingTransaction { public string transactionId, productId; }
-        [Serializable] private sealed class Reply { public string id, type = "logos-native-result", error, status, productId, purchaseToken, receipt, signedTransaction, transactionId, box, credential; public ProductPrice[] products; public PendingTransaction[] transactions; public bool success, rewarded, purchaseEnabled, adReady, pending; }
-        private readonly ConcurrentQueue<Action> dispatch = new ConcurrentQueue<Action>();
+        [Serializable] private sealed class Reply { public string id, type = "logos-native-result", error, status, productId, purchaseToken, receipt, signedTransaction, transactionId, credential; public ProductPrice[] products; public PendingTransaction[] transactions; public bool success, purchaseEnabled, pending; }
         private Settings settings;
-        private string rewardedUnit;
-        private LevelPlayRewardedAd rewarded;
-        private Request activePurchase, activeAd;
-        private bool adShowing, earned;
-        private int adLoadAttempts;
+        private Request activePurchase;
 #if UNITY_IOS && !UNITY_EDITOR
         private LogosIosPurchases iosPurchases;
 #endif
@@ -49,26 +41,6 @@ namespace Logos.Native
 #if UNITY_IOS && !UNITY_EDITOR
             iosPurchases = new LogosIosPurchases(ReportIosPurchase, () => Evaluate("window.dispatchEvent(new Event('logos-native-ready'))"));
 #endif
-            // Credentials are injected by the release builder, never borrowed from QTlingo.
-            var appKey = settings.levelPlayAppKey;
-            rewardedUnit = settings.rewardedAdUnitId;
-#if UNITY_IOS && !UNITY_EDITOR
-            appKey = settings.iosLevelPlayAppKey;
-            rewardedUnit = settings.iosRewardedAdUnitId;
-#endif
-            if (!string.IsNullOrEmpty(appKey) && !string.IsNullOrEmpty(rewardedUnit)) {
-                // Mixed-age app: keep child-directed treatment until an age/parental flow exists.
-                LevelPlayPrivacySettings.SetCOPPA(settings.childDirectedTreatment);
-                LevelPlay.SetMetaData("is_deviceid_optout", "true");
-                LevelPlay.OnInitSuccess += Initialized; LevelPlay.OnInitFailed += InitFailed;
-                var adUserId = PlayerPrefs.GetString("logos_levelplay_user_id", "");
-                if (string.IsNullOrEmpty(adUserId)) {
-                    adUserId = Guid.NewGuid().ToString("N");
-                    PlayerPrefs.SetString("logos_levelplay_user_id", adUserId);
-                    PlayerPrefs.Save();
-                }
-                LevelPlay.Init(appKey, adUserId);
-            }
         }
         public void OpenWeb() {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -77,7 +49,6 @@ namespace Logos.Native
             LogosIosWebCreate(settings.gameUrl, gameObject.name);
 #endif
         }
-        private void Update() { while (dispatch.TryDequeue(out var action)) action(); }
         public void OnWebReady(string ignored) {
             var bootstrap = "(function(){if(window.LogosNative)return;var pending=new Map();window.LogosNative={platform:'"+
 #if UNITY_IOS && !UNITY_EDITOR
@@ -85,7 +56,7 @@ namespace Logos.Native
 #else
                 "android"+
 #endif
-                "',request:function(method,args){var id=crypto.randomUUID();return new Promise(function(resolve,reject){var timeout=method==='rewarded'?600000:(method==='purchase'||method==='storeKitPurchase'||method==='googleSignIn')?300000:30000;var timer=setTimeout(function(){pending.delete(id);reject(new Error('Native request timed out'));},timeout);pending.set(id,{resolve:resolve,reject:reject,timer:timer,method:method});var payload=JSON.stringify(Object.assign({},args||{},{id:id,method:method}));if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.logosNative)window.webkit.messageHandlers.logosNative.postMessage(payload);else prompt('LOGOS_NATIVE',payload);});}};window.addEventListener('logos-native-result',function(e){var r=e.detail,p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);if(p.method==='storeKitProducts'&&r.products)r.prices=Object.fromEntries(r.products.map(function(x){return [x.id,x.price]}));r.success?p.resolve(r):p.reject(new Error(r.error||'Native request failed'));});window.dispatchEvent(new Event('logos-native-ready'));})();";
+                "',plansVersion:1,request:function(method,args){var id=crypto.randomUUID();return new Promise(function(resolve,reject){var timeout=(method==='purchase'||method==='storeKitPurchase'||method==='googleSignIn')?300000:30000;var timer=setTimeout(function(){pending.delete(id);reject(new Error('Native request timed out'));},timeout);pending.set(id,{resolve:resolve,reject:reject,timer:timer,method:method});var payload=JSON.stringify(Object.assign({},args||{},{id:id,method:method}));if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.logosNative)window.webkit.messageHandlers.logosNative.postMessage(payload);else prompt('LOGOS_NATIVE',payload);});}};window.addEventListener('logos-native-result',function(e){var r=e.detail,p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);if(p.method==='storeKitProducts'&&r.products)r.prices=Object.fromEntries(r.products.map(function(x){return [x.id,x.price]}));r.success?p.resolve(r):p.reject(new Error(r.error||'Native request failed'));});window.dispatchEvent(new Event('logos-native-ready'));})();";
             Evaluate(bootstrap);
         }
         // Called on Unity's main thread by UnitySendMessage.
@@ -93,13 +64,22 @@ namespace Logos.Native
             Request request;
             try { request = JsonUtility.FromJson<Request>(payload); } catch { return; }
             if (request == null || string.IsNullOrEmpty(request.id) || request.id.Length > 80) return;
+            if (request.method == "manageSubscriptions") {
+#if UNITY_IOS && !UNITY_EDITOR
+                Application.OpenURL("https://apps.apple.com/account/subscriptions");
+#elif UNITY_ANDROID && !UNITY_EDITOR
+                Application.OpenURL("https://play.google.com/store/account/subscriptions");
+#endif
+                Send(new Reply { id=request.id, success=true }); return;
+            }
             if (request.method == "capabilities") { Send(new Reply { id=request.id, success=true, purchaseEnabled=settings.commerceEnabled
 #if UNITY_IOS && !UNITY_EDITOR
                 && iosPurchases != null && iosPurchases.Ready
 #endif
-                , adReady=rewarded != null }); return; }
+                 }); return; }
             if (request.method == "products" || request.method == "storeKitProducts") {
 #if UNITY_IOS && !UNITY_EDITOR
+                if (!settings.commerceEnabled) { Fail(request, "결제 서버 설정이 아직 완료되지 않았어요."); return; }
                 Send(new Reply { id=request.id, success=true, products=System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(iosPurchases.Products, p=>new ProductPrice { id=p.id, price=p.price })) });
 #else
                 Fail(request,"iOS 상품 조회가 아니에요.");
@@ -149,8 +129,17 @@ namespace Logos.Native
 #endif
                 return;
             }
+            if (request.method == "restoreSubscriptions") {
+#if UNITY_IOS && !UNITY_EDITOR
+                iosPurchases.Restore(ok=>Send(new Reply {id=request.id,success=ok,error=ok?null:"구매 복원을 확인하지 못했어요."}));
+#else
+                Fail(request,"iOS 전용 요청이에요.");
+#endif
+                return;
+            }
             if (request.method == "storeKitPurchase") {
 #if UNITY_IOS && !UNITY_EDITOR
+                if (!settings.commerceEnabled) { Fail(request, "결제 서버 설정이 아직 완료되지 않았어요."); return; }
                 if (!ValidProduct(request.productId) || !iosPurchases.BuyStoreKit(request.id,request.productId,request.accountId)) Fail(request,"App Store 상품을 준비하지 못했거나 구매가 진행 중이에요.");
 #else
                 Fail(request,"iPhone 구매가 아니에요.");
@@ -158,11 +147,10 @@ namespace Logos.Native
                 return;
             }
             if (request.method == "purchase") { if (settings.commerceEnabled) Buy(request); else Fail(request, "결제 서버 설정이 아직 완료되지 않았어요."); return; }
-            if (request.method == "rewarded") { ShowAd(request); return; }
             // Consumption is performed server-side after verified durable credit. No client confirm endpoint.
             Fail(request, "지원하지 않는 앱 요청이에요.");
         }
-        private static bool ValidProduct(string product) => product == "diamonds_100" || product == "diamonds_300" || product == "diamonds_1000" || product == "diamonds_3000" || product == "membership_naro" || product == "membership_dudu" || product == "membership_corish";
+        private static bool ValidProduct(string product) => product == "diamonds_100" || product == "diamonds_300" || product == "diamonds_1000" || product == "diamonds_3000" || product == "grammar_monthly" || product == "grammar_yearly";
         private void Buy(Request request) {
             if (!ValidProduct(request.productId) || string.IsNullOrEmpty(request.accountHash) || request.accountHash.Length != 64 || activePurchase != null) { Fail(request, "상품이나 로그인 정보가 잘못됐거나 다른 결제가 진행 중이에요."); return; }
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -199,32 +187,6 @@ namespace Logos.Native
             Send(result);
         }
         public void OnAppleSignInResult(string json) { OnGoogleSignInResult(json); }
-        private void Initialized(LevelPlayConfiguration ignored) { Debug.Log("LOGOS_LEVELPLAY_INIT_OK"); dispatch.Enqueue(()=>{
-            rewarded=new LevelPlayRewardedAd(rewardedUnit);
-            Evaluate("window.dispatchEvent(new Event('logos-native-ready'));");
-            rewarded.OnAdLoaded += _=>dispatch.Enqueue(()=> { Debug.Log("LOGOS_LEVELPLAY_AD_READY"); if(activeAd!=null&&!adShowing) DisplayAd(); });
-            rewarded.OnAdLoadFailed += error=>dispatch.Enqueue(()=> { Debug.LogWarning("LOGOS_LEVELPLAY_AD_FAILED: "+error); if(activeAd!=null&&!adShowing) { if(adLoadAttempts<2) StartCoroutine(RetryAd(activeAd.id)); else FinishAd(false,"광고를 불러오지 못했어요."); } });
-            rewarded.OnAdRewarded += (info,reward)=>dispatch.Enqueue(()=> { Debug.Log("LOGOS_LEVELPLAY_REWARDED"); earned=true; var request=activeAd;activeAd=null;if(request!=null)Send(new Reply{id=request.id,success=true,rewarded=true,box=request.box}); });
-            rewarded.OnAdDisplayFailed += (info,error)=>dispatch.Enqueue(()=>FinishAd(false,"광고를 재생하지 못했어요."));
-            rewarded.OnAdClosed += _=>dispatch.Enqueue(()=> { Debug.Log("LOGOS_LEVELPLAY_AD_CLOSED: rewarded="+earned); StartCoroutine(CloseAd()); });
-        }); }
-        private void InitFailed(LevelPlayInitError error) { Debug.LogWarning("LOGOS_LEVELPLAY_INIT_FAILED: "+error); dispatch.Enqueue(()=> { if(activeAd!=null) FinishAd(false,"광고를 초기화하지 못했어요."); }); }
-        private void ShowAd(Request request) {
-            if((request.box!="silver"&&request.box!="gold")||string.IsNullOrEmpty(request.rewardTicket)||request.rewardTicket.Length>128||activeAd!=null||adShowing||rewarded==null) { Fail(request,"광고를 준비하지 못했거나 이미 재생 중이에요."); return; }
-            if(!LevelPlay.SetDynamicUserId(request.rewardTicket)) { Fail(request,"광고 보상 요청을 연결하지 못했어요.");return; }
-            activeAd=request; earned=false; adLoadAttempts=0;
-            // Bind the per-ad ticket before loading; some mediated networks snapshot
-            // S2S identifiers when the ad is loaded rather than when it is shown.
-            rewarded.LoadAd(); StartCoroutine(AdTimeout(request.id));
-        }
-        private IEnumerator RetryAd(string id) { yield return new WaitForSecondsRealtime(adLoadAttempts==0?1:3); if(activeAd?.id==id&&!adShowing) { adLoadAttempts++; rewarded.LoadAd(); } }
-        private void DisplayAd() { if(rewarded==null||!rewarded.IsAdReady()) { FinishAd(false,"광고가 아직 준비되지 않았어요."); return; } if(!string.IsNullOrEmpty(settings.rewardedPlacement)&&LevelPlayRewardedAd.IsPlacementCapped(settings.rewardedPlacement)) { FinishAd(false,"오늘 이 광고를 더 볼 수 없어요."); return; } adShowing=true; rewarded.ShowAd(settings.rewardedPlacement); }
-        private IEnumerator AdTimeout(string id) { yield return new WaitForSecondsRealtime(30); if(activeAd?.id==id&&!adShowing) FinishAd(false,"광고 로딩 시간이 초과됐어요."); }
-        private IEnumerator CloseAd() { yield return new WaitForSecondsRealtime(5f); FinishAd(earned,earned?null:"광고를 끝까지 시청해야 해요."); }
-        private void FinishAd(bool completed,string error) {
-            var request=activeAd; activeAd=null; adShowing=false;
-            if(request!=null) Send(new Reply{id=request.id,success=completed,rewarded=completed,box=request.box,error=error});
-        }
         private void Fail(Request request,string message) => Send(new Reply{id=request.id,error=message});
         private void Send(Reply reply) { var json=JsonUtility.ToJson(reply); Evaluate("window.dispatchEvent(new CustomEvent('logos-native-result',{detail:"+json+"}));"); }
         private void Evaluate(string script) {
@@ -250,7 +212,6 @@ namespace Logos.Native
 #if UNITY_IOS && !UNITY_EDITOR
             iosPurchases?.Dispose();
 #endif
-            LevelPlay.OnInitSuccess-=Initialized;LevelPlay.OnInitFailed-=InitFailed; rewarded?.DestroyAd();
 #if UNITY_ANDROID && !UNITY_EDITOR
             using(var web=new AndroidJavaClass("com.baragames.logos.nativebridge.LogosWebView")) web.CallStatic("destroy");
 #elif UNITY_IOS && !UNITY_EDITOR

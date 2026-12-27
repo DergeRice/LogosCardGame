@@ -1,0 +1,63 @@
+.game-hub .hub-content {position:relative;animation:plan-enter .28s cubic-bezier(.2,.75,.22,1) both;--enter:20px}
+.game-hub .hub-content[data-direction="-1"] {--enter:-20px}
+@keyframes plan-enter {from {opacity:.24;transform:translate3d(var(--enter),0,0)}to {opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.game-hub .hub-content{animation:none}}
+.plan-body {display:contents}
+.hub-tabs button span{position:relative}
+.hub-tabs button .mission-red {position:absolute;right:-3px;top:-2px;width:10px;height:10px;border-radius:50%;background:#ff4141;border:2px solid white;box-shadow:0 1px 3px #78201040}
+.game-hub .hub-wallet button .game-control-icon {width:28px;height:28px;display:block}
+.game-hub .hub-play .current-plan {background:#fdfbf2;color:#23583d;border:2px solid #fff;border-radius:22px;box-shadow:0 2px 0 #a9c6bb;font-weight:800;font-size:12px;line-height:1.25;min-height:28px;padding:4px 13px;justify-self:center;align-self:center;grid-column:1/-1}
+.game-hub .plan-friends{width:min(215px,70%);pointer-events:auto}
+.plan-friends .quest-toggle{display:flex;align-items:center;gap:5px;justify-content:space-between;font-size:13px}
+.plan-friends img.game-control-icon{height:23px;width:23px}
+.friends-expanded{max-height:28dvh;overflow:auto;font-size:13px}
+.friends-expanded div{display:flex;justify-content:space-between;gap:6px;padding:7px}
+.friends-expanded small{white-space:nowrap}
+.friends-expanded [data-online=true]{color:#008855}
+.friends-expanded b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-hub .plan-cover {position:absolute;inset:0;z-index:8;width:100%;height:100%;background:rgba(67,76,82,.52);display:grid;place-items:center;border:0;border-radius:18px;cursor:pointer;box-shadow:none}
+.game-hub .plan-cover>span {display:flex;align-items:center;flex-direction:column;gap:7px;background:#253436e8;color:white;box-shadow:0 5px 14px #192c3940;border:1px solid #ffffff69;border-radius:19px;padding:18px 30px;font-size:19px;font-weight:850}
+.plan-cover small{color:#d2f6e3;font-size:13px}
+.plan-account{position:absolute;inset:auto 0 8% 0;display:flex;justify-content:center;gap:8px;z-index:9}
+.game-hub .plan-account button,.plan-sheet button,.grammar-study .lesson-quiz>button:not(.plan-cover){border-radius:13px;border:1px solid #b6cbbc;background:#fffdf5;color:#214835;padding:10px 14px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}
+.hub-modal.plan-sheet{box-sizing:border-box;padding:22px;width:min(96vw,440px);max-height:88dvh;overflow:auto;text-align:center;color:#244535;background:#fffdf6}
+.plan-sheet h2,.plan-sheet h3{margin:0 0 10px}
+.plan-sheet p{font-size:14px;line-height:1.6;margin:8px auto 14px;word-break:keep-all}
+.plan-links,.plan-choices{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0}
+.plan-links a{font-size:13px;color:#206a56;text-decoration:underline}
+.plan-sheet .plan-choices button{flex:1;display:grid;gap:6px;background:#246c50;color:white;border-color:#23593a;font-size:17px}
+.plan-sheet button:disabled{cursor:default;background:#dde5df;color:#4e6156;opacity:1}
+.game-hub .mission-page .inline-quests{width:min(100%,540px);margin:0 auto;padding:12px}
+.game-hub .mission-page .inline-quest-list{position:static;max-height:none;padding:0;width:100%}
+.game-hub .mission-page .daily-quest{font-size:14px;padding:14px 8px}
+.game-hub .mission-page .quest-toggle{font-size:15px}
+.game-hub .grammar-study,.game-hub .mission-page{overflow-y:auto;overscroll-behavior:contain}
+.lesson-grid{display:grid;grid-template-columns:minmax(205px,1fr) minmax(190px,1fr);gap:18px;max-width:780px;margin:auto;align-items:start}
+.lesson-column{font-size:13px;font-weight:700;min-width:0}
+.lesson-column select{margin:8px 0 12px;color:#204936;background:white;border:1px solid #afc9ba;border-radius:12px;padding:10px 7px;font:inherit;width:100%}
+.lesson-player{width:min(100%,310px);aspect-ratio:9/16;margin:auto;border-radius:16px;background:#1f4750}
+.lesson-player iframe,.lesson-player>button{width:100%;height:100%;border:0;display:block;border-radius:16px}
+.game-hub .lesson-player>button{background:linear-gradient(145deg,#215844,#0d343a);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;color:white}
+.lesson-player b{font-size:24px;word-break:keep-all}
+.lesson-player small{color:#a5e9c2;letter-spacing:2px}
+.lesson-player span{background:#fff;color:#214c3b;padding:11px 15px;border-radius:24px;font-size:13px}
+.lesson-quiz{position:relative;background:#eff5ea;padding:20px;border-radius:18px;display:grid;gap:12px}
+.lesson-quiz h2,.lesson-quiz p{margin:0}
+.lesson-quiz small{line-height:1.5}
+.words-page{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
+.words-page>.hub-pill{justify-self:start}
+@media(max-width:570px){.lesson-grid{grid-template-columns:100%}.lesson-player{max-width:max(205px,31dvh)}}
+@media(max-height:510px){.game-hub .hub-play .current-plan{min-height:23px;padding:1px 10px}.game-hub .hub-wallet button .game-control-icon{width:23px;height:23px}}
+.game-hub .words-page .study-catalog-heading{height:auto;min-height:32px;margin:0;padding:0}
+.game-hub .words-page .study-catalog-heading h1{margin:0;font-size:clamp(18px,4vw,26px)}
+.lesson-player:has(>button){aspect-ratio:4/3}
+@media(max-height:510px){
+ .game-hub .words-page{position:relative;grid-template-rows:minmax(0,1fr)}
+ .game-hub .words-page>.hub-pill{position:absolute;z-index:2;top:6px;left:8px;margin:0}
+ .game-hub .words-page .study-catalog-scroll{padding:6px 8px;gap:4px}
+ .game-hub .words-page .study-catalog-heading h1{font-size:18px}
+ .game-hub .words-page .study-launch{padding:4px}
+ .game-hub .grammar-study .hub-page-heading{min-height:36px;height:auto;padding:0;margin:0 0 8px}
+ .game-hub .grammar-study h1{margin:0;font-size:20px}
+ .game-hub .grammar-study .lesson-player{width:min(100%,310px);aspect-ratio:auto;height:max(200px,50dvh)}
+}

@@ -21,7 +21,12 @@ static BOOL LogosAllowedURL(NSURL *url) {
 @implementation LogosIosWebDelegate
 - (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)action
  decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
-    decisionHandler(LogosAllowedURL(action.request.URL) ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+    NSURL *url = action.request.URL;
+    BOOL embeddedVideo = action.targetFrame && !action.targetFrame.isMainFrame &&
+        [url.scheme.lowercaseString isEqualToString:@"https"] &&
+        [url.host.lowercaseString isEqualToString:@"www.youtube-nocookie.com"] &&
+        [url.path hasPrefix:@"/embed/"];
+    decisionHandler((LogosAllowedURL(url) || embeddedVideo) ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
 }
 - (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
     if (LogosAllowedURL(webView.URL) && logosReceiver)
@@ -48,6 +53,7 @@ extern "C" void LogosIosWebCreate(const char *urlString, const char *receiver) {
         logosReceiver = [NSString stringWithUTF8String:receiver];
         logosDelegate = [LogosIosWebDelegate new];
         WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
+        configuration.allowsInlineMediaPlayback = YES;
         [configuration.userContentController addScriptMessageHandler:logosDelegate name:@"logosNative"];
         UIViewController *host = UnityGetGLViewController();
         logosView = [[WKWebView alloc] initWithFrame:host.view.bounds configuration:configuration];

@@ -14,9 +14,9 @@ function draw(pool:DailyQuest[]){
 export function dailyQuests(home:HomeProgress,now=Date.now()):DailyQuestState{
  const day=koreanDay(now);
  if(home.quests?.day!==day){
-  const gold=DAILY_QUESTS.filter(q=>'gold' in q.reward);
+  const gold=DAILY_QUESTS.filter(q=>'gold' in q.reward&&q.id!=='principle');
   const tickets=(ticket:'mini'|'silver')=>DAILY_QUESTS.filter(q=>'ticket' in q.reward&&q.reward.ticket===ticket);
-  const ids=[draw(gold),draw(gold),draw(tickets('mini')),draw(tickets('silver'))];
+  const ids=['principle',draw(gold),draw(tickets('mini')),draw(tickets('silver'))];
   home.quests={day,ids,progress:{login:1},claimed:[],patterns:[],books:[]};
  }
  return home.quests;

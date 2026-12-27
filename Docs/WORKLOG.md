@@ -1,5 +1,12 @@
 # 그래머 카드 작업 기록
 
+## 2026-12-27 · 구독 전환과 광고 제거, Android 119 및 iOS 122
+
+- [운영 기준](GRAMMAR-CARD-BM.md)에 사용자 결정과 한국 판매 조건, 26편의 프린서플 학습, 일일 한도와 지급, 스토어별 등록 상태, 전환 변수를 모았다. AGENTS.md에 매 작업 확인·갱신을 추가했다.
+- 홈 친구 접속 수와 목록, 여섯 탭과 미션 표시, 아이콘 다섯 개, 본문 전환, 구독 전용 안내, 상자 유지 및 광고 제거를 구현했다. WebBattle v0.9.256의 단위 테스트 355개, Cloudflare 런타임, 브라우저 8개(Chromium·WebKit 세로 및 가로, 무료·구독), 웹 빌드를 통과했다. 운영 Worker 198d0a1f-898a-4b1e-9091-e9a6c3ff2c52 배포 후 광고 콜백 410 확인. 판매와 이용 제한은 아직 꺼져 있다.
+- Android 119 첫 서명이 다른 로컬 후보 키여서 거절됐다. WebBattle/android/keystore.properties의 기존 키로 다시 서명했다. Play 요구 SHA-1은 16:A5:BA:D5:79:6D:BB:FC:24:94:4C:67:4F:56:BB:88:70:1F:00:02이다. 다음 빌드용으로 서명 전 지문 검사를 추가했다. 재서명한 AAB SHA-256은 2f072bde8a40385bf0fad132430016c24dfc86e65e542cb31e8b46a4ab103d21이다. Play API에서 119 내부 테스트와 118 프로덕션 완료를 확인했다. 기존 118은 광고 SDK를 포함하며 119는 AD_ID 권한 없이 게시했다. Android 기호·가독화 파일 경고가 있다.
+- iOS 1.1.6 (122) 빌드는 원본 프로젝트에서 내보내고 루트에서 node WebBattle/scripts/ios-app-icon.mjs 122로 아이콘을 적용했다. WebKit 프레임워크를 연결해 보관·서명·App Store Connect 업로드를 완료했다. SDK 26.5와 UnityRuntime dSYM 경고가 있다. 개인 팀 sangjin lee에서 Apple 개발자 프로그램 계약 갱신, IAP 서버 키와 Worker 비밀값 등록을 진행했다. 자동 갱신 구독 2개는 한국 가격을 양쪽 스토어에 저장했으며 제출·실결제 확인은 별도다. iPhone 및 Android 실기기 연결 없음. iOS 심사 정보, Apple API 실제 거래 조회와 두 스토어의 구독 복원 및 갱신 확인이 남았다.
+
 ## 2026-12-27 · Android 1.1.6 (118)
 
 - Google Play의 기존 프로덕션 버전은 117이었다. Unity의 `PlayerSettings.productName`을 `LogosCardGame`에서 `그래머 카드`로 바꿨다. 설치 후 홈 화면과 앱 목록에서 사용하는 이름이다. 한국어 스토어 제목은 `그래머 카드 : 게임으로 배우는 영문법`이며 패키지는 `com.baragames.logoscardgame`이다.

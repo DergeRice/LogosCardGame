@@ -13,28 +13,38 @@ for(const viewport of [{width:390,height:844},{width:844,height:390}])test(`unif
   const m=JSON.parse(String(raw));sent.push(m.type);
   if(m.type==='hello'){
    socket.send(JSON.stringify({type:'session',name:'검사',id:'guest-test',uuid:'guest-test',token:'guest-test',avatar:'pronoun',rating:1000,coins:0,points:0}));
-   socket.send(JSON.stringify({type:'community',community:{membershipSales:false,home:{daily:{day:'2026-12-23',login:1,sentences:0,matches:0,freePlaysUsed:3}},leaguePlayers:{silver:7},leaguePoints:{silver:320},friends:[],incoming:[],outgoing:[],invites:[],store:defaultHubSave()}}));
+   socket.send(JSON.stringify({type:'community',community:{membershipSales:false,home:{daily:{day:'2026-12-23',login:1,sentences:0,matches:0,freePlaysUsed:2}},leaguePlayers:{silver:7},leaguePoints:{silver:320},friends:[],incoming:[],outgoing:[],invites:[],store:defaultHubSave()}}));
   }
   if(m.type==='ranking')socket.send(JSON.stringify({type:'ranking',tier:'silver',players:[{id:'guest-test',name:'검사',avatar:'pronoun',points:320}]}));
  }));
  try{
   await page.goto('/');
-  await expect(page.getByText('오늘 무료 0/3판')).toBeVisible();
+  await expect(page.getByText('오늘 무료 0/2판')).toBeVisible();
   await expect(page.getByLabel('보유 티켓')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'리그 선택'})).toHaveCount(0);
   await page.getByRole('button',{name:/대전 시작/}).click();
-  const prompt=page.getByRole('dialog',{name:'무료 대전 이용 한도'});
-  await expect(prompt).toContainText('오늘 무료 대전 3판을 모두 사용했어요');
-  await expect(prompt).toContainText('유료 구독이 필요해요');
+  const prompt=page.getByRole('dialog',{name:'플랜 안내'});
+  await expect(prompt).toContainText('하루 두 판까지 무료예요');
+  await expect(prompt).toContainText('59,000원');
   expect(sent).not.toContain('sessionQuick');
   await prompt.getByRole('button',{name:'닫기'}).click();
   await page.getByRole('button',{name:'랭킹',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'리그 랭킹'})).toContainText('320 PT');
   await expect(page.getByRole('button',{name:'다음 리그'})).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await page.getByRole('button',{name:/대전 시작/}).click();
-  await prompt.getByRole('button',{name:'멤버십 보기'}).click();
-  await expect(page.getByRole('tablist',{name:'상점 상품'})).toHaveText('멤버십박스재화교환소');
-  await expect(page.getByText('무제한 대전 · 매일 1,000 골드')).toBeVisible();
+  const tab=(name:string)=>page.getByRole('tab',{name,exact:true});
+  await expect(page.getByRole('tablist',{name:'메인 메뉴'}).getByRole('tab')).toHaveText(['홈','미니게임','학습','미션','상점','프로필']);
+  for(const name of ['미니게임','학습','미션','상점','프로필']){
+   await tab(name).click();
+   await expect(page.getByRole('button',{name:/구독 전용.*플랜 보기/})).toBeVisible();
+   if(name==='학습'){
+    await expect(page.locator('select option')).toHaveCount(26);
+    await page.getByText('▶ YouTube 영상 열기').click();
+    await expect(page.locator('iframe[title="프린서플 1"]')).toHaveAttribute('src',/youtube-nocookie.com\/embed\/VzyBHM3-Kq0/);
+   }
+   if(name==='상점')await expect(page.locator('.store-ad-open')).toHaveCount(0);
+  }
+  await page.getByRole('button',{name:/구독 전용.*플랜 보기/}).click();
+  await expect(prompt).toContainText('5,900원');
  }finally{await ctx.close()}
 });

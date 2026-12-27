@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
-import {createHash,randomUUID} from 'node:crypto';
-const adSecret='test-levelplay-private-key';
+import {randomUUID} from 'node:crypto';
+
 const persistence=await mkdtemp(join(tmpdir(),'logos-cloud-test-'));
-const make=(diagnostics='1')=>new Miniflare(convertV4MiniflareOptions({modules:true,scriptPath:resolve('.runtime/cloudflare-build/worker.js'),compatibilityDate:'2026-09-01',compatibilityFlags:['nodejs_compat'],durableObjects:{BATTLE:{className:'BattleArena',useSQLite:true}},resourcePersistencePath:persistence,bindings:{ALLOWED_ORIGINS:'https://logos-card-battle.netlify.app',MATCH_SECONDS:'0',RECONNECT_SECONDS:'180',CAPTURE_DIAGNOSTICS:diagnostics,ADMIN_LOG_TOKEN:'test-admin-secret-32-characters-long',LEVELPLAY_S2S_PRIVATE_KEY:adSecret}}));
+const make=(diagnostics='1')=>new Miniflare(convertV4MiniflareOptions({modules:true,scriptPath:resolve('.runtime/cloudflare-build/worker.js'),compatibilityDate:'2026-09-01',compatibilityFlags:['nodejs_compat'],durableObjects:{BATTLE:{className:'BattleArena',useSQLite:true}},resourcePersistencePath:persistence,bindings:{ALLOWED_ORIGINS:'https://logos-card-battle.netlify.app',MATCH_SECONDS:'0',RECONNECT_SECONDS:'180',CAPTURE_DIAGNOSTICS:diagnostics,ADMIN_LOG_TOKEN:'test-admin-secret-32-characters-long'}}));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 class Client{
  constructor(url){this.messages=[];this.ws=new WebSocket(url,{origin:'https://logos-card-battle.netlify.app'});this.ws.on('message',raw=>{const m=JSON.parse(raw);this.messages.push(m);if(m.type==='session')this.token=m.token;if(m.type==='state')this.room=m.room;});this.ws.on('error',()=>{});}
@@ -43,23 +43,17 @@ try{
  await clients[0].until(()=>clients[0].messages.filter(m=>m.type==='miniGameState').length===miniReplies+30);
  assert.equal(clients[0].messages.some(m=>m.type==='error'&&m.message==='요청이 너무 빨라요. 잠시 기다려 주세요.'),false);
  clients[1].send('adRewardTicket',{box:'silver'});
- await clients[1].until(()=>clients[1].messages.some(m=>m.type==='adTicket'));
- const adTicket=clients[1].messages.find(m=>m.type==='adTicket').ticket,adEvent='WorkerAd123',adTimestamp='202610221234',adUserId='LevelPlayUser123';
- const adSignature=createHash('md5').update(adTimestamp+adEvent+adUserId+'1'+adSecret).digest('hex');
- const adUrl=`http://localhost/ads/levelplay/callback?timestamp=${adTimestamp}&eventId=${adEvent}&userId=${adUserId}&dynamicUserId=${adTicket}&rewards=1&placement=logos_rewarded_box&signature=${adSignature}`;
- assert.equal((await mf.dispatchFetch(adUrl.replace('rewards=1','rewards=2'))).status,403);
- assert.equal((await mf.dispatchFetch(adUrl)).status,200);
- await clients[1].until(()=>clients[1].messages.some(m=>m.type==='storeResult'&&m.requestId===adTicket));
- assert.equal((await mf.dispatchFetch(adUrl)).status,200);
- assert.equal(clients[1].messages.filter(m=>m.type==='storeResult'&&m.requestId===adTicket).length,1);
- assert.equal(clients[1].messages.filter(m=>m.type==='community').at(-1).community.store.adUsage[new Date(Date.now()+9*3600000).toISOString().slice(0,10)],1);
+ await clients[1].until(()=>clients[1].messages.some(m=>m.type==='error'&&m.message.includes('광고')));
+ assert.equal((await mf.dispatchFetch('http://localhost/ads/levelplay/callback')).status,410);
+ assert.equal((await mf.dispatchFetch('http://localhost/admin/grants/membership')).status,410);
+ assert.equal(clients[1].messages.some(m=>m.type==='adTicket'),false);
  clients[0].send('register',{username:'cloud_player',password:'a strong cloud password'});
  await clients[0].until(()=>clients[0].messages.some(m=>m.type==='auth'));
  assert.deepEqual([(await userStats()).newGuestSessions,(await userStats()).newAccounts],[4,1]);
  const accountToken=clients[0].messages.find(m=>m.type==='auth').authToken;
  for(const c of clients){c.send('sessionQuick',{tier:'silver'});await c.until(()=>!!c.room);}
  for(const c of clients)await c.until(()=>c.room?.phase==='battle');
- for(const c of clients)assert.equal(c.messages.filter(m=>m.type==='community').at(-1).community.home.daily.freePlaysUsed,1);
+ for(const c of clients)assert.equal(c.messages.filter(m=>m.type==='community').at(-1).community.home.daily.freePlaysUsed??0,0); // Preview does not debit the paid quota.
  assert.ok(clients.every(c=>c.room.endsAt===0&&c.room.expiresAt===0));assert.equal(new Set(clients.map(c=>c.room.code)).size,1);assert.ok(clients.every(c=>c.room.hand.length===5));
  const faces=clients.flatMap(c=>c.room.hand).map(c=>c.id);assert.equal(new Set(faces).size,20);
  let actor=clients.find(c=>c.room.hand.some(x=>x.kind==='verb'));
