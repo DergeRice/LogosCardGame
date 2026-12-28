@@ -210,3 +210,19 @@ body {
 .battle:has(.battle-effects[data-pixi=ready]) .pointer-field.fever-active::after {
   display: none;
 }
+/* Keep the full-bleed background, but place controls below the iPhone cutout. */
+:root {
+  --game-safe-top: env(safe-area-inset-top, 0px);
+  --game-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (orientation: portrait) {
+  .game-hub[data-hub-tab] {
+    padding-top: var(--game-safe-top);
+    padding-bottom: var(--game-safe-bottom);
+  }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .shell:has(.battle) {
+    padding-top: max(8px, var(--game-safe-top));
+  }
+}
