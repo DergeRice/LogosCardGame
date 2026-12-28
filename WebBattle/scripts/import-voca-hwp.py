@@ -100,8 +100,9 @@ def main():
             branch_id = f"voca-{level}-{name}-{grade}"
             branch = next((branch for branch in tree["branches"] if branch["id"] == branch_id), None)
             if branch is None:
-                branch = {"id": branch_id, "title": f"VOCA {level} ({name} {grade})", "books": []}
+                branch = {"id": branch_id, "title": "", "books": []}
                 tree["branches"].append(branch)
+            branch["title"] = f"VOCA {level} ({grade})"
             new_ids = []
             for row_level, chapter, words in rows:
                 if row_level != level:

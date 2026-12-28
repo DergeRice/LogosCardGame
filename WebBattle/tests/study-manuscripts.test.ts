@@ -5,13 +5,13 @@ import curriculum from '../shared/logosvoca.json' with {type:'json'};
 
 test('all supplied VOCA levels contain twenty original rows in every chapter',()=>{
  const levels=[
-  [200,'캔디드 초2',30],[400,'펄라이트 초3',20],[600,'펄라이트 초3',20],
-  [800,'큐리어스 초4',20],[1000,'큐리어스 초4',20],
-  [1200,'앰비셔스 초5',20],[1400,'앰비셔스 초5',20],
-  [1600,'제너러스 초6',20],[1800,'제너러스 초6',20],
-  [2000,'프라퍼 중1',20],[2200,'프라퍼 중1',20],[2400,'프라퍼 중1',20],
-  [2600,'애큐러트 중2',20],[2800,'애큐러트 중2',20],[3000,'애큐러트 중2',20],
-  [3200,'시그니피컨트 중3',20],[3400,'시그니피컨트 중3',20],[3600,'시그니피컨트 중3',20],
+  [200,'초2',30],[400,'초3',20],[600,'초3',20],
+  [800,'초4',20],[1000,'초4',20],
+  [1200,'초5',20],[1400,'초5',20],
+  [1600,'초6',20],[1800,'초6',20],
+  [2000,'중1',20],[2200,'중1',20],[2400,'중1',20],
+  [2600,'중2',20],[2800,'중2',20],[3000,'중2',20],
+  [3200,'중3',20],[3400,'중3',20],[3600,'중3',20],
  ] as const;
  const books=new Map(curriculum.books.map(book=>[book.id,book]));
  let rows=0;
@@ -28,6 +28,19 @@ test('all supplied VOCA levels contain twenty original rows in every chapter',()
   });
  }
  assert.equal(rows,7400);
+});
+
+test('VOCA 100 has all thirty ten-word lessons under its grade label',()=>{
+ const branch=curriculum.trees.find(tree=>tree.title==='초등 VOCA')?.branches.find(branch=>branch.title==='VOCA 100 (초1)');
+ assert.ok(branch);
+ assert.equal(branch.books.length,30);
+ const books=new Map(curriculum.books.map(book=>[book.id,book]));
+ branch.books.forEach((id,index)=>{
+  const book=books.get(id);
+  assert.ok(book);
+  assert.equal(book.title,`VOCA 100 (${index+1}차)`);
+  assert.equal(book.words.length,10);
+ });
 });
 
 test('every English study prompt has a prerecorded Kokoro clip',()=>{

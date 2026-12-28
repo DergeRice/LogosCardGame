@@ -88,7 +88,7 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expectActiveColumn(0);
   await page.getByRole('button',{name:/^초등 VOCA/}).click();
   await expectActiveColumn(1);
-  await page.getByRole('button',{name:/^VOCA 800 \(큐리어스/}).click();
+  await page.getByRole('button',{name:/^VOCA 800 \(초4\)/}).click();
   await expectActiveColumn(2);
   await page.getByRole('button',{name:/^VOCA 800 \(5차\)$/}).click();
   await expect(launch.getByRole('button',{name:/VOCA 800.*학습 시작/})).toBeEnabled();
