@@ -1,3 +1,4 @@
+import { lessonAction } from '../server/principle.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {appleEntitlement,playEntitlement} from '../server/subscription.js';
@@ -34,18 +35,41 @@ test('Apple renewals follow the original transaction, grace and revoked states',
  assert.throws(()=>appleEntitlement(body,{...config,sandbox:false},'account'));
  assert.throws(()=>appleEntitlement(body,config,'account','456'));
 });
-test('quiz and gold are server gated and deduplicated, raw receipts remain private',()=>{
+test('one week preview needs an account, never restarts and expires without a subscription',()=>{
+ const g=new Game({unifiedPlay:true}),p=g.newPlayer('test');
+ const start=()=>g.handle(p,{type:'startPlanTrial'});
+ start();assert.equal(homeState(g,p).trialEndsAt,undefined);
+ p.accountId='test';
+ const before=Date.now();start();
+ const home=homeState(g,p),end=home.trialEndsAt!;
+ assert.ok(end>=before+7*86400000&&end<=Date.now()+7*86400000);
+ assert.ok(hasPlan(home,end-1));assert.equal(hasPlan(home,end),false);
+ home.trialEndsAt=1;start();assert.equal(home.trialEndsAt,1);
+ assert.equal(home.subscription,undefined);
+ const sandbox=g.newPlayer('review');sandbox.accountId='review';g.sandboxAccounts.add('review');
+ g.handle(sandbox,{type:'startPlanTrial'});assert.equal(homeState(g,sandbox).trialEndsAt,undefined);
+});
+test('one minute study, early exit, stale heartbeat, daily progress and lifetime gold',()=>{
  const g=new Game({unifiedPlay:true});
  const p=g.newPlayer('test');p.accountId='test';
  const r=g.community.record(p),home=homeState(g,p),before=p.coins??0;
- const answer=(lesson:string,choice:number)=>g.handle(p,{type:'lessonAnswer',lesson,choice});
- answer(lessons[0].id,1);
- assert.equal(home.daily?.lessons?.length??0,0);
+ const msg=(type:string,run:string,i=0)=>({type,lesson:lessons[i].id,run});
+ g.handle(p,msg('lessonStart','locked'));
  home.subscription={platform:'android',product:'grammar_monthly',expiresAt:Date.now()+60000,renews:true};
  r.receipt={...home.subscription,reference:'private-test-receipt',checkedAt:1};
- answer(lessons[0].id,0);assert.equal(p.coins??0,before);
- for(const lesson of lessons){answer(lesson.id,0);answer(lesson.id,1);answer(lesson.id,1);}
- assert.equal(home.daily?.lessons?.length,26);assert.equal((p.coins??0)-before,500);
+ const pulse=(run:string,t:number,i=0)=>lessonAction(g,p,msg('lessonPulse',run,i),t);
+ for(const run of ['locked','left','stale','first','repeat','next']){
+  const i=run==='next'?1:0;
+  if(run!=='locked')lessonAction(g,p,msg('lessonStart',run,i),0);
+  const balance=p.coins??0;
+  if(run!=='stale')for(let t=5000;t<60000;t+=5000)pulse(run,t,i);
+  if(run==='left')g.handle(p,msg('lessonLeave',run));
+  pulse(run,59999,i);assert.equal(p.coins??0,balance);
+  pulse(run,60000,i);pulse(run,65000,i);
+  assert.equal((p.coins??0)-balance,i||run==='first'?500:run==='repeat'?50:0);
+ }
+ assert.equal(home.daily?.lessons?.length,2);assert.equal((p.coins??0)-before,1050);
+ assert.equal(home.completedLessons?.length,2);
  assert.ok(!JSON.stringify(g.community.view(p)).includes('private-test-receipt'));
  consumeFreePlay(g,p);assert.equal(home.daily?.freePlaysUsed??0,0);
  home.subscription.expiresAt=1;

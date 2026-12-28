@@ -160,10 +160,20 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
             if (isPlan(productId)) {
                 List<ProductDetails.SubscriptionOfferDetails> plans = detail.getSubscriptionOfferDetails();
                 if (plans != null) for (ProductDetails.SubscriptionOfferDetails plan : plans) {
-                    if ("standard".equals(plan.getBasePlanId()) && plan.getOfferId() == null) {
-                        offerToken = plan.getOfferToken();
-                        break;
-                    }
+                    if (!"standard".equals(plan.getBasePlanId())) continue;
+                    // Play returns eligible offers only. Do not select other promotional prices.
+                    if ("first-week".equals(plan.getOfferId())) {
+                        List<ProductDetails.PricingPhase> phases = plan.getPricingPhases().getPricingPhaseList();
+                        if (phases.size() != 2) continue;
+                        ProductDetails.PricingPhase trial = phases.get(0), paid = phases.get(1);
+                        if (trial.getPriceAmountMicros() == 0 && trial.getBillingCycleCount() == 1
+                            && ("P1W".equals(trial.getBillingPeriod()) || "P7D".equals(trial.getBillingPeriod()))
+                            && ("grammar_monthly".equals(productId) ? "P1M" : "P1Y").equals(paid.getBillingPeriod())
+                            && paid.getPriceAmountMicros() > 0) {
+                            offerToken = plan.getOfferToken();
+                            break;
+                        }
+                    } else if (plan.getOfferId() == null) offerToken = plan.getOfferToken();
                 }
             } else {
                 List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();

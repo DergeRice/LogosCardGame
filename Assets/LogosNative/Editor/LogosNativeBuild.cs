@@ -15,7 +15,9 @@ namespace Logos.Native.Editor
         // Play upload certificate, distinct from the Play-distributed APK signing key.
         const string PlayUploadSha1 = "16A5BAD5796DBBFC24944C674F56BB88701F0002";
         private static void VerifyUploadKey(string store, string alias, string password) {
-            var keytool = Path.Combine(EditorApplication.applicationContentsPath,
+            var keytool = Path.Combine(Application.platform == RuntimePlatform.OSXEditor
+                ? Path.GetFullPath(Path.Combine(EditorApplication.applicationContentsPath,"../.."))
+                : EditorApplication.applicationContentsPath,
                 "PlaybackEngines/AndroidPlayer/OpenJDK/bin/keytool" + (Application.platform == RuntimePlatform.WindowsEditor ? ".exe" : ""));
             var info = new System.Diagnostics.ProcessStartInfo(keytool) {
                 UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true,

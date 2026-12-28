@@ -1,4 +1,4 @@
-import { answerLesson } from './principle.js';
+import { lessonAction } from './principle.js';
 import { hasPlan } from '../shared/plans.js';
 import {advanceQuest,dailyQuests} from './dailyQuests.js';
 import {DAILY_QUESTS} from '../shared/dailyQuests.js';
@@ -255,7 +255,7 @@ export class Game {
  publishRoomList(){const payload={type:'roomList',rooms:this.roomList()};for(const p of this.sessions.values())if(!p.ai)this.send(p.socket,payload);}
  createRoom(p:Player,tier?:MatchTier){
   if(p.room)return this.fail(p,'먼저 현재 방에서 나가 주세요.');
-  if(this.unifiedPlay){if(!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 구독 플랜을 확인해 주세요.`);tier=undefined;}
+  if(this.unifiedPlay){if(!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 프리미엄 플랜을 확인해 주세요.`);tier=undefined;}
   if(this.rooms.size>=500)return this.fail(p,'방이 모두 사용 중입니다. 잠시 후 다시 시도하세요.');
   let code:string;do{code=String(randomInt(100000,1000000));}while(this.rooms.has(code));
   this.resetPlayer(p);p.room=code;
@@ -268,7 +268,7 @@ export class Game {
   if(!r?.custom||r.phase!=='lobby')return this.fail(p,'입장할 수 없는 방이에요.');
   if(r.players.length>=RULES.maxPlayers)return this.fail(p,'방이 가득 찼어요.');
   if((this.unifiedPlay||r.tier)&&r.players.some(other=>this.community.id(other)===this.community.id(p)))return this.fail(p,'같은 계정은 한 자리만 참여할 수 있어요.');
-  if(this.unifiedPlay&&!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 구독 플랜을 확인해 주세요.`);
+  if(this.unifiedPlay&&!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 프리미엄 플랜을 확인해 주세요.`);
   if(!this.unifiedPlay&&r.tier&&!r.boost&&!homeState(this,p).tickets![r.tier])return this.fail(p,'이 등급 티켓이 필요해요.');
   this.resetPlayer(p);p.ready=this.unifiedPlay||!r.tier;p.room=r.code;r.players.push(p);this.broadcast(r);this.publishRoomList();
  }
@@ -299,7 +299,7 @@ export class Game {
   this.reveal(r);this.publishRoomList();
  }
  quick(p: Player,setting:unknown='normal',mode?:'pvp'|'pve',tier?:MatchTier) {
-  if(this.unifiedPlay){tier=undefined;mode=mode==='pve'?'pve':'pvp';if(!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 구독 플랜을 확인해 주세요.`);}
+  if(this.unifiedPlay){tier=undefined;mode=mode==='pve'?'pve':'pvp';if(!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 프리미엄 플랜을 확인해 주세요.`);}
   const difficulty:Difficulty=tier||mode==='pve'||this.unifiedPlay?'normal':normalizeAIDifficulty(p.rating,setting);
   if(tier&&!homeState(this,p).tickets![tier])return this.fail(p,'이 등급 티켓이 필요해요.');
   if (p.room) return this.fail(p, '이미 매칭 중이거나 대전 중이에요.');
@@ -330,7 +330,7 @@ export class Game {
   if(this.unifiedPlay&&r.mode!=='pve'){
    const humans=r.players.filter(p=>!p.ai);
    if(humans.length<2||humans.some(p=>p.socket?.readyState!==1||!canPlayFree(this,p))||new Set(humans.map(p=>this.community.id(p))).size!==humans.length){
-    const message='참가자 2명 이상과 무료 대전 횟수 또는 내일 다시 플레이하거나 구독 플랜을 확인해 주세요.';
+    const message='참가자 두 명 이상이 필요해요. 모두 오늘의 대전 횟수를 확인해 주세요.';
     if(r.phase==='matching')this.cancel(r,message);else for(const p of humans){p.rematch=false;this.fail(p,message);}
     return;
    }
@@ -773,12 +773,18 @@ export class Game {
   p.touchedAt = Date.now(); this.tick();
   if(msg.type!=='ping')this.audit(p,'request','info',msg);
   const action=String(msg.type);
-  if(this.planEnabled(p)&&(/^(miniGame|flight|study|homeSave|homeVisit|buyTicket|claimDaily|lessonAnswer|friendRequest|friendInvite|setAvatar|renameNickname|store)/.test(action))){
+  if(this.planEnabled(p)&&(/^(miniGame|flight|study|homeSave|homeVisit|buyTicket|claimDaily|lesson|friendRequest|friendInvite|setAvatar|renameNickname|store)/.test(action))){
    const record=this.community.record(p);
    const legacyInventory=record.legacyPurchases&&['storeOpen','storeEquip','storeEmotes','storeRedeem'].includes(action);
    if(!hasPlan(homeState(this,p))&&!legacyInventory&&!record.superUser)return this.fail(p,'구독 전용 기능이에요.');
   }
-  if(msg.type==='lessonAnswer')return answerLesson(this,p,msg);
+  if(['lessonStart','lessonPulse','lessonLeave'].includes(action))return lessonAction(this,p,msg);
+  if(action==='startPlanTrial'){
+   const home=homeState(this,p),record=this.community.record(p);
+   if(!p.accountId||p.room||!this.planEnabled(p)||this.storesFor(p).length||record.receipt||home.trialEndsAt||hasPlan(home))return this.fail(p,'무료 체험을 시작할 수 없어요.');
+   home.trialEndsAt=Date.now()+7*86400000;
+   return this.community.send(p);
+  }
   if(msg.type==='ranking')return this.community.ranking(p,msg.tier);
   if(msg.type==='miniGameStatus')return this.community.miniStatus(p);
   if(msg.type==='miniGameStart')return this.community.miniStart(p);
@@ -814,7 +820,7 @@ export class Game {
   if (msg.type === 'retryMatch') {
    const previous=p.room&&this.rooms.get(p.room);
    if(!previous||previous.phase!=='result'||msg.matchId!==previous.matchId)return this.fail(p,'종료된 경기에서만 다시 시작할 수 있어요.');
-   if(this.unifiedPlay&&!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 구독 플랜을 확인해 주세요.`);
+   if(this.unifiedPlay&&!canPlayFree(this,p))return this.fail(p,`오늘 무료 대전 ${DAILY_FREE_PLAYS}판을 모두 사용했어요. 내일 다시 플레이하거나 프리미엄 플랜을 확인해 주세요.`);
    if(!previous.players.some(other=>other!==p&&(other.ai||other.socket?.readyState===1))&&!previous.retryQueued){this.leave(p);return;}
    if(previous.custom){
     p.rematch=true;for(const x of previous.players)if(x.ai)x.rematch=true;

@@ -20,7 +20,7 @@ function loadApple(){return appleSdk??=new Promise<AppleAPI>((resolve,reject)=>{
 function unityIOS(){
  return window.LogosNative?.platform==='ios'||Boolean((window as Window & {webkit?:{messageHandlers?:{logosNative?:unknown}}}).webkit?.messageHandlers?.logosNative);
 }
-export function AccountLoginButtons({socket,onSuccess,linked=[],available=true}:{socket?:WebSocket|null;onSuccess:()=>void;linked?:string[];available?:boolean}){
+export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,available=true}:{socket?:WebSocket|null;onSuccess:()=>void;linked?:string[];forPlan?:boolean;available?:boolean}){
  const [ios,setIos]=useState(unityIOS);
  const own=!socket,connection=useRef<WebSocket|null>(null),configs=useRef<Partial<Record<Provider,Challenge>>>({});
  const [ready,setReady]=useState<Partial<Record<Provider,boolean>>>({}),[busy,setBusy]=useState<Provider|null>(null),[error,setError]=useState(''),[returnAccount,setReturnAccount]=useState<ReturnProfile|null>(null);
@@ -36,7 +36,7 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],available=true}:
   const prepare=()=>{
    if(!sessionReady||busyRef.current||unityIOS()&&!window.LogosNative)return;
    for(const provider of ['google','apple'] as const){
-    if(linked.includes(provider)||(provider==='google'&&unityIOS()))continue;
+    if((forPlan&&provider==='apple'&&nativePlatform()==='android')||linked.includes(provider)||(provider==='google'&&unityIOS()))continue;
     send({type:provider==='google'?'googleBegin':'appleBegin',platform:nativePlatform()??'web'});
    }
   };
@@ -88,7 +88,7 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],available=true}:
   const refresh=setInterval(()=>{if(!busyRef.current&&ws.readyState===1)prepare();},180000);
   const cancelled=setInterval(()=>{if(popup.current?.closed){popup.current=null;fail('Google 로그인을 취소했어요.');}},700);
   return()=>{active=false;window.removeEventListener('logos-native-ready',bridgeReady);clearInterval(refresh);clearInterval(cancelled);popup.current?.close();popup.current=null;ws.removeEventListener('message',receive);ws.removeEventListener('close',closed);ws.removeEventListener('open',hello);window.removeEventListener('message',returned);if(own)ws.close();};
- },[socket,available,linked.join(',')]);
+ },[socket,available,forPlan,linked.join(',')]);
  const start=(provider:Provider)=>{
   const ws=connection.current,config=configs.current[provider];if(!ws||ws.readyState!==1||!config)return;setError('');setWorking(provider);
   if(nativePlatform()){nativePending.current=provider;ws.send(JSON.stringify({type:provider==='google'?'googleBegin':'appleBegin',platform:nativePlatform()}));return;}
@@ -102,9 +102,9 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],available=true}:
    if(ws===connection.current&&ws.readyState===1)ws.send(JSON.stringify({type:'appleCredential',credential:response.authorization.id_token,name:[response.user?.name?.firstName,response.user?.name?.lastName].filter(Boolean).join(' ')}));
   }).catch(()=>{setWorking(null);setError('Apple 로그인이 취소되었거나 실패했어요. 다시 시도해 주세요.');});
  };
- return <><div className="account-login-buttons" aria-label={own?'계정 로그인':'계정 연결'}>{(['google','apple'] as const).map(provider=>{
-  if(provider==='google'&&ios)return null;
+ return <><div className="account-login-buttons" aria-label={own||forPlan?'계정 로그인':'계정 연결'}>{(['google','apple'] as const).map(provider=>{
+  if((provider==='google'&&ios)||(forPlan&&provider==='apple'&&nativePlatform()==='android'))return null;
   const label=provider==='google'?'Google':'Apple',connected=linked.includes(provider);
-  return <button key={provider} type="button" className={`provider-login ${provider}-login`} disabled={connected||!available||!ready[provider]||busy!==null} onClick={()=>start(provider)} aria-label={own?`${label}로 로그인`:`${label} 계정 ${connected?'연동됨':'연결하기'}`}><span className={`provider-icon ${provider}`} aria-hidden="true"><img src={`/icons/auth/${provider}.png`} alt=""/></span><span>{connected?'연동됨':busy===provider?'로그인 확인 중…':own?`${label}로 로그인`:`${label} 계정 연결하기`}</span></button>;
+  return <button key={provider} type="button" className={`provider-login ${provider}-login`} disabled={connected||!available||!ready[provider]||busy!==null} onClick={()=>start(provider)} aria-label={own||forPlan?`${label}로 로그인`:`${label} 계정 ${connected?'연동됨':'연결하기'}`}><span className={`provider-icon ${provider}`} aria-hidden="true"><img src={`/icons/auth/${provider}.png`} alt=""/></span><span>{connected?'연동됨':busy===provider?'로그인 확인 중…':own||forPlan?`${label}로 로그인`:`${label} 계정 연결하기`}</span></button>;
  })}</div>{error&&<p className="provider-error" role="alert">{error}</p>}{returnAccount&&createPortal(<div className="account-backdrop google-return-backdrop"><section className="account-dialog google-return-confirmation" role="dialog" aria-modal="true" aria-label="Google 계정 프로필 확인"><h2>이 프로필로 계속하시겠습니까?</h2><div className="google-return-profile"><Avatar kind={returnAccount.avatar} profileId={returnAccount.profileId} frameId={returnAccount.frameId}/><div><strong>{returnAccount.username}</strong><span>{leagueFor(returnAccount.rating).label} · {returnAccount.rating.toLocaleString()}점</span></div></div><p>이 Google 계정에 저장된 기록과 보유 아이템을 불러옵니다. 현재 게스트 기록은 합쳐지지 않습니다.</p><div className="google-return-actions"><button type="button" disabled={busy!==null} onClick={()=>{setWorking('google');connection.current?.send(JSON.stringify({type:'googleReturnConfirm',accept:true}));}}>이 프로필로 계속하기</button><button type="button" disabled={busy!==null} onClick={()=>{connection.current?.send(JSON.stringify({type:'googleReturnConfirm',accept:false}));setReturnAccount(null);}}>게스트로 계속하기</button></div></section></div>,document.body)}</>;
 }

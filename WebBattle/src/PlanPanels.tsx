@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import type {CommunityView} from '../shared/community.js';
 import {PLANS,type PlanId} from '../shared/plans.js';
-import {lessons} from '../shared/principle.js';
+import {AccountLoginButtons} from './GoogleLogin.js';
 import {purchaseDiamondPack} from './nativePurchase.js';
 import {refreshPlan,purchaseStoreKit,restorePlans,storeKitStatus} from './storeKitPurchase.js';
 import {ControlIcon} from './ControlIcon.js';
-import {StudyPanel} from './StudyPanel.js';
+export {Learning} from './Learning.js';
 import './plan-panels.css';
 
 type Send=(type:string,data?:Record<string,unknown>)=>boolean;
@@ -27,21 +27,40 @@ export function OnlineFriends({community,send,connected}:Props){
   {expanded&&<div className="friends-expanded">{friends.length?[...friends].sort((a,b)=>Number(b.online)-Number(a.online)).map(f=><div key={f.id}><b>{f.name}</b><small data-online={f.online}>{f.online?'온라인':'오프라인'}</small></div>):<p>아직 등록된 친구가 없어요.</p>}</div>}
  </section>
 }
-export function PlanCover({open}:{open:()=>void}){
- return <button type="button" className="plan-cover" onClick={open}><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>구독 전용<small>플랜 보기</small></span></button>
+export function PlanCover({open,videos}:{open:()=>void;videos?:()=>void}){
+ return <div className="plan-cover"><div>
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>
+  <strong>프리미엄 플랜 구독 시 사용 가능</strong>
+  <button onClick={open}>플랜 변경</button>
+  {videos&&<button className="free-media" onClick={videos}>유튜브 영상만 무료로 보기</button>}
+ </div></div>
 }
-export function Plans({community,send,connected,account,login,close,subscribed}:Props&{account:string;login:()=>void;close:()=>void;subscribed:boolean}){
+export function Plans({community,send,connected,account,socket,subscribed}:Props&{account:string;socket?:WebSocket|null;subscribed:boolean}){
  const [note,setNote]=useState(''),[busy,setBusy]=useState(false),[prices,setPrices]=useState<Record<string,string>>({});
- const [legal,setLegal]=useState(''),[sandbox,setSandbox]=useState(false);
+ const [legal,setLegal]=useState(''),[policy,setPolicy]=useState(''),[sandbox,setSandbox]=useState(false);
+ useEffect(()=>{
+  setPolicy('');
+  if(!legal)return;
+  const controller=new AbortController();
+  fetch(legal,{signal:controller.signal}).then(response=>{
+   if(!response.ok)throw Error();
+   return response.text();
+  }).then(html=>{if(!controller.signal.aborted)setPolicy(html)}).catch(()=>{
+   if(!controller.signal.aborted)setPolicy('안내를 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.');
+  });
+  return()=>controller.abort();
+ },[legal]);
  const bridge=window.LogosNative,platform=bridge?.platform,ios=platform==='ios';
  const enabled=Boolean(account&&bridge?.plansVersion&&connected&&community?.planStores?.includes(platform!));
  const active=community?.home?.subscription;
+ const sendRef=useRef(send);
+ sendRef.current=send;
  useEffect(()=>{
   if(!ios||!enabled)return;
   let live=true;
   const fetchPrices=async()=>{
    try{
-    const status=await storeKitStatus(send);
+    const status=await storeKitStatus(sendRef.current);
     if(!status.enabled||!live)return;
     setSandbox(!!status.sandbox);
     const data=await bridge!.request('storeKitProducts');
@@ -51,7 +70,7 @@ export function Plans({community,send,connected,account,login,close,subscribed}:
   void fetchPrices();
   addEventListener('logos-native-ready',fetchPrices);
   return()=>{live=false;removeEventListener('logos-native-ready',fetchPrices)};
- },[enabled,ios,bridge,send]);
+ },[enabled,ios,bridge]);
  const perform=async(id?:PlanId)=>{
   if(busy||!enabled||!bridge)return;
   setBusy(true);setNote('');
@@ -81,69 +100,31 @@ export function Plans({community,send,connected,account,login,close,subscribed}:
   }catch(error){setNote(error instanceof Error?error.message:'구매를 확인할 수 없어요.')}
   finally{setBusy(false)}
  };
- return <div className="hub-modal-backdrop overlaid-hub" onClick={e=>{if(e.currentTarget===e.target&&!busy)close()}}>
-  <section className="hub-modal plan-sheet" role="dialog" aria-modal="true" aria-label="플랜 안내">
-   <h2>{subscribed?'구독 플랜':'무료 플랜'}</h2>
+ const trial=community?.home?.trialEndsAt,now=community?.serverNow??Date.now();
+ const preview=community?.planGate&&!community.planStores?.length&&!trial&&!active;
+ const date=(time:number)=>new Date(time).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'numeric'});
+ return <section className="plan-sheet" aria-label="플랜 안내">
+   <h2>내 플랜 <strong>{subscribed?'프리미엄 플랜':'무료 플랜'}</strong></h2>
    {sandbox&&<p role="status">Apple 샌드박스 테스트 계정</p>}
-   <p>{subscribed?'그래머 카드 무제한 대전과 모든 탭을 이용할 수 있어요.':community?.planGate===false?'현재 구독 출시 전이라 무료로 모든 탭과 무제한 대전을 이용할 수 있어요. 정식 무료 플랜은 매일 두 판입니다.':'하루 두 판까지 무료예요. AI 연습도 포함되며 한국 시간 자정에 다시 채워져요.'}</p>
-   {subscribed&&active&&<p>{new Date(active.expiresAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})} {active.renews?'갱신 예정':'만료 예정'}</p>}
-   {!subscribed&&<><h3>구독 플랜</h3><p>무제한 대전, 미니게임, 확인 문제와 단어 학습, 미션, 상점, 프로필 꾸미기를 이용해요.</p>
+   <table><thead><tr><th>이용 혜택</th><th>무료 플랜</th><th>프리미엄 플랜</th></tr></thead>
+   <tbody>{['그래머 카드 게임','미니게임','학습','미션'].map((title,i)=><tr key={title}><th scope="row">{title}</th><td>{i?'제한':'하루 2회'}</td><td>무제한</td></tr>)}</tbody></table>
+   <p>AI 연습도 한 판으로 계산해요. 매일 한국 시간 자정에 다시 두 판을 드려요. 유튜브 영상은 누구나 무료로 볼 수 있어요.</p>
+   {trial&&trial>now&&<p role="status">무료 체험 중 · {date(trial)}에 무료 플랜으로 돌아가요. 자동 결제되지 않아요.</p>}
+   {active&&active.expiresAt>now&&<p>{date(active.expiresAt)} {active.renews?'갱신 예정':'만료 예정'}</p>}
+   {!subscribed&&<>
+    {preview&&<div className="trial-offer"><b>프리미엄 1주일 무료 체험</b>
+     <p>계정당 한 번만 이용할 수 있어요. 7일 후 무료 플랜으로 돌아가며 자동 결제되지 않아요.</p>
+     {account&&<button disabled={!connected} onClick={()=>send('startPlanTrial')}>7일 무료 체험 시작</button>}</div>}
+    {!account&&<><p>사용 중인 계정으로 계속하면 기기를 바꿔도 이용 기록이 유지돼요.</p>
+     {socket&&<AccountLoginButtons socket={socket} available={connected} forPlan onSuccess={()=>{}}/>}</>}
     <div className="plan-choices">{(Object.keys(PLANS) as PlanId[]).map(id=><button key={id} disabled={busy||!enabled||(ios&&!prices[id])} onClick={()=>void perform(id)}><b>{PLANS[id].duration}</b>{prices[id]??PLANS[id].won.toLocaleString('ko-KR')+'원'}</button>)}</div>
-    <p>선택한 기간의 총액이 결제되며 해지 전까지 매월 또는 매년 자동 갱신됩니다. 무료 플랜은 자동으로 결제되지 않아요.</p>
-    {!account?<button onClick={login}>계정 로그인</button>:!enabled&&<p>구독 판매 준비 중입니다. 승인된 앱에서 이용할 수 있어요.</p>}</>}
-   <p>해지하면 다음 갱신이 중단되며 결제한 기간까지 이용할 수 있어요. 환불은 결제한 스토어에 요청해 주세요.</p>
+    {!enabled&&<p>{community?.planStores?.length?'해당 스토어의 앱에서 로그인 후 구독할 수 있어요.':'유료 구독 판매 준비 중이에요.'}</p>}
+    <p>무료 체험 적용 여부와 첫 결제일은 스토어 결제창에서 확인하세요. 유료 구독은 선택한 기간마다 위 금액으로 자동 갱신됩니다.</p>
+   </>}
+   <p>해지 시 결제한 기간까지 이용할 수 있어요. 환불은 결제한 스토어에 요청해 주세요.</p>
    {bridge?.plansVersion&&<div className="plan-links"><button disabled={busy} onClick={()=>void bridge!.request('manageSubscriptions')}>구독 관리·해지</button><button disabled={busy||!enabled} onClick={()=>void perform()}>구매 복원</button></div>}
    <div className="plan-links"><button onClick={()=>setLegal('/privacy.html')}>개인정보 처리방침</button><button onClick={()=>setLegal('/terms.html')}>이용약관</button></div>
-   {legal&&<><iframe style={{width:'100%',height:'45dvh',border:0,background:'white'}} title="정책 안내" src={legal}/><button onClick={()=>setLegal('')}>안내 접기</button></>}
-   {note&&<p role="status">{note}</p>}<button className="hub-pill" disabled={busy} onClick={close}>닫기</button>
+   {legal&&<><iframe style={{width:'100%',height:'45dvh',border:0,background:'white'}} title="정책 안내" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={policy||'불러오는 중…'}/><button onClick={()=>setLegal('')}>안내 접기</button></>}
+   {note&&<p role="status">{note}</p>}
   </section>
- </div>
-}
-
-export function Learning({community,send,connected,locked,open}:Props&{locked:boolean;open:()=>void}){
- const [number,select]=useState(0),[words,setWords]=useState(false),[playing,start]=useState(false);
- const lesson=lessons[number],daily=community?.home?.daily;
- const solved=daily?.lessons?.includes(lesson.id);
- const frame=useRef<HTMLIFrameElement>(null);
- const key='grammar-progress-'+lesson.video;
- useEffect(()=>{
-  if(!playing)return;
-  const origin='https://www.youtube-nocookie.com';
-  const post=(message:unknown)=>frame.current?.contentWindow?.postMessage(JSON.stringify(message),origin);
-  const listen=()=>post({event:'listening',id:lesson.video});
-  let state=-1,position=-1;
-  const receive=(event:MessageEvent)=>{
-   if(event.origin!==origin||event.source!==frame.current?.contentWindow)return;
-   try{
-    const {info}=JSON.parse(event.data);
-    if(typeof info?.playerState==='number')state=info.playerState;
-    if(state===0){localStorage.removeItem(key);position=-1;}
-    if(!document.hidden&&state===1&&Number.isFinite(info?.currentTime)&&info.currentTime>=0&&Math.floor(info.currentTime)!==position){
-     position=Math.floor(info.currentTime);localStorage.setItem(key,String(position));
-    }
-   }catch{}
-  };
-  const visibility=()=>{if(document.hidden)post({event:'command',func:'pauseVideo',args:[]})};
-  const timer=setInterval(listen,1500);addEventListener('message',receive);document.addEventListener('visibilitychange',visibility);
-  return()=>{clearInterval(timer);removeEventListener('message',receive);document.removeEventListener('visibilitychange',visibility)};
- },[lesson,playing,key]);
- const resume=useRef(0);
- if(words&&!locked)return <div className="words-page"><button className="hub-pill" onClick={()=>setWords(false)}>‹ 프린서플</button><StudyPanel connected={connected} send={send}/></div>;
- return <section className="hub-page grammar-study" aria-label="학습">
-  <div className="hub-page-heading"><h1>프린서플</h1><button className="hub-pill" onClick={locked?open:()=>setWords(true)}>단어 학습{locked?' · 구독 전용':''}</button></div>
-  <div className="lesson-grid">
-   <div className="lesson-column"><label>로고스영어 · 쇼츠 {lessons.length}편
-    <select value={number} onChange={e=>{start(false);select(Number(e.target.value))}}>{lessons.map((l,i)=><option value={i} key={l.id}>{i+1}. {l.title}{daily?.lessons?.includes(l.id)?' ✓':''}</option>)}</select></label>
-    <div className="lesson-player">
-    {playing?<iframe key={key} ref={frame} title={'프린서플 '+(number+1)} allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" src={'https://www.youtube-nocookie.com/embed/'+lesson.video+'?playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'&start='+resume.current}/>:<button onClick={()=>{resume.current=Number(localStorage.getItem(key))||0;start(true)}}><small>PRINCIPLE · {String(number+1).padStart(2,'0')}</small><b>{lesson.title}</b><span>▶ YouTube 영상 열기</span></button>}
-    </div>
-   </div>
-   <section className="lesson-quiz"><small>오늘 푼 문제 {daily?.lessons?.length??0} / {lessons.length}</small><h2>확인 문제</h2><p>{lesson.question}</p>
-    {lesson.choices.map((answer,i)=><button key={answer} disabled={locked||solved||!connected} onClick={()=>send('lessonAnswer',{lesson:lesson.id,choice:i})}>{answer}</button>)}
-    {solved?<b>정답이에요!</b>:daily?.attempted?.includes(lesson.id)&&<b>한 번 더 생각해 보세요.</b>}
-    <small>영상을 보지 않고도 풀 수 있어요. 매일 처음 맞힌 10문제까지 한 문제에 50골드를 받아요.</small>
-    {locked&&<PlanCover open={open}/>}
-   </section>
-  </div>
- </section>
 }

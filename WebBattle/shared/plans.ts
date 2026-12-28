@@ -7,4 +7,4 @@ export type PlanId=keyof typeof PLANS;
 export type Subscription={product:PlanId;platform:'ios'|'android';expiresAt:number;renews:boolean};
 export const isPlan=(v:unknown):v is PlanId=>typeof v==='string'&&Object.hasOwn(PLANS,v);
 export const hasPlan=(home?:HomeProgress,now=Date.now())=>
- (home?.subscription?.expiresAt??0)>now||(home?.membership?.endAt??0)>now;
+ (home?.trialEndsAt??0)>now||(home?.subscription?.expiresAt??0)>now||(home?.membership?.endAt??0)>now;

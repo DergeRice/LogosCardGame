@@ -15,49 +15,91 @@
 .friends-expanded small{white-space:nowrap}
 .friends-expanded [data-online=true]{color:#008855}
 .friends-expanded b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.game-hub .plan-cover {position:absolute;inset:0;z-index:8;width:100%;height:100%;background:rgba(67,76,82,.52);display:grid;place-items:center;border:0;border-radius:18px;cursor:pointer;box-shadow:none}
-.game-hub .plan-cover>span {display:flex;align-items:center;flex-direction:column;gap:7px;background:#253436e8;color:white;box-shadow:0 5px 14px #192c3940;border:1px solid #ffffff69;border-radius:19px;padding:18px 30px;font-size:19px;font-weight:850}
-.plan-cover small{color:#d2f6e3;font-size:13px}
 .plan-account{position:absolute;inset:auto 0 8% 0;display:flex;justify-content:center;gap:8px;z-index:9}
-.game-hub .plan-account button,.plan-sheet button,.grammar-study .lesson-quiz>button:not(.plan-cover){border-radius:13px;border:1px solid #b6cbbc;background:#fffdf5;color:#214835;padding:10px 14px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}
-.hub-modal.plan-sheet{box-sizing:border-box;padding:22px;width:min(96vw,440px);max-height:88dvh;overflow:auto;text-align:center;color:#244535;background:#fffdf6}
-.plan-sheet h2,.plan-sheet h3{margin:0 0 10px}
-.plan-sheet p{font-size:14px;line-height:1.6;margin:8px auto 14px;word-break:keep-all}
-.plan-links,.plan-choices{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0}
-.plan-links a{font-size:13px;color:#206a56;text-decoration:underline}
-.plan-sheet .plan-choices button{flex:1;display:grid;gap:6px;background:#246c50;color:white;border-color:#23593a;font-size:17px}
-.plan-sheet button:disabled{cursor:default;background:#dde5df;color:#4e6156;opacity:1}
-.game-hub .mission-page .inline-quests{width:min(100%,540px);margin:0 auto;padding:12px}
-.game-hub .mission-page .inline-quest-list{position:static;max-height:none;padding:0;width:100%}
-.game-hub .mission-page .daily-quest{font-size:14px;padding:14px 8px}
-.game-hub .mission-page .quest-toggle{font-size:15px}
-.game-hub .grammar-study,.game-hub .mission-page{overflow-y:auto;overscroll-behavior:contain}
-.lesson-grid{display:grid;grid-template-columns:minmax(205px,1fr) minmax(190px,1fr);gap:18px;max-width:780px;margin:auto;align-items:start}
-.lesson-column{font-size:13px;font-weight:700;min-width:0}
-.lesson-column select{margin:8px 0 12px;color:#204936;background:white;border:1px solid #afc9ba;border-radius:12px;padding:10px 7px;font:inherit;width:100%}
-.lesson-player{width:min(100%,310px);aspect-ratio:9/16;margin:auto;border-radius:16px;background:#1f4750}
-.lesson-player iframe,.lesson-player>button{width:100%;height:100%;border:0;display:block;border-radius:16px}
-.game-hub .lesson-player>button{background:linear-gradient(145deg,#215844,#0d343a);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;color:white}
-.lesson-player b{font-size:24px;word-break:keep-all}
-.lesson-player small{color:#a5e9c2;letter-spacing:2px}
-.lesson-player span{background:#fff;color:#214c3b;padding:11px 15px;border-radius:24px;font-size:13px}
-.lesson-quiz{position:relative;background:#eff5ea;padding:20px;border-radius:18px;display:grid;gap:12px}
-.lesson-quiz h2,.lesson-quiz p{margin:0}
-.lesson-quiz small{line-height:1.5}
 .words-page{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
 .words-page>.hub-pill{justify-self:start}
-@media(max-width:570px){.lesson-grid{grid-template-columns:100%}.lesson-player{max-width:max(205px,31dvh)}}
 @media(max-height:510px){.game-hub .hub-play .current-plan{min-height:23px;padding:1px 10px}.game-hub .hub-wallet button .game-control-icon{width:23px;height:23px}}
 .game-hub .words-page .study-catalog-heading{height:auto;min-height:32px;margin:0;padding:0}
 .game-hub .words-page .study-catalog-heading h1{margin:0;font-size:clamp(18px,4vw,26px)}
-.lesson-player:has(>button){aspect-ratio:4/3}
 @media(max-height:510px){
  .game-hub .words-page{position:relative;grid-template-rows:minmax(0,1fr)}
  .game-hub .words-page>.hub-pill{position:absolute;z-index:2;top:6px;left:8px;margin:0}
  .game-hub .words-page .study-catalog-scroll{padding:6px 8px;gap:4px}
  .game-hub .words-page .study-catalog-heading h1{font-size:18px}
  .game-hub .words-page .study-launch{padding:4px}
- .game-hub .grammar-study .hub-page-heading{min-height:36px;height:auto;padding:0;margin:0 0 8px}
- .game-hub .grammar-study h1{margin:0;font-size:20px}
- .game-hub .grammar-study .lesson-player{width:min(100%,310px);aspect-ratio:auto;height:max(200px,50dvh)}
 }
+.game-hub .plan-cover{position:absolute;inset:0;z-index:8;display:grid;place-items:center;border-radius:18px;background:#40464ea6;overflow:auto}
+.plan-cover>div{display:grid;justify-items:center;gap:10px;padding:18px 16px;color:white;background:#28353ce8;border:1px solid #ffffff6b;border-radius:22px;box-shadow:0 6px 20px #12283738;font-size:clamp(14px,4vw,17px);text-align:center}
+.game-hub :is(.plan-cover,.plan-account,.plan-sheet) button:not(.provider-login){font:inherit;font-size:14px;font-weight:800;color:#245543;background:white;border:1px solid #c6ddd0;border-radius:14px;min-height:39px;padding:8px 14px;cursor:pointer}
+.game-hub .plan-cover button:first-of-type,.game-hub .plan-sheet .trial-offer button{background:#ffda63;color:#503d0f;border:1px solid #fff1ab;box-shadow:0 3px 0 #bc8629;min-width:150px}
+.game-hub .plan-cover button.free-media{background:transparent;border:0;color:white;font-size:13px;text-decoration:underline}
+.game-hub .plan-sheet,.plan-restricted{margin:auto;width:min(100%,540px);color:#234637;text-align:center;padding:0 0 20px}
+.plan-sheet h2{display:flex;align-items:center;justify-content:space-between;font-size:18px;margin:6px 0 12px}
+.plan-sheet h2 strong{color:#137553;background:#def5df;border-radius:24px;font-size:14px;padding:6px 12px}
+.plan-sheet table{border-spacing:0;width:100%;background:white;box-shadow:0 0 0 1px #dbe8db;border-radius:16px;overflow:hidden;font-size:clamp(12px,3.45vw,15px)}
+.plan-sheet thead{color:white;background:#395b50}
+.plan-sheet th,.plan-sheet td{padding:10px 3px}
+.plan-sheet tbody tr+tr>*{border-top:1px solid #e7eee7}
+.plan-sheet td:nth-child(2){color:#687770}
+.plan-sheet tr td:last-child{background:#e7f9ee;color:#107452;font-weight:900}
+.plan-sheet thead th:last-child{background:#18835e}
+.plan-sheet p,.reading small{font-size:13px;line-height:1.55;margin:9px auto;word-break:keep-all;text-wrap:pretty}
+.plan-sheet .trial-offer{background:#fff6d8;border:1px solid #efd693;padding:14px;border-radius:17px;color:#664e14}
+.plan-links,.plan-choices{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.game-hub .plan-sheet .plan-choices button{display:grid;gap:5px;flex:1;background:#226c50;color:white;font-size:17px;padding:12px}
+.game-hub .plan-sheet .plan-choices button b{font-size:14px}
+.game-hub .plan-sheet button:disabled:not(.provider-login){cursor:default;background:#e5ebe6;color:#4c6154;opacity:1}
+.plan-sheet .account-login-buttons{margin:auto;max-width:340px}
+.game-hub .grammar-study,.game-hub .mission-page{overflow-y:auto;overscroll-behavior:contain;min-height:0;color:#244839}
+.grammar-study>header,.quest-board header,.study-menu button{display:flex;align-items:center;gap:10px}
+.game-hub .grammar-study h1,.game-hub .mission-page h1{font-size:22px;color:#244839;margin:8px 0 12px}
+.study-menu,.quest-board{width:min(100%,560px);margin:auto}
+.game-hub .study-menu button{display:flex;width:100%;margin:10px auto 16px;border-radius:24px;border:2px solid white;background:linear-gradient(110deg,#ebfff3,white);color:#1c604b;box-shadow:0 4px 0 #b7d5c2,0 7px 12px #0b362216;padding:clamp(12px,3dvh,26px) 16px;text-align:left;font-weight:900;font-size:19px}
+.game-hub .study-menu button:last-child{background:linear-gradient(110deg,#fff5d8,white);color:#764923;box-shadow:0 4px 0 #e3c993,0 7px 12px #67371316}
+.study-menu button span:last-of-type{flex:1}
+.study-menu small{display:block;font-size:13px;opacity:.8;margin-top:6px}
+.study-menu .game-control-icon,.video-symbol{width:52px;height:52px}
+.video-symbol{display:grid;place-items:center;border-radius:18px;background:#ee6442;color:white;box-shadow:inset 0 -5px #bc4937}
+.study-total,.reading{padding:15px;border-radius:18px;background:white;margin:8px 0 14px;box-shadow:0 3px 0 #d4e5d6}
+.study-total span{float:right;font-size:14px}
+.game-hub :is(.grammar-study,.quest-board) progress{display:block;appearance:none;width:100%;height:10px;margin:8px 0;border:none;border-radius:20px;overflow:hidden;background:#e6eee7;accent-color:#31bc81}
+:is(.grammar-study,.quest-board) progress::-webkit-progress-bar{background:#e6eee7}
+:is(.grammar-study,.quest-board) progress::-webkit-progress-value{background:linear-gradient(90deg,#20af83,#8cdb65);border-radius:20px;transition:width .35s}
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,46%),1fr));gap:12px;padding:3px 1px 16px}
+.game-hub .lesson-grid button{display:flex;min-width:0;flex-direction:column;gap:7px;background:white;border:1px solid #d9e5db;color:#244839;padding:6px;border-radius:17px;box-shadow:0 3px 0 #c8ddce;text-align:left;white-space:normal;font-size:14px;line-height:1.35;word-break:keep-all}
+.lesson-grid strong{flex:1;padding:0 3px}
+.lesson-grid .thumb{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:12px;background:linear-gradient(140deg,#c4ebe6,#87c8b2);display:grid;place-items:center}
+.lesson-grid .thumb:before{content:'▶';color:white;font-size:24px}
+.lesson-grid img{position:absolute;width:100%;height:100%;object-fit:cover}
+.lesson-grid .thumb b{position:absolute;left:5px;top:5px;background:#163932e6;color:white;padding:3px 8px;border-radius:12px;font-size:12px}
+.lesson-state{box-sizing:border-box;width:100%;padding:6px 0;text-align:center;border-radius:10px;background:#eef2ef;color:#5a7067;font-size:13px;font-weight:800}
+.lesson-state[data-done=true]{background:#19845e;color:white}
+.study-detail{margin:auto;width:min(100%,490px);text-align:center}
+.study-detail iframe{width:min(100%,355px);height:min(65dvh,575px);border:0;border-radius:16px;background:#111}
+.reading{text-align:left;line-height:1.6;word-break:keep-all}
+.reading h2,.reading p{margin:6px 0}
+.reading blockquote{margin:12px 0;background:#edf7f0;padding:14px;font-weight:750;border-radius:12px}
+.reading small{display:block}
+.reading strong,.reading>span{color:#0c7557}
+.game-hub .mission-page{background:#fff;border-radius:22px;padding:13px}
+.quest-board header{border-radius:17px;padding:11px 10px;background:linear-gradient(105deg,#e0f8eb,#f7fae6)}
+.quest-board header img{width:35px;height:35px}
+.quest-board h2{font-size:16px;margin:0;flex:1}
+.quest-board header span{font-size:12px;color:#217152}
+.quest-board article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;border:1px solid #deebe4;border-radius:18px;padding:12px;margin:10px 0;background:white;box-shadow:0 3px 8px #213c290c;font-size:14px;word-break:keep-all;align-items:center;animation:quest-arrive .34s ease-out both}
+.quest-board article[data-ready=true]{border-color:#efcf79;background:#fffcf1}
+.goal-meter,.goal-reward-amount{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:750}
+.goal-meter progress{min-width:0;flex:1}
+.goal-reward{grid-area:1/2/3/3;display:grid;justify-items:center;gap:5px}
+.goal-reward-amount :is(img,svg){width:20px;height:20px}
+.game-hub .quest-board button{border:0;background:#ffda5d;box-shadow:0 3px 0 #d69527;border-radius:12px;color:#603d06;font-size:14px;font-weight:850;min-height:34px;min-width:70px;animation:quest-glow 2.2s ease-in-out infinite}
+.game-hub .quest-board button:disabled{animation:none;background:#edf2ed;color:#62776b;opacity:1;box-shadow:none}
+@keyframes quest-arrive{from{transform:translateY(9px);opacity:0}to{transform:none;opacity:1}}
+@keyframes quest-glow{50%{transform:translateY(-2px);box-shadow:0 4px 0 #d69527,0 5px 12px #f0c34c61}}
+@media(prefers-reduced-motion:reduce){.game-hub .quest-board :is(article,button){animation:none}}
+
+.game-hub .plan-sheet h2{margin:4px 0 12px}
+.game-hub .plan-sheet p{margin:10px auto;line-height:1.55}
+.game-hub .plan-sheet .trial-offer p{margin:5px auto}
+.game-hub .plan-sheet .trial-offer button{margin:6px 0}
+.game-hub .plan-sheet .plan-links button{padding:7px 10px;font-size:13px}

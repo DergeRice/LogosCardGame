@@ -35,9 +35,12 @@ for(const platform of ['ios','android'] as const)test('plan purchase and restore
  try{
   await page.goto('/');
   await page.locator('.current-plan').click();
-  const panel=page.getByRole('dialog',{name:'플랜 안내'});
+  const panel=page.getByRole('region',{name:'플랜 안내'});
   const monthly=panel.getByRole('button',{name:/1개월/});
   await expect(monthly).toBeEnabled();
+  await panel.getByRole('button',{name:'이용약관'}).click();
+  await expect(panel.frameLocator('iframe').locator('body')).toContainText('그래머 카드 이용 안내');
+  await panel.getByRole('button',{name:'안내 접기'}).click();
   if(platform==='ios')await expect(panel).toContainText('Apple 샌드박스');
   await panel.getByRole('button',{name:/1년/}).click();
   await expect(panel).toContainText('구독 정보를 확인했어요.');
@@ -48,5 +51,50 @@ for(const platform of ['ios','android'] as const)test('plan purchase and restore
    expect(purchases).toEqual(['grammar_yearly','grammar_monthly']);
    expect(await page.evaluate(()=>localStorage.getItem('test-finish'))).toBe('99');
   }else expect(purchases).toHaveLength(1);
+ }finally{await ctx.close()}
+});
+
+for(const platform of ['ios','android'] as const)test('guest uses platform login and activates one preview '+platform,async({browser},info)=>{
+ const ctx=await guestContext(browser,{viewport:{width:390,height:844},hasTouch:true});
+ await ctx.addInitScript(({platform,version})=>{
+  localStorage.setItem('logos-assets-ready',version);
+  Object.defineProperty(window,'LogosNative',{value:{platform,plansVersion:1,request:async(method:string)=>{
+   if(method===(platform==='ios'?'appleSignIn':'googleSignIn'))return {credential:'mock-token'};
+   return {};
+  }}});
+ },{platform,version:BUILD_VERSION});
+ const page=await ctx.newPage();
+ const log:string[]=[];
+ await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{
+  const m=JSON.parse(String(raw)),send=(data:object)=>ws.send(JSON.stringify(data));
+  log.push(m.type);
+  const session=(account=false)=>send({type:'session',name:'학습자',id:'guest',uuid:account?'member':'guest',token:'guest',account:account?{username:'member'}:null,avatar:'pronoun',rating:1000,coins:0,points:0});
+  const view=(preview=false)=>send({type:'community',community:{planGate:true,planStores:[],home:{tutorialCompletedAt:1,trialEndsAt:preview?Date.now()+604800000:undefined},friends:[],incoming:[],outgoing:[],invites:[],store:defaultHubSave()}});
+  if(m.type==='hello'){session();view()}
+  if(m.type==='appleBegin'||m.type==='googleBegin')send({type:platform==='ios'?'appleChallenge':'googleChallenge',nonce:'sample',clientId:'test'});
+  if(m.credential==='mock-token'){send({type:'auth',authToken:'mock',username:'member',rating:1000,coins:0,points:0});session(true);view()}
+  if(m.type==='startPlanTrial')view(true);
+ }));
+ try{
+  await page.goto('/');
+  await page.locator('.current-plan').click();
+  await expect(page.getByRole('tab',{name:'플랜 변경'})).toHaveAttribute('aria-selected','true');
+  const panel=page.getByRole('region',{name:'플랜 안내'});
+  await expect(panel.locator('.provider-login')).toHaveCount(1);
+  const login=panel.getByRole('button',{name:platform==='ios'?'Apple로 로그인':'Google로 로그인'});
+  await expect(login).toBeEnabled();
+  await page.screenshot({path:info.outputPath('free.png'),animations:'disabled'});
+  await login.click();
+  await panel.getByRole('button',{name:'7일 무료 체험 시작'}).click();
+  await expect(panel.getByRole('status')).toContainText('무료 체험 중');
+  expect(log).not.toContain('register');
+  expect(log).not.toContain('iapPurchase');
+  await page.getByRole('tab',{name:'학습',exact:true}).click();
+  await expect(page.locator('.plan-cover')).toHaveCount(0);
+  await page.getByRole('button',{name:'프린서플 영상 학습'}).click();
+  await page.locator('.lesson-grid button').first().click();
+  await expect.poll(()=>log.includes('lessonStart')).toBe(true);
+  await page.getByRole('tab',{name:'홈',exact:true}).click();
+  await expect.poll(()=>log.includes('lessonLeave')).toBe(true);
  }finally{await ctx.close()}
 });

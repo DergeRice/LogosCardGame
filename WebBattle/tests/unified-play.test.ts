@@ -27,7 +27,7 @@ test('unified online play charges only started games and blocks the third, inclu
  }
  game.handle(a.p,{type:'sessionQuick',tier:'gold'});
  assert.equal(a.p.room,undefined);
- assert.match(a.messages.filter(m=>m.type==='error').at(-1).message,/오늘 무료 대전 2판.*구독 플랜/);
+ assert.match(a.messages.filter(m=>m.type==='error').at(-1).message,/오늘 무료 대전 2판.*프리미엄 플랜/);
  const saved=new Game({unifiedPlay:true,ticketEconomy:true});
  restore(saved,snapshot(game));
  const record=saved.community.records.get(a.p.id)!;

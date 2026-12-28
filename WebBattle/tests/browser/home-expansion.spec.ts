@@ -22,6 +22,7 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(tab('미션').locator('.mission-red')).toBeVisible();
   await tab('미션').click();
   await expect(page.getByRole('region',{name:'오늘의 미션'}).getByRole('progressbar')).toHaveCount(4);
+  await page.screenshot({path:info.outputPath('mission.png'),animations:'disabled'});
   await tab('홈').click();
   const dismiss=async(dialog:import('@playwright/test').Locator)=>{
    await expect(dialog).toBeVisible();
@@ -38,10 +39,7 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await dismiss(mailbox);
   await page.getByRole('button',{name:'홈 설정 열기'}).click();
   const settings=page.getByRole('dialog',{name:'게임 설정'});
-  await settings.getByLabel('쿠폰 코드').fill('E2E-CODE');
-  await settings.getByRole('button',{name:'등록'}).click();
-  expect(sent.some(m=>m.type==='redeemCoupon'&&m.code==='E2E-CODE')).toBe(true);
-
+  await expect(settings.getByLabel('쿠폰 코드')).toHaveCount(0);
   await page.keyboard.press('Escape');await expect(settings).toBeHidden();
   await page.getByRole('button',{name:/대전 시작/}).click();
   expect(sent.some(m=>m.type==='sessionQuick'&&!m.tier)).toBe(true);
@@ -50,9 +48,16 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await expect(page.getByRole('tab',{name:'학습',exact:true})).toBeVisible();
   await page.getByRole('tab',{name:'학습',exact:true}).click();
 
-  await expect(page.getByRole('heading',{name:'확인 문제'})).toBeVisible();
-  await page.getByRole('button',{name:'am',exact:true}).click();
-  expect(sent.some(m=>m.type==='lessonAnswer'&&m.choice===1)).toBe(true);
+  await page.getByRole('button',{name:'프린서플 영상 학습'}).click();
+  await expect(page.locator('.lesson-grid button')).toHaveCount(26);
+  await expect(page.locator('.lesson-grid img').first()).toHaveAttribute('src','https://i.ytimg.com/vi/VzyBHM3-Kq0/hqdefault.jpg');
+  await page.screenshot({path:info.outputPath('grid.png'),animations:'disabled'});
+  await page.locator('.lesson-grid button').first().click();
+  await expect(page.getByText('I am ready.')).toBeVisible();
+  await expect.poll(()=>sent.some(m=>m.type==='lessonStart')).toBe(true);
+  await page.getByRole('button',{name:'‹ 목록'}).click();
+  await expect.poll(()=>sent.some(m=>m.type==='lessonLeave')).toBe(true);
+  await page.getByRole('button',{name:'‹ 학습'}).click();
   await page.screenshot({path:info.outputPath('study.png'),animations:'disabled'});
   await page.getByRole('button',{name:'단어 학습'}).click();
   for(const name of ['Tree','Branch','Leaf']){
@@ -96,7 +101,7 @@ for(const size of [{width:390,height:844},{width:844,height:390}])test(`home act
   await page.getByRole('tab',{name:'상점',exact:true}).click();
   const tabs=page.getByRole('tablist',{name:'상점 상품'});
 
-  await expect(tabs.getByRole('tab')).toHaveText(['박스','재화','교환소']);
+  await expect(tabs.getByRole('tab')).toHaveText(['박스','재화','교환소','플랜 변경']);
   await expect(tabs.getByRole('tab',{name:'박스'})).toHaveAttribute('aria-selected','true');
   await expect(page.locator('.store-ad-open')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('shop.png'),animations:'disabled'});
