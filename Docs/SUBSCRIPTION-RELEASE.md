@@ -1,0 +1,42 @@
+# 그래머 카드 구독 출시 절차
+
+앱 식별자는 `com.baragames.logoscardgame`이다. 아래 표는 한국 판매 기준이며, 콘솔 상품 등록·판매 가능 여부·실제 결제 성공을 각각 확인한다.
+
+|상품|가격|Google Play|Apple 구독 ID|
+|---|---:|---|---|
+|grammar_monthly|월 5,900원|standard · P1M|6852718536|
+|grammar_yearly|연 59,000원|standard · P1Y|6852718596|
+
+## 콘솔과 권한
+
+- [Play Console 구독](https://play.google.com/console/u/0/developers/6296890565211359500/app/4976165117613464293/subscriptions)에서 두 기본 요금제와 혜택 상태를 확인한다. 앱별 [스토어 등록정보 관리 권한](https://support.google.com/googleplay/android-developer/answer/10019561?hl=ko)이 있는 운영 계정으로 작업한다. 서버 영수증 검증용 계정에 배포 권한을 추가할 필요는 없다. 현재 검증 계정의 조회는 가능하지만 혜택 생성은 HTTP 403이다.
+- [App Store Connect 구독 그룹](https://appstoreconnect.apple.com/apps/6829671850/distribution/subscription-groups/22765464)은 개인 팀 lee sangjin, 앱 6829671850, 그룹 22765464다. 각 구독에 [대한민국 1주 무료 도입 혜택](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/)을 설정한다. 같은 그룹에서 중복 체험을 제공하지 않는다. 서버 영수증용 SubscriptionKey와 상품 관리용 [App Store Connect API 키](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api)는 별개다.
+
+## 설정 확인과 혜택 생성
+
+WebBattle 디렉터리의 `adsetting/subscription-release.mjs`를 사용한다. 키는 저장소 밖에서 환경변수로 연결한다. Play는 `GOOGLE_PLAY_SERVICE_ACCOUNT_FILE`, Apple은 팀 키의 `ASC_PRIVATE_KEY_FILE`, `ASC_KEY_ID`, `ASC_ISSUER_ID`가 필요하다. 키나 토큰을 로그와 커밋에 남기지 않는다.
+
+```sh
+npx tsx adsetting/subscription-release.mjs play
+npx tsx adsetting/subscription-release.mjs apple
+```
+
+기본 동작은 조회다. 두 상품의 식별자, 기간, 가격, 기존 혜택을 확인한다. 콘솔에서 직접 등록하지 않았다면 해당 명령 끝에 `--create-trial`을 추가하면 누락된 1주 체험만 생성한다. 기존 혜택에 충돌이 있으면 멈춘다. Apple은 생성 시 일정이 반영될 수 있다. Play는 [혜택 초안 생성](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.subscriptions.basePlans.offers/create) 후 콘솔에서 기본 요금제와 혜택을 각각 활성화해야 한다. 두 상품에 first-week, 신규 구독자, 앱 내 모든 구독 기준, 한국 무료 7일 1회를 적용한다. 일부만 성공한 경우 다시 조회한 뒤 누락분을 처리한다. Apple 경로는 모의 응답으로만 검증했다.
+
+## 검증 순서
+
+1. Play 내부 테스트에는 업로드 인증서로 서명한 121 이상을 배포한다. Play 라이선스 테스터와 실제 게임 계정이 일치하는지 확인한다. Worker의 PLAN_TEST_ACCOUNTS에는 실제 게임 계정 UUID만 지정한다. 이 목록은 정식 판매 전 테스트 계정에만 Android 상품을 열어 준다. 초안 상태인 상품은 판매할 수 없다. 테스트 주문 표시를 확인하기 전에 결제를 실행하지 않는다.
+2. Apple은 빌드 124 이상으로 테스트한다. APPLE_IAP_MODE가 sandbox인 동안 APPLE_IAP_SANDBOX_ACCOUNTS에 있는 게임 계정만 Apple 구독을 본다. [첫 구독은 앱 버전과 함께 제출](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/)한다. 앱 버전의 빌드 선택, 두 구독의 심사 스크린샷과 현지화, 판매 지역·가격, 유료 앱 계약, 세금·은행, 수출 규정, 개인정보, 연령 등급, 심사 연락처를 확인한다.
+3. 홈 플랜 버튼 → 상점 플랜 변경에서 두 기간을 확인한다. 신규 사용자에게만 7일 무료, 기존 이용자에게는 정상가가 표시돼야 한다. 체험 가능 여부가 결제 직전에 달라지면 중단하고 다시 조회한다. 계정에서 구매 복원, 기기 변경, 중복 처리, 취소, 만료, 갱신, 환불과 결제 유예를 확인한다. Play는 서버에 기록된 영수증이 없으면 기존 상품 버튼에서 소유 주문도 다시 조회한다.
+4. 한국에서는 [Apple](https://developer.apple.com/kr/news/?id=bo1b122z)과 [Google Play](https://support.google.com/googleplay/android-developer/answer/15722617?hl=ko)가 체험 시작 후 구매자의 추가 동의를 받는다. 추가 동의 후 유료 전환과 미동의 종료를 모두 확인한다. 스토어 체험과 계정별 앱 자체 체험은 별개이고, 기존 자체 체험 참여자를 자동으로 유료 구독에 가입시키지 않는다.
+5. 서버 실제 영수증 검증과 이용 기간 갱신이 확인된 플랫폼만 PLAN_STORES에 android 또는 ios로 연다. Apple 운영 검증은 production으로 전환하여 샌드박스와 구분한다. 기존 테스트 계정의 권한을 정리하고 운영 배포 시 wrangler.jsonc의 변수가 다시 덮어쓰지 않도록 점검한다. 판매 개시 후 앱 자체 체험의 신규 발급이 중단되고 기존 만료일이 보존되는지 확인한다.
+
+## 스토어 문구 초안
+
+**그래머 카드 프리미엄 월간**은 매월 5,900원, **그래머 카드 프리미엄 연간**은 매년 59,000원이다. 기간별 요금과 자동 갱신 주기를 각 상품에 따로 표시한다.
+
+- 그래머 카드 대전과 AI 연습 무제한
+- 미니게임과 단어 학습, 프린서플 문법 노트 이용
+- 매일 미션에 참여하고 보상 받기
+
+7일 체험 제공 여부는 스토어에서 확인하세요. 한국에서는 체험 시작 후 첫 유료 결제에 추가 동의해야 합니다. 동의하지 않으면 체험 종료 시 구독이 종료됩니다. 구독은 해지할 때까지 선택한 기간마다 자동 갱신됩니다. 상점의 플랜 변경에서 구독을 관리할 수 있습니다. 유튜브 영상과 프로필은 무료이며 별도 재화 구매는 포함되지 않습니다.

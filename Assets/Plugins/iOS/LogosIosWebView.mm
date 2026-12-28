@@ -94,3 +94,12 @@ extern "C" void LogosIosWebDestroy(void) {
         logosReceiver = nil;
     });
 }
+
+// Keep the StoreKit request ID in the catalog reply, independent of any pending purchase.
+extern "C" void LogosIosPlanCatalog(const char *, void (*)(const char *));
+static void LogosPlanPricesReady(const char *json) {
+    if (logosReceiver && json) UnitySendMessage(logosReceiver.UTF8String, "OnPlanCatalog", json);
+}
+extern "C" void LogosRequestPlanCatalog(const char *requestId) {
+    LogosIosPlanCatalog(requestId, LogosPlanPricesReady);
+}

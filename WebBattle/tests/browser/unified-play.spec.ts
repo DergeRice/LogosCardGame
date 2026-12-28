@@ -36,7 +36,14 @@ for(const viewport of [{width:390,height:844},{width:844,height:390}])test(`unif
   await page.keyboard.press('Escape');
   const tab=(name:string)=>page.getByRole('tab',{name,exact:true});
   await expect(page.getByRole('tablist',{name:'메인 메뉴'}).getByRole('tab')).toHaveText(['홈','미니게임','학습','미션','상점','프로필']);
-  for(const name of ['미니게임','학습','미션','프로필']){
+  await tab('프로필').click();
+  await expect(page.locator('.plan-cover')).toHaveCount(0);
+  await page.getByRole('button',{name:'프로필 설정',exact:true}).click();
+  const picker=page.getByRole('group',{name:'보유 프로필'});
+  await picker.locator('button').first().click();
+  await expect.poll(()=>sent.includes('storeEquip')).toBe(true);
+  await page.keyboard.press('Escape');
+  for(const name of ['미니게임','학습','미션']){
    await tab(name).click();
    await expect(page.locator('.plan-cover button').first()).toBeVisible();
    if(name==='학습'){

@@ -15,7 +15,6 @@
 .friends-expanded small{white-space:nowrap}
 .friends-expanded [data-online=true]{color:#008855}
 .friends-expanded b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plan-account{position:absolute;inset:auto 0 8% 0;display:flex;justify-content:center;gap:8px;z-index:9}
 .words-page{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
 .words-page>.hub-pill{justify-self:start}
 @media(max-height:510px){.game-hub .hub-play .current-plan{min-height:23px;padding:1px 10px}.game-hub .hub-wallet button .game-control-icon{width:23px;height:23px}}
@@ -30,7 +29,7 @@
 }
 .game-hub .plan-cover{position:absolute;inset:0;z-index:8;display:grid;place-items:center;border-radius:18px;background:#40464ea6;overflow:auto}
 .plan-cover>div{display:grid;justify-items:center;gap:10px;padding:18px 16px;color:white;background:#28353ce8;border:1px solid #ffffff6b;border-radius:22px;box-shadow:0 6px 20px #12283738;font-size:clamp(14px,4vw,17px);text-align:center}
-.game-hub :is(.plan-cover,.plan-account,.plan-sheet) button:not(.provider-login){font:inherit;font-size:14px;font-weight:800;color:#245543;background:white;border:1px solid #c6ddd0;border-radius:14px;min-height:39px;padding:8px 14px;cursor:pointer}
+.game-hub :is(.plan-cover,.plan-sheet) button:not(.provider-login){font:inherit;font-size:14px;font-weight:800;color:#245543;background:white;border:1px solid #c6ddd0;border-radius:14px;min-height:39px;padding:8px 14px;cursor:pointer}
 .game-hub .plan-cover button:first-of-type,.game-hub .plan-sheet .trial-offer button{background:#ffda63;color:#503d0f;border:1px solid #fff1ab;box-shadow:0 3px 0 #bc8629;min-width:150px}
 .game-hub .plan-cover button.free-media{background:transparent;border:0;color:white;font-size:13px;text-decoration:underline}
 .game-hub .plan-sheet,.plan-restricted{margin:auto;width:min(100%,540px);color:#234637;text-align:center;padding:0 0 20px}
@@ -103,3 +102,8 @@
 .game-hub .plan-sheet .trial-offer p{margin:5px auto}
 .game-hub .plan-sheet .trial-offer button{margin:6px 0}
 .game-hub .plan-sheet .plan-links button{padding:7px 10px;font-size:13px}
+
+.game-hub .plan-sheet h3{font-size:16px;margin:17px 0 4px}
+.game-hub .plan-sheet .plan-choices small{font-size:12px;font-weight:700;line-height:1.3}
+.game-hub .plan-sheet .plan-choices button:not(:disabled) small{color:#ffed9f}
+.game-hub .plan-sheet .consent-note{padding:12px;background:#fff3ce;color:#684511;border-radius:12px}

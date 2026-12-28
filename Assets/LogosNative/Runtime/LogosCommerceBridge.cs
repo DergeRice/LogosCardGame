@@ -12,18 +12,21 @@ namespace Logos.Native
         [DllImport("__Internal")] private static extern void LogosIosWebEvaluate(string script);
         [DllImport("__Internal")] private static extern void LogosIosWebBack();
         [DllImport("__Internal")] private static extern void LogosIosWebDestroy();
+        [DllImport("__Internal")] private static extern void LogosRequestPlanCatalog(string requestId);
         [DllImport("__Internal")] private static extern void LogosIosAppleSignIn(string nonce, string requestId, string receiver);
 #endif
         [Serializable] public sealed class Settings { public string gameUrl; public bool commerceEnabled; }
-        [Serializable] private sealed class Request { public string id, method, productId, accountHash, accountId, transactionId, clientId, nonce; }
+        [Serializable] private sealed class Request { public bool expectTrial; public string id, method, productId, accountHash, accountId, transactionId, clientId, nonce; }
         [Serializable] private sealed class Purchase { public bool success; public string productId, purchaseToken, receipt, transactionId, error; }
-        [Serializable] private sealed class ProductPrice { public string id, price; }
+        [Serializable] private sealed class ProductPrice { public string id, price; public bool trial; }
         [Serializable] private sealed class PendingTransaction { public string transactionId, productId; }
         [Serializable] private sealed class Reply { public string id, type = "logos-native-result", error, status, productId, purchaseToken, receipt, signedTransaction, transactionId, credential; public ProductPrice[] products; public PendingTransaction[] transactions; public bool success, purchaseEnabled, pending; }
         private Settings settings;
         private Request activePurchase;
 #if UNITY_IOS && !UNITY_EDITOR
         private LogosIosPurchases iosPurchases;
+        private Request checkingPlan;
+        private float checkingSince;
 #endif
         private void Awake() {
             // The Android WebView is composited over Unity's surface. Capping the
@@ -56,7 +59,7 @@ namespace Logos.Native
 #else
                 "android"+
 #endif
-                "',plansVersion:1,request:function(method,args){var id=crypto.randomUUID();return new Promise(function(resolve,reject){var timeout=(method==='purchase'||method==='storeKitPurchase'||method==='googleSignIn')?300000:30000;var timer=setTimeout(function(){pending.delete(id);reject(new Error('Native request timed out'));},timeout);pending.set(id,{resolve:resolve,reject:reject,timer:timer,method:method});var payload=JSON.stringify(Object.assign({},args||{},{id:id,method:method}));if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.logosNative)window.webkit.messageHandlers.logosNative.postMessage(payload);else prompt('LOGOS_NATIVE',payload);});}};window.addEventListener('logos-native-result',function(e){var r=e.detail,p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);if(p.method==='storeKitProducts'&&r.products)r.prices=Object.fromEntries(r.products.map(function(x){return [x.id,x.price]}));r.success?p.resolve(r):p.reject(new Error(r.error||'Native request failed'));});window.dispatchEvent(new Event('logos-native-ready'));})();";
+                "',plansVersion:2,request:function(method,args){var id=crypto.randomUUID();return new Promise(function(resolve,reject){var timeout=(method==='purchase'||method==='storeKitPurchase'||method==='googleSignIn')?300000:30000;var timer=setTimeout(function(){pending.delete(id);reject(new Error('Native request timed out'));},timeout);pending.set(id,{resolve:resolve,reject:reject,timer:timer,method:method});var payload=JSON.stringify(Object.assign({},args||{},{id:id,method:method}));if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.logosNative)window.webkit.messageHandlers.logosNative.postMessage(payload);else prompt('LOGOS_NATIVE',payload);});}};window.addEventListener('logos-native-result',function(e){var r=e.detail,p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);if(p.method==='storeKitProducts'&&r.products)r.prices=Object.fromEntries(r.products.map(function(x){return [x.id,x.price]}));r.success?p.resolve(r):p.reject(new Error(r.error||'Native request failed'));});window.dispatchEvent(new Event('logos-native-ready'));})();";
             Evaluate(bootstrap);
         }
         // Called on Unity's main thread by UnitySendMessage.
@@ -77,6 +80,19 @@ namespace Logos.Native
                 && iosPurchases != null && iosPurchases.Ready
 #endif
                  }); return; }
+            if (request.method == "planCatalog") {
+                if (!settings.commerceEnabled) { Fail(request, "결제 설정을 확인해 주세요."); return; }
+#if UNITY_IOS && !UNITY_EDITOR
+                LogosRequestPlanCatalog(request.id);
+#elif UNITY_ANDROID && !UNITY_EDITOR
+                try { using (var billing = new AndroidJavaClass("com.baragames.logos.nativebridge.LogosGoogleBilling"))
+                    billing.CallStatic("planCatalog", request.id, gameObject.name); }
+                catch (Exception) { Fail(request, "Google Play 상품 정보를 확인하지 못했어요."); }
+#else
+                Fail(request,"스토어 앱에서 확인해 주세요.");
+#endif
+                return;
+            }
             if (request.method == "products" || request.method == "storeKitProducts") {
 #if UNITY_IOS && !UNITY_EDITOR
                 if (!settings.commerceEnabled) { Fail(request, "결제 서버 설정이 아직 완료되지 않았어요."); return; }
@@ -140,6 +156,15 @@ namespace Logos.Native
             if (request.method == "storeKitPurchase") {
 #if UNITY_IOS && !UNITY_EDITOR
                 if (!settings.commerceEnabled) { Fail(request, "결제 서버 설정이 아직 완료되지 않았어요."); return; }
+                if (request.productId == "grammar_monthly" || request.productId == "grammar_yearly") {
+                    if (checkingPlan != null && Time.realtimeSinceStartup - checkingSince < 30f) {
+                        Fail(request,"구독 정보를 확인하고 있어요."); return;
+                    }
+                    checkingPlan = request;
+                    checkingSince = Time.realtimeSinceStartup;
+                    LogosRequestPlanCatalog(request.id);
+                    return;
+                }
                 if (!ValidProduct(request.productId) || !iosPurchases.BuyStoreKit(request.id,request.productId,request.accountId)) Fail(request,"App Store 상품을 준비하지 못했거나 구매가 진행 중이에요.");
 #else
                 Fail(request,"iPhone 구매가 아니에요.");
@@ -155,7 +180,7 @@ namespace Logos.Native
             if (!ValidProduct(request.productId) || string.IsNullOrEmpty(request.accountHash) || request.accountHash.Length != 64 || activePurchase != null) { Fail(request, "상품이나 로그인 정보가 잘못됐거나 다른 결제가 진행 중이에요."); return; }
 #if UNITY_ANDROID && !UNITY_EDITOR
             activePurchase=request;
-            try { using(var billing=new AndroidJavaClass("com.baragames.logos.nativebridge.LogosGoogleBilling")) billing.CallStatic("purchase",request.productId,request.accountHash,gameObject.name,nameof(OnPurchaseResult)); }
+            try { using(var billing=new AndroidJavaClass("com.baragames.logos.nativebridge.LogosGoogleBilling")) billing.CallStatic("purchase",request.productId,request.accountHash,request.expectTrial,gameObject.name,nameof(OnPurchaseResult)); }
             catch(Exception) { activePurchase=null; Fail(request,"Google Play 결제를 시작하지 못했어요."); }
 #elif UNITY_IOS && !UNITY_EDITOR
             if (!iosPurchases.Buy(request.id,request.productId,request.accountHash)) Fail(request,"App Store 상품을 준비하지 못했거나 구매가 진행 중이에요.");
@@ -179,6 +204,25 @@ namespace Logos.Native
             try { purchase=JsonUtility.FromJson<Purchase>(json); } catch { Fail(request,"구매 결과를 확인하지 못했어요."); return; }
             if(purchase==null||!purchase.success||purchase.productId!=request.productId||string.IsNullOrEmpty(purchase.purchaseToken)) { Fail(request,purchase?.error??"구매가 완료되지 않았어요."); return; }
             Send(new Reply {id=request.id,success=true,productId=purchase.productId,purchaseToken=purchase.purchaseToken,receipt=purchase.receipt,transactionId=purchase.transactionId});
+        }
+        [UnityEngine.Scripting.Preserve]
+        public void OnPlanCatalog(string json) {
+            Reply result;
+            try { result = JsonUtility.FromJson<Reply>(json); } catch { return; }
+            if (result == null || string.IsNullOrEmpty(result.id)) return;
+#if UNITY_IOS && !UNITY_EDITOR
+            if (checkingPlan != null && checkingPlan.id == result.id) {
+                var request = checkingPlan;
+                checkingPlan = null;
+                var row = result.products == null ? null : Array.Find(result.products, p => p.id == request.productId);
+                if (!result.success || row == null || row.trial != request.expectTrial || Time.realtimeSinceStartup - checkingSince >= 30f)
+                    Fail(request,"구독 혜택을 다시 확인해 주세요.");
+                else if (!iosPurchases.BuyStoreKit(request.id,request.productId,request.accountId))
+                    Fail(request,"구독 상품을 준비하지 못했거나 구매가 진행 중이에요.");
+                return;
+            }
+#endif
+            Send(result);
         }
         public void OnGoogleSignInResult(string json) {
             Reply result;

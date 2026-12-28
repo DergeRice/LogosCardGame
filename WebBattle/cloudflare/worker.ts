@@ -59,6 +59,11 @@ export class BattleArena extends DurableObject<Env>{
   super(ctx,env);
   this.audit=new AuditStore(ctx.storage.sql,env.CAPTURE_DIAGNOSTICS==='1');
   this.game=new Game({ticketEconomy:true,unifiedPlay:true,membershipSales:false,adRewardsEnabled:false,planGate:env.PLAN_GATE==='1',planStores:(env.PLAN_STORES??'').split(',').filter(s=>s==='android'?!!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:s==='ios'&&env.APPLE_IAP_MODE==='production'&&!!env.APPLE_IAP_PRIVATE_KEY&&!!env.APPLE_IAP_KEY_ID&&!!env.APPLE_IAP_ISSUER_ID&&!!env.APPLE_APP_ID),purgePlayerAudit:ids=>this.audit.deletePlayers(ids),auditSink:event=>{if(env.CAPTURE_DIAGNOSTICS==='1')try{this.audit.insert(event)}catch{/* Optional diagnostics must never cancel a game commit. */}},durationMs:bounded(env.MATCH_SECONDS,0,0,600)*1000,reconnectMs:bounded(env.RECONNECT_SECONDS,180,2,300)*1000});
+  if(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON){
+   for(const id of env.PLAN_TEST_ACCOUNTS?.split(',')??[]){
+    if(id.trim())this.game.playTestAccounts.add(id.trim());
+   }
+  }
   if(env.APPLE_IAP_MODE==='sandbox'){
    for(const id of env.APPLE_IAP_SANDBOX_ACCOUNTS?.split(',')??[]){
     if(this.appleStoreConfig(id.trim()))this.game.sandboxAccounts.add(id.trim());
@@ -262,7 +267,7 @@ export class BattleArena extends DurableObject<Env>{
       const reference=platform==='ios'?msg.transactionId:msg.purchaseToken;
       if(!refresh&&typeof reference!=='string')throw Error('결제 정보가 없어요.');
       const receipt:Receipt=refresh?prior!:{product:msg.productId,reference,platform,checkedAt:0,sandbox:platform==='ios'&&apple?.sandbox};
-      const allowTest=this.env.PLAN_TEST_ACCOUNTS?.split(',').includes(account)??false;
+      const allowTest=this.game.playTestAccounts.has(account);
       // Do not hold the arena lock while waiting on either store.
       const player=p;
       this.outbox?.push(()=>this.ctx.waitUntil((async()=>{

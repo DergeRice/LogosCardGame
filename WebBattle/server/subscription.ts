@@ -9,7 +9,7 @@ const invalid=()=>Error('구독 상품 또는 결제 계정을 확인할 수 없
 type PlayStatus={
  subscriptionState?:string;acknowledgementState?:string;testPurchase?:unknown;
  externalAccountIdentifiers?:{obfuscatedExternalAccountId?:string};
- lineItems?:{productId?:string;expiryTime?:string;offerDetails?:{basePlanId?:string};autoRenewingPlan?:{autoRenewEnabled?:boolean}}[];
+ lineItems?:{productId?:string;expiryTime?:string;offerDetails?:{basePlanId?:string};offerPhase?:{freeTrial?:unknown};autoRenewingPlan?:{autoRenewEnabled?:boolean;priceStepUpConsentDetails?:{state?:string;consentDeadlineTime?:string}}}[];
 };
 export function playEntitlement(status:PlayStatus,product:PlanId,hash:string,allowTest=false):Subscription{
  const items=status.lineItems,line=items?.[0],state=status.subscriptionState;
@@ -19,7 +19,12 @@ export function playEntitlement(status:PlayStatus,product:PlanId,hash:string,all
  const expiry=Date.parse(line.expiryTime??'');
  if(!Number.isFinite(expiry)||state==='SUBSCRIPTION_STATE_PENDING')throw invalid();
  const valid=['SUBSCRIPTION_STATE_ACTIVE','SUBSCRIPTION_STATE_IN_GRACE_PERIOD','SUBSCRIPTION_STATE_CANCELED'].includes(state);
- return {platform:'android',product,expiresAt:valid?expiry:0,renews:valid&&state!=='SUBSCRIPTION_STATE_CANCELED'&&line.autoRenewingPlan.autoRenewEnabled===true};
+ const step=line.autoRenewingPlan.priceStepUpConsentDetails;
+ const deadline=Date.parse(step?.consentDeadlineTime??'');
+ const renews=valid&&state!=='SUBSCRIPTION_STATE_CANCELED'&&line.autoRenewingPlan.autoRenewEnabled===true;
+ return {platform:'android',product,expiresAt:valid?expiry:0,renews,
+  ...(valid&&line.offerPhase?.freeTrial!=null?{storeTrial:true}:{}),
+  ...(renews&&step?.state==='PENDING'&&Number.isFinite(deadline)?{consentDueAt:deadline}:{})};
 }
 type AppleStatus={bundleId?:string;environment?:string;data?:{subscriptionGroupIdentifier?:string;lastTransactions?:{
  status?:number;originalTransactionId?:string;signedTransactionInfo?:string;signedRenewalInfo?:string;
@@ -39,7 +44,8 @@ export function appleEntitlement(body:AppleStatus,config:AppleStoreConfig,accoun
    !isPlan(tx.productId)||typeof tx.expiresDate!=='number')continue;
   const valid=(row.status===1||row.status===4)&&!tx.revocationDate&&!tx.isUpgraded;
   const expiry=row.status===4&&typeof renewal.gracePeriodExpiresDate==='number'?renewal.gracePeriodExpiresDate:tx.expiresDate;
-  return {reference:row.originalTransactionId,subscription:{product:tx.productId,platform:'ios',expiresAt:valid?expiry:0,renews:valid&&renewal.autoRenewStatus===1} satisfies Subscription};
+  return {reference:row.originalTransactionId,subscription:{product:tx.productId,platform:'ios',expiresAt:valid?expiry:0,renews:valid&&renewal.autoRenewStatus===1,
+   ...(valid&&tx.offerDiscountType==='FREE_TRIAL'?{storeTrial:true}:{})} satisfies Subscription};
  }
  throw invalid();
 }

@@ -17,6 +17,7 @@ import com.android.billingclient.api.QueryPurchasesParams;
 import com.unity3d.player.UnityPlayer;
 
 import org.json.JSONObject;
+import org.json.JSONArray;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -44,7 +45,73 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
     private LogosGoogleBilling() { }
     private static boolean isPlan(String id) { return "grammar_monthly".equals(id) || "grammar_yearly".equals(id); }
 
-    public static void purchase(final String productId, final String accountHash, final String callbackObject, final String callbackMethod) {
+    private static ProductDetails.SubscriptionOfferDetails planOffer(ProductDetails detail) {
+        List<ProductDetails.SubscriptionOfferDetails> plans = detail.getSubscriptionOfferDetails();
+        if (plans == null || !isPlan(detail.getProductId())) return null;
+        String period = "grammar_monthly".equals(detail.getProductId()) ? "P1M" : "P1Y";
+        ProductDetails.SubscriptionOfferDetails standard = null;
+        for (ProductDetails.SubscriptionOfferDetails plan : plans) {
+            if (!"standard".equals(plan.getBasePlanId())) continue;
+            boolean trial = "first-week".equals(plan.getOfferId());
+            if (!trial && plan.getOfferId() != null) continue;
+            List<ProductDetails.PricingPhase> phases = plan.getPricingPhases().getPricingPhaseList();
+            if (phases.size() != (trial ? 2 : 1)) continue;
+            ProductDetails.PricingPhase paid = phases.get(phases.size() - 1);
+            if (!period.equals(paid.getBillingPeriod()) || paid.getPriceAmountMicros() <= 0
+                || paid.getRecurrenceMode() != ProductDetails.RecurrenceMode.INFINITE_RECURRING) continue;
+            if (!trial) { standard = plan; continue; }
+            ProductDetails.PricingPhase first = phases.get(0);
+            if (first.getPriceAmountMicros() == 0 && first.getBillingCycleCount() == 1
+                && ("P1W".equals(first.getBillingPeriod()) || "P7D".equals(first.getBillingPeriod()))) return plan;
+        }
+        return standard;
+    }
+
+    // A catalog query has no authority to start a purchase or change the active order.
+    public static void planCatalog(final String id, final String receiver) {
+        final Activity activity = UnityPlayer.currentActivity;
+        if (activity == null) return;
+        activity.runOnUiThread(() -> {
+            final BillingClient client = BillingClient.newBuilder(activity)
+                .setListener((result,purchases) -> {})
+                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .build();
+            final java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+            client.startConnection(new BillingClientStateListener() {
+                private void finish(List<ProductDetails> details) {
+                    if (!done.compareAndSet(false, true)) return;
+                    try {
+                        JSONArray products = new JSONArray();
+                        if (details != null) for (ProductDetails detail : details) {
+                            ProductDetails.SubscriptionOfferDetails plan = planOffer(detail);
+                            if (plan == null) continue;
+                            List<ProductDetails.PricingPhase> phases = plan.getPricingPhases().getPricingPhaseList();
+                            products.put(new JSONObject().put("id", detail.getProductId())
+                                .put("trial", plan.getOfferId() != null)
+                                .put("price", phases.get(phases.size()-1).getFormattedPrice()));
+                        }
+                        JSONObject reply = new JSONObject().put("id",id).put("products",products).put("success",details!=null);
+                        if (details == null) reply.put("error","Google Play 상품을 조회할 수 없어요.");
+                        emit(receiver,"OnPlanCatalog",reply.toString());
+                    } catch (Exception e) { Log.w(TAG,"Invalid plan catalog"); }
+                    finally { client.endConnection(); }
+                }
+                @Override public void onBillingSetupFinished(BillingResult result) {
+                    if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) { finish(null); return; }
+                    java.util.ArrayList<QueryProductDetailsParams.Product> ids = new java.util.ArrayList<>();
+                    for (String product : new String[]{"grammar_monthly","grammar_yearly"})
+                        ids.add(QueryProductDetailsParams.Product.newBuilder().setProductId(product)
+                            .setProductType(BillingClient.ProductType.SUBS).build());
+                    client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ids).build(),
+                        (status,query) -> finish(status.getResponseCode()==BillingClient.BillingResponseCode.OK
+                            ? query.getProductDetailsList() : null));
+                }
+                @Override public void onBillingServiceDisconnected() { finish(null); }
+            });
+        });
+    }
+
+    public static void purchase(final String productId, final String accountHash, final boolean expectTrial, final String callbackObject, final String callbackMethod) {
         final Activity activity = UnityPlayer.currentActivity;
         if (activity == null) {
             emitFailure(callbackObject, callbackMethod, productId, "현재 화면을 찾지 못했어요.");
@@ -59,7 +126,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
             return;
         }
 
-        activity.runOnUiThread(() -> startPurchase(activity, productId, accountHash, callbackObject, callbackMethod));
+        activity.runOnUiThread(() -> startPurchase(activity, productId, accountHash, expectTrial, callbackObject, callbackMethod));
     }
 
     public static void confirm(final String productId) {
@@ -81,7 +148,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
         });
     }
 
-    private static void startPurchase(final Activity activity, final String productId, final String accountHash, final String callbackObject, final String callbackMethod) {
+    private static void startPurchase(final Activity activity, final String productId, final String accountHash, final boolean expectTrial, final String callbackObject, final String callbackMethod) {
         if (pendingProductId != null) {
             emitFailure(callbackObject, callbackMethod, productId, "다른 결제가 진행 중이에요.");
             return;
@@ -104,7 +171,7 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
                     failActive("Google Play 연결 실패: " + result.getDebugMessage());
                     return;
                 }
-                recoverOrLaunch(activity, productId);
+                recoverOrLaunch(activity, productId, expectTrial);
             }
 
             @Override public void onBillingServiceDisconnected() {
@@ -116,13 +183,27 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
     // A purchase is consumed only after the Worker validates its receipt. If
     // validation is temporarily unavailable, recover the already-owned order
     // on the next tap instead of showing ITEM_ALREADY_OWNED and stranding it.
-    private static void recoverOrLaunch(final Activity activity, final String productId) {
+    private static void recoverOrLaunch(final Activity activity, final String productId, final boolean expectTrial) {
         final QueryPurchasesParams params = QueryPurchasesParams.newBuilder()
             .setProductType(isPlan(productId) ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP)
             .build();
         billingClient.queryPurchasesAsync(params, (result, purchases) -> {
+            if (isPlan(productId) && (result.getResponseCode()!=BillingClient.BillingResponseCode.OK || purchases==null)) {
+                failActive("기존 구독을 확인할 수 없어요. 다시 시도해 주세요.");
+                return;
+            }
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
                 for (Purchase purchase : purchases) {
+                    if (isPlan(productId)) {
+                        for (String owned : purchase.getProducts()) if (isPlan(owned) && !owned.equals(productId)) {
+                            failActive("이미 다른 기간의 구독이 있어요. 해당 플랜에서 먼저 복원해 주세요.");
+                            return;
+                        }
+                        if (purchase.getProducts().contains(productId) && purchase.getPurchaseState()==Purchase.PurchaseState.PENDING) {
+                            failActive("이 구독은 승인 대기 중이에요.");
+                            return;
+                        }
+                    }
                     if (purchase.getProducts().contains(productId)
                         && purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
                         Log.i(TAG, "recovering unconsumed purchase for " + productId);
@@ -131,11 +212,11 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
                     }
                 }
             }
-            queryAndLaunch(activity, productId);
+            queryAndLaunch(activity, productId, expectTrial);
         });
     }
 
-    private static void queryAndLaunch(final Activity activity, final String productId) {
+    private static void queryAndLaunch(final Activity activity, final String productId, final boolean expectTrial) {
         final QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
             .setProductId(productId)
             .setProductType(isPlan(productId) ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP)
@@ -158,23 +239,12 @@ public final class LogosGoogleBilling implements PurchasesUpdatedListener {
             final ProductDetails detail = details.get(0);
             String offerToken = null;
             if (isPlan(productId)) {
-                List<ProductDetails.SubscriptionOfferDetails> plans = detail.getSubscriptionOfferDetails();
-                if (plans != null) for (ProductDetails.SubscriptionOfferDetails plan : plans) {
-                    if (!"standard".equals(plan.getBasePlanId())) continue;
-                    // Play returns eligible offers only. Do not select other promotional prices.
-                    if ("first-week".equals(plan.getOfferId())) {
-                        List<ProductDetails.PricingPhase> phases = plan.getPricingPhases().getPricingPhaseList();
-                        if (phases.size() != 2) continue;
-                        ProductDetails.PricingPhase trial = phases.get(0), paid = phases.get(1);
-                        if (trial.getPriceAmountMicros() == 0 && trial.getBillingCycleCount() == 1
-                            && ("P1W".equals(trial.getBillingPeriod()) || "P7D".equals(trial.getBillingPeriod()))
-                            && ("grammar_monthly".equals(productId) ? "P1M" : "P1Y").equals(paid.getBillingPeriod())
-                            && paid.getPriceAmountMicros() > 0) {
-                            offerToken = plan.getOfferToken();
-                            break;
-                        }
-                    } else if (plan.getOfferId() == null) offerToken = plan.getOfferToken();
+                ProductDetails.SubscriptionOfferDetails offer = planOffer(detail);
+                if (offer == null || (offer.getOfferId()!=null) != expectTrial || !productId.equals(detail.getProductId())) {
+                    failActive("구독 혜택이 변경됐어요. 플랜 화면에서 다시 확인해 주세요.");
+                    return;
                 }
+                offerToken = offer.getOfferToken();
             } else {
                 List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();
                 if (offers != null) for (ProductDetails.OneTimePurchaseOfferDetails offer : offers) {

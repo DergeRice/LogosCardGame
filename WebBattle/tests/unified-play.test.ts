@@ -1,3 +1,4 @@
+import {COSMETICS} from '../shared/store.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../server/game.js';
@@ -66,4 +67,29 @@ test('one ranking includes all prior league points',()=>{
  game.handle(a.p,{type:'ranking',tier:'silver'});
  const ranking=a.messages.filter(m=>m.type==='ranking').at(-1).players;
  assert.deepEqual(ranking.map((r:any)=>r.points),[110,100]);
+});
+
+test('free profiles can equip owned items, update emotes and rename without unlocking purchases',()=>{
+ const game=new Game({unifiedPlay:true,planGate:true});
+ for(const user of ['guest','signed']){
+  const {p,messages}=client(game,user);
+  if(user==='signed')p.accountId='member';
+  const store=game.community.record(p).store;
+  const id=COSMETICS.find(c=>c.type==='profile'&&store.owned.includes(c.id)&&c.id!==store.profile)!.id;
+  game.handle(p,{type:'storeEquip',id});
+  assert.equal(store.profile,id);
+  game.handle(p,{type:'storeEquip',id:'not-owned'});
+  assert.equal(store.profile,id);
+  assert.match(messages.at(-1).message,/보유/);
+  const slots=[null,null,null,null];
+  game.handle(p,{type:'storeEmotes',slots});
+  assert.deepEqual(store.emotes,slots);
+  p.coins=3000;
+  game.handle(p,{type:'renameNickname',name:user+'2',previousName:p.name,requestId:'rename',confirm:true,storeVersion:store.revision??0});
+  assert.equal(p.name,user+'2');assert.equal(p.coins,1500);
+  for(const type of ['storeRedeem','storeOpen','miniGameStatus','studyStart','lessonStart','claimDaily']){
+   game.handle(p,{type});
+   assert.match(messages.at(-1).message,/구독 전용/);
+  }
+ }
 });

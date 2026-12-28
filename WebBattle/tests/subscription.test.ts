@@ -13,6 +13,13 @@ test('Play cancellation keeps the paid term, hold and mismatched credentials nev
  const data={externalAccountIdentifiers:{obfuscatedExternalAccountId:'account'},subscriptionState:'SUBSCRIPTION_STATE_CANCELED',lineItems:[{productId:'grammar_monthly',offerDetails:{basePlanId:'standard'},autoRenewingPlan:{autoRenewEnabled:false},expiryTime:new Date(expiry).toISOString()}]};
  const subscription=playEntitlement(data,'grammar_monthly','account');
  assert.equal(subscription.renews,false);
+ const trialLine={...data.lineItems[0],offerPhase:{freeTrial:{}},autoRenewingPlan:{autoRenewEnabled:true,priceStepUpConsentDetails:{state:'PENDING',consentDeadlineTime:new Date(expiry).toISOString()}}};
+ const trial=playEntitlement({...data,subscriptionState:'SUBSCRIPTION_STATE_ACTIVE',lineItems:[trialLine]},'grammar_monthly','account');
+ assert.equal(trial.storeTrial,true);assert.equal(trial.consentDueAt,expiry);
+ trialLine.autoRenewingPlan.priceStepUpConsentDetails.state='CONFIRMED';
+ const paid=playEntitlement({...data,subscriptionState:'SUBSCRIPTION_STATE_ACTIVE',lineItems:[{...trialLine,offerPhase:{}}]},'grammar_monthly','account');
+ assert.equal(paid.consentDueAt,undefined);assert.equal(paid.storeTrial,undefined);
+ assert.equal(hasPlan({subscription:trial},expiry),false);
  assert.equal(hasPlan({subscription},expiry-1),true);
  assert.equal(hasPlan({subscription},expiry),false);
  for(const subscriptionState of ['ON_HOLD','PAUSED','EXPIRED'])assert.equal(playEntitlement({...data,subscriptionState:'SUBSCRIPTION_STATE_'+subscriptionState},'grammar_monthly','account').expiresAt,0);
@@ -29,6 +36,11 @@ test('Apple renewals follow the original transaction, grace and revoked states',
  const get=()=>appleEntitlement(body,config,'account','123').subscription;
  assert.equal(get().expiresAt,3000);
  assert.equal(get().renews,true);
+ const original=row.signedTransactionInfo;
+ row.signedTransactionInfo=encode({...JSON.parse(Buffer.from(original.split('.')[1],'base64url').toString()),offerDiscountType:'FREE_TRIAL'});
+ assert.equal(get().storeTrial,true);
+ row.signedTransactionInfo=original;
+ assert.equal(get().storeTrial,undefined);
  row.status=4;assert.equal(get().expiresAt,6000);
  row.status=5;assert.equal(get().expiresAt,0);
  assert.throws(()=>appleEntitlement(body,config,'wrong'));
@@ -92,4 +104,17 @@ test('sandbox access and free-play quota apply only to a designated signed-in ac
  tester.accountId=undefined;
  assert.deepEqual(g.storesFor(tester),[]);
  assert.equal(g.planEnabled(tester),false);
+});
+
+test('Play test accounts can check products before general sales without changing guest or Apple access',()=>{
+ const g=new Game({unifiedPlay:true,planGate:true});
+ const tester=g.newPlayer('tester'),other=g.newPlayer('other');
+ tester.accountId='tester';other.accountId='other';
+ g.playTestAccounts.add('tester');
+ assert.deepEqual(g.community.view(tester).planStores,['android']);
+ assert.deepEqual(g.community.view(other).planStores,[]);
+ g.sandboxAccounts.add('tester');
+ assert.deepEqual(g.storesFor(tester),['ios','android']);
+ tester.accountId=undefined;
+ assert.deepEqual(g.storesFor(tester),[]);
 });

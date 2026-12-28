@@ -28,9 +28,9 @@ export async function settleStoreKit(send:Send,accountId:string,productId:string
  await window.LogosNative!.request('storeKitFinish',{accountId,transactionId});
  return result;
 }
-export async function purchaseStoreKit(send:Send,accountId:string,productId:string){
+export async function purchaseStoreKit(send:Send,accountId:string,productId:string,expectTrial?:boolean){
  await request(send,'appleIapPreflight',{productId});
- const result=await window.LogosNative!.request('storeKitPurchase',{accountId,productId});
+ const result=await window.LogosNative!.request('storeKitPurchase',{accountId,productId,expectTrial});
  if(result.pending)return false;
  if(!result.transactionId)throw Error('Apple 거래 정보를 받지 못했어요.');
  await settleStoreKit(send,accountId,productId,result.transactionId);

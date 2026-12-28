@@ -49,9 +49,13 @@ export class Game {
  planGate=false;
  // Sandbox access uses the authenticated account ID, never a client-supplied flag.
  readonly sandboxAccounts=new Set<string>();
+ readonly playTestAccounts=new Set<string>();
  planEnabled(p:Pick<Player,'accountId'>){return this.planGate||!!p.accountId&&this.sandboxAccounts.has(p.accountId);}
  storesFor(p:Pick<Player,'accountId'>){
-  return p.accountId&&this.sandboxAccounts.has(p.accountId)?['ios']:this.planStores;
+  const stores=new Set(this.planStores);
+  if(p.accountId&&this.sandboxAccounts.has(p.accountId))stores.add('ios');
+  if(p.accountId&&this.playTestAccounts.has(p.accountId))stores.add('android');
+  return [...stores];
  }
  planStores:string[]=[];
  unifiedPlay=false;
@@ -773,9 +777,9 @@ export class Game {
   p.touchedAt = Date.now(); this.tick();
   if(msg.type!=='ping')this.audit(p,'request','info',msg);
   const action=String(msg.type);
-  if(this.planEnabled(p)&&(/^(miniGame|flight|study|homeSave|homeVisit|buyTicket|claimDaily|lesson|friendRequest|friendInvite|setAvatar|renameNickname|store)/.test(action))){
+  if(this.planEnabled(p)&&(/^(miniGame|flight|study|homeSave|homeVisit|buyTicket|claimDaily|lesson|friendRequest|friendInvite|storeOpen|storeRedeem)/.test(action))){
    const record=this.community.record(p);
-   const legacyInventory=record.legacyPurchases&&['storeOpen','storeEquip','storeEmotes','storeRedeem'].includes(action);
+   const legacyInventory=record.legacyPurchases&&['storeOpen','storeRedeem'].includes(action);
    if(!hasPlan(homeState(this,p))&&!legacyInventory&&!record.superUser)return this.fail(p,'구독 전용 기능이에요.');
   }
   if(['lessonStart','lessonPulse','lessonLeave'].includes(action))return lessonAction(this,p,msg);
