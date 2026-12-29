@@ -3,14 +3,12 @@ import type {Application,Particle,Sprite} from 'pixi.js';
 import {isMobileGraphics,pixiResolution,watchContextLoss} from './pixiRuntime.js';
 import {isUnityWebView} from './unityWebView.js';
 
-const desktopAssets=['/landing/cards.png','/landing/grammar-card.webp','/landing/mascots.png'];
-const mobileAssets=['/landing/cards-mobile.webp','/landing/grammar-card-mobile.webp','/landing/mascots-mobile.webp'];
+import {landingAssets as assets} from './preloadGameAssets.js';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const spring=(t:number)=>1-Math.exp(-5*t)*Math.cos(2.5*Math.PI*t);
 
 export function PixiLanding({onReady,showTitle=true}:{onReady:()=>void;showTitle?:boolean}){
  const host=useRef<HTMLDivElement>(null),[fallback,setFallback]=useState(isUnityWebView);
- const assets=isMobileGraphics()?mobileAssets:desktopAssets;
  useEffect(()=>{
   const node=host.current;if(!node)return;
   if(isUnityWebView()){setFallback(true);onReady();return;}
