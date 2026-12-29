@@ -93,3 +93,51 @@ test('free profiles can equip owned items, update emotes and rename without unlo
   }
  }
 });
+
+test('legacy gifts convert once, preserving unrelated mail, the account balance and the paid period',t=>{
+ const start=Date.parse('2026-12-29T23:59:59+09:00');
+ let now=start;
+ t.mock.method(Date,'now',()=>now);
+ const game=new Game({unifiedPlay:true,ticketEconomy:true});
+ const {p}=client(game,'tester');
+ game.handle(p,{type:'register',username:'gift_tester',password:'test-account-only'});
+ assert.ok(p.accountId);
+ const home=homeState(game,p),before=p.coins;
+ const endAt=start+2*86400000;
+ home.membership={id:'membership_naro',startAt:start,endAt};
+ const other={day:'2026-12-26',title:'이벤트 보상',silver:1};
+ home.mail=[
+  {day:'2026-12-29',title:'나로 멤버십 일일 보상',silver:1},
+  {day:'2026-12-28',title:'두두 멤버십 일일 보상',silver:5},
+  {day:'2026-12-27',title:'코리쉬 멤버십 일일 보상',silver:20},other,
+ ];
+ const view=game.community.view(p);
+ assert.equal(view.store.gold,before+26000);
+ assert.deepEqual(view.home?.mail,[other]);
+ assert.equal(view.home?.membership?.endAt,endAt);
+ game.handle(p,{type:'claimMail',day:'2026-12-29'});
+ assert.equal(p.coins,before+26000);
+ const saved=new Game({unifiedPlay:true,ticketEconomy:true});
+ restore(saved,snapshot(game));
+ const restored=saved.sessions.get(p.token)!;
+ restored.socket=p.socket;
+ homeState(saved,restored);
+ assert.equal(restored.coins,before+26000);
+ now+=1000;
+ homeState(saved,restored);homeState(saved,restored);
+ assert.equal(saved.accounts.get('gift_tester')?.coins,before+27000);
+ assert.deepEqual(homeState(saved,restored).mail,[other]);
+ now=endAt;
+ homeState(saved,restored);
+ assert.equal(restored.coins,before+27000);
+});
+
+test('a subscription never issues legacy mail or daily membership gold',()=>{
+ const game=new Game({unifiedPlay:true});
+ const {p}=client(game,'subscriber');
+ p.accountId='tester';
+ const home=homeState(game,p),before=p.coins;
+ home.subscription={platform:'ios',product:'grammar_monthly',renews:true,expiresAt:Date.now()+86400000};
+ assert.equal(homeState(game,p).mail,undefined);
+ assert.equal(p.coins,before);
+});

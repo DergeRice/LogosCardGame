@@ -104,9 +104,15 @@
  .game-hub[data-hub-tab=home][data-compact] .hub-play{grid-column:3;grid-row:2;width:100%;max-width:100%;min-width:0;margin:0;align-self:center}
 }
 
+.game-hub .hub-wallet>button{
+ display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;
+ box-sizing:border-box;flex:none;min-height:0;width:36px;height:36px;padding:0;border:0;
+ line-height:0;border-radius:50%;background:#fffdf1df;
+}
+.game-hub .hub-wallet>button>.game-control-icon{max-width:75%;max-height:75%;align-self:center;justify-self:center}
 .hub-wallet>.hub-mail-button{position:relative}
 .hub-wallet .hub-mail-badge{position:absolute;top:-3px;right:-3px;display:grid;place-items:center;
- min-width:16px;height:16px;padding-inline:2px;border-radius:20px;background:#365f49;color:white;font-size:10px}
+ min-width:16px;height:16px;line-height:1;padding-inline:2px;border-radius:20px;background:#365f49;color:white;font-size:10px}
 
 .game-hub .quest-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:3px;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left}
 .quest-toggle small{color:#fff0af;font-size:10px}

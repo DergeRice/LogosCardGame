@@ -8,6 +8,8 @@ import {COSMETICS} from '../shared/store.js';
 import {dailyProgress,type HomeProgress,type HomePlacement} from '../shared/homeProgress.js';
 import type {Game} from './game.js';
 type Player=ReturnType<Game['newPlayer']>;
+const legacyGifts=new Map<string,number>(Object.values(MEMBERSHIPS).map(plan=>[plan.label+' 일일 보상',plan.silver]));
+
 export function homeState(game:Game,p:Player):HomeProgress{
  const record=game.community.record(p);record.home??={};record.home.materials??={wood:0,fabric:0};const daily=dailyProgress(record.home);
  dailyQuests(record.home);
@@ -20,6 +22,22 @@ export function homeState(game:Game,p:Player):HomeProgress{
  }
  const today=Date.now();
  const home=record.home;
+ // Convert only outstanding legacy gifts. The wallet and mailbox persist together.
+ if(game.unifiedPlay&&p.accountId&&p.socket?.readyState===1&&home.mail?.length){
+  let silver=0,hadTodaysGift=false;
+  const remaining=home.mail.filter(mail=>{
+   if(legacyGifts.get(mail.title)!==mail.silver||!Number.isSafeInteger(mail.silver))return true;
+   silver+=mail.silver;
+   if(mail.day===daily.day)hadTodaysGift=true;
+   return false;
+  });
+  if(silver>0){
+   changeCoins(game,p,silver*MATCH_TIERS.silver.price);
+   home.mail=remaining;
+   // A saved mail can predate lastGiftDay. Never pay today's gift twice.
+   if(home.membership&&hadTodaysGift)home.membership.lastGiftDay=daily.day;
+  }
+ }
  const next=home.membershipQueue?.[0];
  if(p.accountId&&p.socket?.readyState===1&&next&&(home.membership?.endAt??0)<=today){
   home.membershipQueue!.shift();
@@ -32,7 +50,8 @@ export function homeState(game:Game,p:Player):HomeProgress{
   const duration=membership.startAt===undefined?Infinity:Math.round((membership.endAt-membership.startAt)/86400000);
   if(dayNumber(daily.day)-first<duration){
    const plan=MEMBERSHIPS[membership.id];
-   (record.home.mail??=[]).unshift({day:daily.day,title:plan.label+' 일일 보상',silver:plan.silver});
+   if(game.unifiedPlay)changeCoins(game,p,plan.silver*MATCH_TIERS.silver.price);
+   else (record.home.mail??=[]).unshift({day:daily.day,title:plan.label+' 일일 보상',silver:plan.silver});
    membership.lastGiftDay=daily.day;
   }
  }
