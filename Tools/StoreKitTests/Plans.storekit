@@ -1,0 +1,77 @@
+{
+  "identifier": "BAFFE663",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_locale": "ko_KR",
+    "_storefront": "KOR",
+    "_failTransactionsEnabled": false
+  },
+  "subscriptionGroups": [
+    {
+      "id": "22765464",
+      "localizations": [],
+      "name": "Grammar",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "5900",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "100001",
+          "introductoryOffer": {
+            "internalID": "200001",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "그래머 카드 프리미엄 플랜",
+              "displayName": "월간",
+              "locale": "ko_KR"
+            }
+          ],
+          "productID": "grammar_monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "grammar_monthly",
+          "subscriptionGroupID": "22765464",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "59000",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "100002",
+          "introductoryOffer": {
+            "internalID": "200002",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "그래머 카드 프리미엄 플랜",
+              "displayName": "연간",
+              "locale": "ko_KR"
+            }
+          ],
+          "productID": "grammar_yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "grammar_yearly",
+          "subscriptionGroupID": "22765464",
+          "type": "RecurringSubscription",
+          "winBackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

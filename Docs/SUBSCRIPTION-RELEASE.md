@@ -1,11 +1,27 @@
 # 그래머 카드 구독 출시 절차
 
-## 2026-12-29 10:01 KST · 제출 결과
+## 2026-12-29 19:24 KST · 실기기 없는 구독 회귀 검사
+
+저장소 루트에서 아래 명령을 실행한다. iOS 18.5 시뮬레이터가 필요하다. 원본 앱의 `Assets/Plugins/iOS/LogosPlanCatalog.swift`를 연결한 별도 Xcode 테스트 앱에서만 로컬 거래를 생성하고 지운다. 일반 판매 및 운영 계정은 변경하지 않는다.
+
+```sh
+xcodebuild -project Tools/StoreKitTests/Store.xcodeproj -scheme StoreTests \
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5' \
+  -parallel-testing-enabled NO -test-iterations 3 test
+```
+
+- 한국 로컬 설정으로 두 상품 가격, 신규 7일, appAccountToken, 첫 권한, 갱신 거래와 최초 거래의 연결, 만료 후 권한 소멸, 월간과 연간 사이에 체험을 다시 받을 수 없는지 확인한다. StoreKit 상태 반영은 비동기이므로 자격과 권한을 최대 약 10초씩 다시 조회한다.
+- iOS 26.5에서 로컬 StoreKit 설정을 읽지 못하는 오류가 발생했다. iOS 18.5에서 3회 연속 통과했다. 로컬 상품 데이터는 App Store Connect와 자동 동기화되지 않는다.
+- 실제 앱의 샌드박스 검증에는 테스트 허용 게임 계정과 별도의 Apple 샌드박스 인증이 필요하다. 현재 iPhone 17 Pro 시뮬레이터에는 스토어 계정이 없어 연간 결제가 계정 안내에서 중단됐다. 다음 검사는 한국 샌드박스에서 서버 영수증 검증, 지급과 복원, 재실행 후 권한 유지다.
+
+## 2026-12-29 10:59 KST · 제출 결과
+
+- iPhone 16 Pro의 125에서 Apple 로그인 후 기존 슈퍼계정으로 들어가는 것을 확인했다. 슈퍼계정은 구매 대상에서 제외되므로 구독은 슈퍼 권한이 없는 별도 테스트 계정으로 검사한다.
 
 - Apple 계정이 없는 시뮬레이터에서 로그인 버튼을 누르면 설정에서 로그인하라는 시스템 안내가 표시되고 닫으면 재시도할 수 있다. 계정이 있는 기기에서는 인증 후 서버 UUID 연결, 한국 체험 자격과 갱신가, 구매 후 권한 및 재실행·복원을 차례로 검증한다.
 
 - [App Store Connect](https://appstoreconnect.apple.com/apps/6829671850/distribution/ios/version/inflight)에서 1.1.6 (125)과 월간·연간 구독 및 그룹을 함께 제출한 뒤 WAITING_FOR_REVIEW를 재확인했다. 124를 선택하지 않는다. 심사 대기 중에는 같은 항목을 다시 제출하지 않는다.
-- 승인 후 수동 출시다. Apple 실기기 로그인, 샌드박스 주문과 복원, 운영 검증 경로 확인이 남았다. 심사자와 테스트 계정 외 유료 판매는 닫아 둔다. 임시 관리 키의 Apple 측 무효화 여부를 확인한다.
+- 승인 후 수동 출시다. 샌드박스 주문과 복원, 운영 검증 경로 확인이 남았다. 심사자와 테스트 계정 외 유료 판매는 닫아 둔다. 임시 관리 키의 Apple 측 무효화 여부를 확인한다.
 
 ## 2026-12-29 · Apple 심사 전 필수 확인
 
