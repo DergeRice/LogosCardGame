@@ -86,6 +86,9 @@ for(const platform of ['ios','android'] as const)test('guest uses platform login
   await page.locator('.current-plan').click();
   await expect(page.getByRole('tab',{name:'플랜 변경'})).toHaveAttribute('aria-selected','true');
   const panel=page.getByRole('region',{name:'플랜 안내'});
+  await expect(panel.getByText(/게스트는 구독을 구매하거나 복원할 수 없어요/)).toBeVisible();
+  await expect(panel.getByRole('button',{name:/1개월|1년|구매 복원|체험 시작/})).toHaveCount(0);
+  await expect(panel.getByRole('button',{name:'게임 계정으로 로그인'})).toBeEnabled();
   await expect(panel.locator('.provider-login')).toHaveCount(1);
   const login=panel.getByRole('button',{name:platform==='ios'?'Apple로 로그인':'Google로 로그인'});
   await expect(login).toBeEnabled();

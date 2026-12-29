@@ -35,7 +35,7 @@ export function PlanCover({open,videos}:{open:()=>void;videos?:()=>void}){
   {videos&&<button className="free-media" onClick={videos}>유튜브 영상만 무료로 보기</button>}
  </div></div>
 }
-export function Plans({community,send,connected,account,socket,subscribed}:Props&{account:string;socket?:WebSocket|null;subscribed:boolean}){
+export function Plans({community,send,connected,account,socket,subscribed,onLogin}:Props&{onLogin:()=>void;account:string;socket?:WebSocket|null;subscribed:boolean}){
  const [note,setNote]=useState(''),[busy,setBusy]=useState(false),[prices,setPrices]=useState<Record<string,string>>({});
  const [legal,setLegal]=useState(''),[policy,setPolicy]=useState(''),[sandbox,setSandbox]=useState(false);
  useEffect(()=>{
@@ -141,12 +141,17 @@ export function Plans({community,send,connected,account,socket,subscribed}:Props
      active.storeTrial&&active.renews&&<p>한국에서는 스토어에서 첫 청구에 추가 동의해야 유료로 전환돼요. 결제 계정의 알림을 확인해 주세요.</p>}
     {!active.renews&&<p>자동 갱신이 꺼져 있어요.</p>}
    </div>}
-   {!subscribed&&<>
+   {!account&&<div className="plan-connect">
+    <strong>구독하려면 먼저 계정을 연결해 주세요</strong>
+    <p>게스트는 구독을 구매하거나 복원할 수 없어요. 구매 기록은 연결한 계정에 저장돼요.</p>
+    {socket&&<AccountLoginButtons socket={socket} available={connected} forPlan onSuccess={()=>{}}/>}
+    <button type="button" onClick={onLogin} disabled={!connected}>게임 계정으로 로그인</button>
+    {!connected&&<p role="status">서버에 다시 연결하는 중이에요.</p>}
+   </div>}
+   {account&&!subscribed&&<>
     {preview&&<div className="trial-offer"><b>프리미엄 1주일 무료 체험</b>
      <p>계정당 한 번만 이용할 수 있어요. 7일 후 무료 플랜으로 돌아가며 자동 결제되지 않아요.</p>
-     {account&&<button disabled={!connected} onClick={()=>send('startPlanTrial')}>7일 무료 체험 시작</button>}</div>}
-    {!account&&<><p>사용 중인 계정으로 계속하면 기기를 바꿔도 이용 기록이 유지돼요.</p>
-     {socket&&<AccountLoginButtons socket={socket} available={connected} forPlan onSuccess={()=>{}}/>}</>}
+     <button disabled={!connected} onClick={()=>send('startPlanTrial')}>7일 무료 체험 시작</button></div>}
     <h3>프리미엄 구독</h3>
     <div className="plan-choices">{plans.map(id=>{
      const eligible=trials.includes(id),available=enabled&&!!prices[id]&&!fetching;
@@ -158,12 +163,12 @@ export function Plans({community,send,connected,account,socket,subscribed}:Props
     })}</div>
     {enabled&&!catalog&&!ios?<p>7일 체험 혜택을 확인하려면 Google Play에서 앱을 업데이트해 주세요.</p>:
      enabled&&!fetching&&plans.some(id=>!prices[id])&&<button disabled={busy} onClick={()=>{setNote('');setReload(n=>n+1)}}>{store} 상품 다시 조회</button>}
-    {!enabled&&<p>{community?.planStores?.length?'해당 스토어의 앱에서 로그인 후 구독할 수 있어요.':'유료 구독 판매 준비 중이에요.'}</p>}
+    {!enabled&&<p>{community?.planStores?.length?'해당 스토어의 최신 앱에서 구독할 수 있어요.':'유료 구독 판매 준비 중이에요.'}</p>}
     {enabled&&<><p>결제창에서 첫 청구일과 금액을 확인하세요. 체험이 없는 상품은 바로 결제됩니다. 구독은 해지할 때까지 매월 또는 매년 표시 금액으로 자동 갱신됩니다.</p>
      {(trials.length>0||!catalog)&&<p className="consent-note">한국에서는 무료 체험 시작 후 {store}에서 첫 유료 결제에 추가 동의해야 해요. 체험 종료 전까지 동의하지 않으면 구독이 종료돼요.</p>}</>}
    </>}
    <p>해지 시 결제한 기간까지 이용할 수 있어요. 환불은 결제한 스토어에 요청해 주세요.</p>
-   {bridge?.plansVersion&&<div className="plan-links"><button disabled={busy} onClick={()=>void bridge!.request('manageSubscriptions')}>구독 관리·해지</button><button disabled={busy||!enabled} onClick={()=>void perform()}>구매 복원</button></div>}
+   {account&&bridge?.plansVersion&&<div className="plan-links"><button disabled={busy} onClick={()=>void bridge!.request('manageSubscriptions')}>구독 관리·해지</button><button disabled={busy||!enabled} onClick={()=>void perform()}>구매 복원</button></div>}
    <div className="plan-links"><button onClick={()=>setLegal('/privacy.html')}>개인정보 처리방침</button><button onClick={()=>setLegal('/terms.html')}>이용약관</button></div>
    {legal&&<><iframe style={{width:'100%',height:'45dvh',border:0,background:'white'}} title="정책 안내" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={policy||'불러오는 중…'}/><button onClick={()=>setLegal('')}>안내 접기</button></>}
    {note&&<p role="status">{note}</p>}

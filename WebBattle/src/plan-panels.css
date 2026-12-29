@@ -48,6 +48,9 @@
 .game-hub .plan-sheet .plan-choices button{display:grid;gap:5px;flex:1;background:#226c50;color:white;font-size:17px;padding:12px}
 .game-hub .plan-sheet .plan-choices button b{font-size:14px}
 .game-hub .plan-sheet button:disabled:not(.provider-login){cursor:default;background:#e5ebe6;color:#4c6154;opacity:1}
+.plan-sheet .plan-connect{display:grid;gap:10px;padding:16px;margin:14px 0;border:1px solid #b4dec7;border-radius:18px;background:#eaf8ee}
+.game-hub .plan-sheet .plan-connect p{margin:0 auto;max-width:340px;text-wrap:pretty}
+.game-hub .plan-sheet .plan-connect>button{margin:auto;width:min(100%,340px);min-height:44px}
 .plan-sheet .account-login-buttons{margin:auto;max-width:340px}
 .game-hub .grammar-study,.game-hub .mission-page{overflow-y:auto;overscroll-behavior:contain;min-height:0;color:#244839}
 .grammar-study>header,.quest-board header,.study-menu button{display:flex;align-items:center;gap:10px}
