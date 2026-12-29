@@ -89,6 +89,11 @@ for(const platform of ['ios','android'] as const)test('guest uses platform login
   await expect(panel.getByText(/게스트는 구독을 구매하거나 복원할 수 없어요/)).toBeVisible();
   await expect(panel.getByRole('button',{name:/1개월|1년|구매 복원|체험 시작/})).toHaveCount(0);
   await expect(panel.getByRole('button',{name:'게임 계정으로 로그인'})).toBeEnabled();
+  await expect(page.getByText('계정 만들기')).toHaveCount(0);
+  await panel.getByRole('button',{name:/심사·테스트용/}).click();
+  const dialog=page.getByRole('dialog',{name:'계정 로그인'});
+  await expect(dialog.getByLabel('비밀번호')).toBeVisible();
+  await dialog.getByRole('button',{name:'취소'}).click();
   await expect(panel.locator('.provider-login')).toHaveCount(1);
   const login=panel.getByRole('button',{name:platform==='ios'?'Apple로 로그인':'Google로 로그인'});
   await expect(login).toBeEnabled();

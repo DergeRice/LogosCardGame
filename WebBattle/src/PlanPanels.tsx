@@ -145,7 +145,7 @@ export function Plans({community,send,connected,account,socket,subscribed,onLogi
     <strong>구독하려면 먼저 계정을 연결해 주세요</strong>
     <p>게스트는 구독을 구매하거나 복원할 수 없어요. 구매 기록은 연결한 계정에 저장돼요.</p>
     {socket&&<AccountLoginButtons socket={socket} available={connected} forPlan onSuccess={()=>{}}/>}
-    <button type="button" onClick={onLogin} disabled={!connected}>게임 계정으로 로그인</button>
+    <button type="button" onClick={onLogin} disabled={!connected}>게임 계정으로 로그인 (심사·테스트용)</button>
     {!connected&&<p role="status">서버에 다시 연결하는 중이에요.</p>}
    </div>}
    {account&&!subscribed&&<>

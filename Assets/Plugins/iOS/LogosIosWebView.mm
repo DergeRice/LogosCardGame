@@ -47,10 +47,13 @@ static LogosIosWebDelegate *logosDelegate;
 extern "C" void LogosIosWebCreate(const char *urlString, const char *receiver) {
     NSString *url = urlString ? [NSString stringWithUTF8String:urlString] : @"";
     NSURL *address = [NSURL URLWithString:url];
-    if (!LogosAllowedURL(address) || !receiver) return;
+    // IL2CPP releases the marshalled UTF-8 buffer as soon as this call returns.
+    // Capture the NSString, never the C pointer, in the queued main-thread block.
+    NSString *target = receiver ? [NSString stringWithUTF8String:receiver] : nil;
+    if (!LogosAllowedURL(address) || !target.length) return;
     dispatch_async(dispatch_get_main_queue(), ^{
         if (logosView) return;
-        logosReceiver = [NSString stringWithUTF8String:receiver];
+        logosReceiver = target;
         logosDelegate = [LogosIosWebDelegate new];
         WKWebViewConfiguration *configuration = [WKWebViewConfiguration new];
         configuration.allowsInlineMediaPlayback = YES;

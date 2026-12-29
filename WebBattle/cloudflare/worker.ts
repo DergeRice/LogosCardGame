@@ -17,7 +17,7 @@ import {playAccessToken,verifyPlayPurchase,consumePlayPurchase} from '../server/
 import {COSMETICS,defaultHubSave,diamondPack} from '../shared/store.js';
 import {kstDay,validKstDay} from '../server/userStats.js';
 import {MAX_FLIGHT_SUBMISSION_BYTES,socketMessageAllowed,socketMessageCost} from '../shared/socketLimits.js';
-interface Env { APPLE_IAP_ISSUER_ID?:string;APPLE_IAP_KEY_ID?:string;APPLE_IAP_PRIVATE_KEY?:string;APPLE_IAP_MODE?:string;APPLE_IAP_SANDBOX_ACCOUNTS?:string;  PLAN_GATE?:string;PLAN_STORES?:string;PLAN_TEST_ACCOUNTS?:string;GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
+interface Env { LOCAL_TEST_REGISTRATION?:string; APPLE_IAP_ISSUER_ID?:string;APPLE_IAP_KEY_ID?:string;APPLE_IAP_PRIVATE_KEY?:string;APPLE_IAP_MODE?:string;APPLE_IAP_SANDBOX_ACCOUNTS?:string;  PLAN_GATE?:string;PLAN_STORES?:string;PLAN_TEST_ACCOUNTS?:string;GOOGLE_PLAY_SERVICE_ACCOUNT_JSON?:string;GOOGLE_CLIENT_ID?:string;GOOGLE_IOS_CLIENT_ID?:string;APPLE_APP_ID?:string;APPLE_ANDROID_REDIRECT_URI?:string; BATTLE:DurableObjectNamespace<BattleArena>;ALLOWED_ORIGINS:string;MATCH_SECONDS:string;RECONNECT_SECONDS:string;CAPTURE_DIAGNOSTICS?:string;ADMIN_LOG_TOKEN?:string;APPLE_CLIENT_ID?:string;APPLE_TEAM_ID?:string;APPLE_KEY_ID?:string;APPLE_PRIVATE_KEY?:string;APPLE_REDIRECT_URI?:string }
 type Attachment={googleReturn?:{identity:{sub:string;name?:string};expires:number};appleNonce?:{value:string;expires:number;audience:string};googleNonce?:{value:string;expires:number};id?:string;opened:number;tokens:number;at:number};
 type Player=ReturnType<Game['newPlayer']>;
 const bounded=(v:string,def:number,min:number,max:number)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):def;
@@ -352,7 +352,8 @@ export class BattleArena extends DurableObject<Env>{
        // serial() flushes the credit and token ledger in one SQLite transaction.
        this.outbox?.push(()=>this.ctx.waitUntil(consumePlayPurchase(verified.accessToken,productId,purchaseToken).catch(()=>{})));
       }
-     }else this.game.handle(p,msg);
+     }else if(msg.type==='register'&&this.env.LOCAL_TEST_REGISTRATION!=='1')throw Error('Google 또는 Apple로 계정을 연결해 주세요.');
+     else this.game.handle(p,msg);
     }
    }catch(e){const message=e instanceof SyntaxError?'읽을 수 없는 요청이에요.':e instanceof Error?e.message:'요청 오류';this.game.audit(p,'server_error','error',{code:'SERVER_ERROR',reason:message});this.game.send(adapter,{type:'error',message,requestId});}
   },!telemetryOnly);

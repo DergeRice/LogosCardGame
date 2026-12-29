@@ -1,31 +1,31 @@
 import {test,expect} from './fixtures.js';
-
-test('account can be created, resumed, logged out, and used again',async({page})=>{
- const username=`learner${Date.now().toString(36)}`;
- await page.goto('/');await page.getByRole('button',{name:'설정 열기'}).click();
- await expect(page.getByRole('button',{name:'계정 만들기'})).toBeVisible({timeout:60_000});
- await page.getByRole('button',{name:'계정 만들기'}).click({timeout:60_000});
- await page.getByLabel('아이디').fill(username);
- await page.getByLabel('비밀번호').fill('a strong test password');
- await page.getByRole('button',{name:'만들고 연동'}).click();
- await expect(page.getByTestId('guest-name')).toHaveText(username);
- await expect(page.getByText('계정 레이팅 저장 중')).toBeVisible();
+import {BUILD_VERSION} from '../../src/buildVersion.js';
+for(const size of [{width:390,height:844},{width:667,height:320}])test('profile offers social connection and existing review login without signup '+size.width,async({page})=>{
+ await page.setViewportSize(size);
+ await page.addInitScript(v=>localStorage.setItem('logos-assets-ready',v),BUILD_VERSION);
+ const sent:string[]=[];
+ await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{
+  const m=JSON.parse(String(raw));sent.push(m.type);
+  const session=(signedIn:boolean)=>ws.send(JSON.stringify({type:'session',uuid:signedIn?'member':'guest',id:'test',token:'session',name:signedIn?'reviewer':'guest',account:signedIn?{username:'reviewer'}:null,avatar:'pronoun',rating:1000,points:0,coins:0}));
+  if(m.type==='hello')session(!!m.authToken);
+  if(m.type==='login'&&m.username==='reviewer'&&m.password==='local fixture'){
+   ws.send(JSON.stringify({type:'auth',authToken:'test-session',username:'reviewer'}));session(true);
+  }
+ }));
+ await page.goto('/');
+ await page.getByRole('tab',{name:'프로필',exact:true}).click();
+ await expect(page.getByText('계정 만들기')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'계정 연결',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/계정 로그인 .*심사/}).click();
+ const dialog=page.getByRole('dialog',{name:'계정 로그인'});
+ const box=await dialog.boundingBox();
+ expect(box!.y).toBeGreaterThanOrEqual(0);
+ expect(box!.y+box!.height).toBeLessThanOrEqual(size.height);
+ await dialog.getByLabel('아이디').fill('reviewer');
+ await dialog.getByLabel('비밀번호').fill('local fixture');
+ await dialog.getByRole('button',{name:'로그인',exact:true}).click();
+ await expect(page.getByTestId('guest-name')).toHaveText('reviewer');
  await page.reload();
- await expect(page.getByTestId('guest-name')).toHaveText(username);
- await page.getByRole('button',{name:'설정 열기'}).click();await page.getByRole('button',{name:'로그아웃'}).click();await expect(page.getByTestId('guest-name')).not.toHaveText(username);await page.getByRole('button',{name:'설정 열기'}).click();
- await expect(page.getByRole('button',{name:'계정 로그인'})).toBeVisible();
- await page.getByRole('button',{name:'계정 로그인'}).click();
- await page.getByLabel('아이디').fill(username);
- await page.getByLabel('비밀번호').fill('a strong test password');
- await page.getByRole('button',{name:'로그인',exact:true}).click();
- await expect(page.getByTestId('guest-name')).toHaveText(username);
-});
-
-test('account dialog stays inside the visible mobile viewport',async({page})=>{
- await page.setViewportSize({width:667,height:320});
- await page.addInitScript(()=>{const viewport=Object.assign(new EventTarget(),{width:667,height:240,offsetTop:24,offsetLeft:0});Object.defineProperty(window,'visualViewport',{configurable:true,value:viewport});});
- await page.goto('/');await page.getByRole('button',{name:'설정 열기'}).click();
- await page.getByRole('button',{name:'계정 만들기'}).click();
- const box=await page.getByRole('dialog',{name:'계정 만들기'}).boundingBox();
- expect(box).not.toBeNull();expect(box!.y).toBeGreaterThanOrEqual(24);expect(box!.y+box!.height).toBeLessThanOrEqual(264);
+ await expect(page.getByTestId('guest-name')).toHaveText('reviewer');
+ expect(sent).not.toContain('register');
 });

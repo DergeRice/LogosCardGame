@@ -52,7 +52,8 @@ export function createBattleServer(options: ConstructorParameters<typeof Game>[0
       const nonce=appleChallenges.take(player.id),audience=appleAudiences.get(player.id)??'';appleAudiences.delete(player.id);
       const identity=await verifyAppleCredential(audience,msg.credential,nonce);
       if(player.socket===ws)game.loginApple(player,identity,msg.name);
-     }else game.handle(player,msg);
+      }else if(msg.type==='register')throw Error('Google 또는 Apple로 계정을 연결해 주세요.');
+     else game.handle(player,msg);
     }
    } catch (e) { game.audit(player,'server_error','error',{code:'SERVER_ERROR',reason:e instanceof Error?e.message:'요청 오류'});game.send(ws, { type: 'error', message: e instanceof SyntaxError ? '읽을 수 없는 요청이에요.' : e instanceof Error ? e.message : '요청 오류' }); }
   });
