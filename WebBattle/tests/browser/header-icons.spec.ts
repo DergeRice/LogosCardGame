@@ -24,10 +24,23 @@ test('header controls stay centered with and without a mail badge',async({browse
     await page.mouse.click(5,5);
    }
    await page.setViewportSize({width,height});
-   for(const tab of ['home','shop']){
+   let reference: number[][] | undefined;
+   for(const tab of ['home','mini','study','missions','shop','profile']){
     await page.locator('#tab-'+tab).click();
     await expect(page.locator('.game-hub')).toHaveAttribute('data-hub-tab',tab);
     await expect(wallet.locator('button')).toHaveCount(2);
+    await expect(wallet.locator('.currency-icon')).toHaveCount(3);
+    await expect(page.locator('.hub-identity')).toBeVisible();
+    const slots = await page.locator('.hub-top').evaluate(header => {
+     const elements = header.querySelectorAll('.hub-identity, .wallet-balances, .hub-wallet button');
+     return Array.from(elements, element => {
+      const {x,y,width,height} = element.getBoundingClientRect();
+      return [x,y,width,height];
+     });
+    });
+    reference ??= slots;
+    expect(slots).toEqual(reference);
+    expect(slots[0][1]+slots[0][3] <= slots[2][1] || slots[0][0]+slots[0][2] <= slots[2][0]).toBeTruthy();
     for(const button of await wallet.locator('button').all()){
      const icon=button.locator('img');
      await expect(icon).toBeVisible();

@@ -48,16 +48,52 @@
 
 
 
-.game-hub .hub-wallet > .wallet-balances {
+.game-hub .hub-top {
+  display: flex;
+  position: relative;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hub-identity {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  background: #fffdf1df !important;
+  border-radius: 40px;
+  text-align: left;
 }
+
+.hub-identity .character-avatar {
+  --profile-size: 34px;
+  border-color: var(--hub-frame);
+}
+
+.hub-identity > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.hub-identity b { font-size: 12px; }
+.hub-identity small { color: #92784e; font-size: 11px; }
+
+.hub-wallet, .wallet-balances {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.wallet-balances { order: -1; }
 
 .wallet-balances > span {
   display: inline-flex;
@@ -65,47 +101,49 @@
   gap: 3px;
   padding: 3px 6px;
   border-radius: 12px;
-  background: #eee8d6;
+  background: #fffdf1df;
   color: #715524;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.hub-wallet > button {
-  flex: none;
-}
-
-@media (max-width: 500px) and (orientation: portrait) {
-  .game-hub[data-hub-tab=shop] .hub-top {
-    position: relative !important;
+@media (max-width: 600px) {
+  .game-hub .hub-top {
     align-items: start;
-    padding-top: 4px !important;
+    padding-top: 3px;
   }
 
-  .game-hub[data-hub-tab=shop] .hub-wallet {
-    gap: 4px;
+  .game-hub .hub-identity {
+    padding-block: 2px;
   }
 
-  .game-hub[data-hub-tab=shop] .hub-wallet > .wallet-balances {
+  .hub-identity .character-avatar { --profile-size: 30px; }
+
+  .hub-identity > span:last-child { gap: 0; }
+
+  .wallet-balances {
     position: absolute;
     bottom: 2px;
     right: 0;
-    left: 0;
-    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
   }
 
-  .game-hub[data-hub-tab=shop] .hub-identity .character-avatar {
-    --profile-size: 27px;
+  .wallet-balances > span {
+    padding: 2px 5px;
+    font-size: 10px;
   }
 
-  .game-hub[data-hub-tab=shop] .hub-identity {
-    gap: 5px;
+  .wallet-balances .currency-icon {
+    width: 15px !important;
+    height: 15px !important;
+    flex-basis: 15px;
   }
+}
 
-  .game-hub[data-hub-tab=shop] .hub-identity small {
-    display: none;
-  }
+@media (max-width: 600px) and (orientation: landscape) {
+  .game-hub { grid-template-rows: 66px minmax(0, 1fr) 48px; }
 }
 
 /* Leave the board stationary while points move from the cards to the HUD. */

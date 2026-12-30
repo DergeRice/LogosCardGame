@@ -132,17 +132,10 @@
 .hub-ticket-wallet{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:12px;background:#fffdf1e8;color:#24463c;white-space:nowrap;font-size:10px}
 .hub-ticket-wallet>span{display:flex;align-items:center;gap:2px}
 .hub-ticket-wallet img{display:block;width:16px;height:21px;object-fit:contain}
-.game-hub[data-hub-tab=home] .hub-top{gap:5px}
-.game-hub[data-hub-tab=home] .hub-identity{min-width:0;overflow:hidden}
-.game-hub[data-hub-tab=home] .hub-identity>span:last-child{min-width:0}
-.game-hub[data-hub-tab=home] .hub-identity b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:480px){
  .hub-ticket-wallet{gap:4px;padding:3px 5px}
  .hub-ticket-wallet>span{flex-direction:column;gap:0}
  .hub-ticket-wallet img{height:15px}
- .game-hub[data-hub-tab=home] .hub-wallet{gap:4px}
- .game-hub[data-hub-tab=shop] .hub-wallet{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
- .game-hub[data-hub-tab=shop] .hub-identity{min-width:60px}
 }
 @media not all and (orientation:landscape) and (max-height:540px){
  .game-hub[data-hub-tab=home] .hub-home-top-actions{height:clamp(98px,24dvh,180px);min-height:0}
