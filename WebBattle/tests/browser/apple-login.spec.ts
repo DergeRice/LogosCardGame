@@ -45,6 +45,7 @@ test('Apple SDK 401 leaves Google popup open and Apple can be prepared again',as
   if(type==='googleBegin'||type==='appleBegin')ws.send(JSON.stringify({type:type==='googleBegin'?'googleChallenge':'appleChallenge',clientId:'test',nonce:'test'}));
  }));
  await page.goto('/',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('.landing-cta')).toHaveCSS('opacity','1');
  const opened=page.waitForEvent('popup');
  await page.getByRole('button',{name:'Google로 로그인'}).click();
  const popup=await opened;
@@ -54,6 +55,7 @@ test('Apple SDK 401 leaves Google popup open and Apple can be prepared again',as
  await expect(retry).toBeVisible();
  expect(popup.isClosed()).toBe(false);
  await popup.close();
+ await expect(retry).toBeEnabled();
  await retry.click();
  await expect(page.getByRole('button',{name:'Apple로 로그인'})).toBeEnabled();
  expect(attempts).toBe(2);
