@@ -43,7 +43,6 @@
     "pixi.js": "^8.22.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "three": "^0.188.0",
     "ws": "^8.18.3"
   },
   "devDependencies": {
@@ -55,7 +54,6 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@types/three": "^0.188.0",
     "@types/ws": "^8.18.1",
     "@vitejs/plugin-react": "^5.0.0",
     "concurrently": "^9.2.0",
