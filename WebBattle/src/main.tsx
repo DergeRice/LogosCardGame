@@ -72,8 +72,8 @@ import './login-landing.css';
 import {BUILD_VERSION} from './buildVersion.js';
 import {useGameViewport} from './useGameViewport.js';
 import {useDealtHand} from './useDealtHand.js';
-import { CARD_FACE_URLS, preloadCardFaces } from './preloadCards.js';
-import {GAME_ASSET_URLS,preloadGameAssets} from './preloadGameAssets.js';
+import { preloadCardFaces } from './preloadCards.js';
+import {preloadGameAssets} from './preloadGameAssets.js';
 import {CardViewer} from './CardViewer.js';
 import {BattleEffects} from './BattleEffects.js';
 import {MotionDiagnostics} from './MotionDiagnostics.js';
@@ -108,27 +108,24 @@ function guestName() {
  const name=saved&&saved.length<=16?saved:randomGuestName();sessionStorage.setItem('logos-name',name);return name;
 }
 function ViewportPage({children}:{children:React.ReactNode}){useGameViewport();return children;}
-function useEntryAssets(){
- const [cardLoad,setCardLoad]=useState(()=>({percent:localStorage.getItem('logos-assets-ready')===BUILD_VERSION?100:0,ready:localStorage.getItem('logos-assets-ready')===BUILD_VERSION,failed:0}));
+// Warm the cache after entry. Login, session recovery and gameplay never wait for optional art.
+function useEntryAssets(entered:boolean){
  useEffect(()=>{
-  if(cardLoad.ready)return;
-  let active=true,finishTimer:ReturnType<typeof setTimeout>|undefined;
-  const groups={cards:{done:0,total:CARD_FACE_URLS.length},art:{done:0,total:GAME_ASSET_URLS.length}};
-  const progress=(key:keyof typeof groups,done:number,total:number)=>{groups[key]={done,total};const all=Object.values(groups),percent=Math.min(99,Math.floor(all.reduce((n,g)=>n+g.done,0)/all.reduce((n,g)=>n+g.total,0)*100));if(active)setCardLoad(old=>({...old,percent:Math.max(old.percent,percent)}))};
-  void Promise.all([preloadCardFaces((done,total)=>progress('cards',done,total)),preloadGameAssets((done,total)=>progress('art',done,total))]).then(([cards,art])=>{
-   if(!active)return;const failed=cards.failed+art.failed;setCardLoad(old=>({...old,percent:failed?Math.min(99,old.percent):100,failed}));
-   if(!failed)finishTimer=setTimeout(()=>{if(active){localStorage.setItem('logos-assets-ready',BUILD_VERSION);setCardLoad(old=>({...old,ready:true}));}},500);
-  });return()=>{active=false;clearTimeout(finishTimer)};
- },[]);
- return cardLoad;
+  if(!entered||localStorage.getItem('logos-assets-ready')===BUILD_VERSION)return;
+  let active=true;
+  void Promise.all([preloadCardFaces(),preloadGameAssets()]).then(([cards,art])=>{
+   if(active&&!cards.failed&&!art.failed)localStorage.setItem('logos-assets-ready',BUILD_VERSION);
+  });
+  return()=>{active=false};
+ },[entered]);
 }
 function GameEntry({practice=false}:{practice?:boolean}){
  const [entered,setEntered]=useState(()=>Boolean(localStorage.getItem('logos-account-token'))||(!new URLSearchParams(location.search).has('intro')&&sessionStorage.getItem('logos-entry')==='guest'));
- const loading=useEntryAssets();
+ useEntryAssets(entered);
  const [departing,setDeparting]=useState(false);
  const finishEntry=()=>{setDeparting(true);setTimeout(()=>setEntered(true),580);};
  const onGuest=()=>{sessionStorage.setItem('logos-entry','guest');const saved=localStorage.getItem('logos-guest-name');if(saved)sessionStorage.setItem('logos-name',saved);finishEntry();};
- return entered&&loading.ready?(practice?<ViewportPage><PracticeMode/></ViewportPage>:<App/>):<ViewportPage><LoginLanding onGuest={onGuest} departing={departing} loading={loading} restoring={entered}/></ViewportPage>;
+ return entered?(practice?<ViewportPage><PracticeMode/></ViewportPage>:<App/>):<ViewportPage><LoginLanding onGuest={onGuest} departing={departing}/></ViewportPage>;
 }
 function App() {
  const [name, setName] = useState(guestName);

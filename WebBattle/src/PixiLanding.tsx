@@ -7,25 +7,26 @@ import {landingAssets as assets} from './preloadGameAssets.js';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const spring=(t:number)=>1-Math.exp(-5*t)*Math.cos(2.5*Math.PI*t);
 
-export function PixiLanding({onReady,showTitle=true}:{onReady:()=>void;showTitle?:boolean}){
+export function PixiLanding({showTitle=true}:{showTitle?:boolean}){
  const host=useRef<HTMLDivElement>(null),[fallback,setFallback]=useState(isUnityWebView);
  useEffect(()=>{
   const node=host.current;if(!node)return;
-  if(isUnityWebView()){setFallback(true);onReady();return;}
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setFallback(true);onReady();return;}
+  if(isUnityWebView()){setFallback(true);return;}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setFallback(true);return;}
   let cancelled=false,app:Application|undefined,observer:ResizeObserver|undefined,unwatch=()=>{},resizeFrame=0,visibility=()=>{};
-  const nativeReady=()=>{if(!isUnityWebView())return;cancelled=true;app?.ticker.stop();setFallback(true);onReady();};
+  const nativeReady=()=>{if(!isUnityWebView())return;cancelled=true;app?.ticker.stop();setFallback(true);};
   window.addEventListener('logos-native-ready',nativeReady);
   void (async()=>{
    try{
     const {Application,Assets,Sprite,Particle,ParticleContainer,Texture}=await import('pixi.js');
     if(cancelled)return;
-    const instance=new Application();app=instance;
+    const instance=new Application();
     await instance.init({width:Math.max(1,node.clientWidth),height:Math.max(1,node.clientHeight),backgroundAlpha:0,antialias:false,autoDensity:true,resolution:pixiResolution(true),preference:'webgl',powerPreference:'low-power'});
     if(cancelled){instance.destroy(true,{children:true});return;}
+    app=instance;
     instance.ticker.stop();
     const textures=await Promise.all(assets.map(path=>Assets.load(path)));
-    if(cancelled){instance.destroy(true,{children:true});return;}
+    if(cancelled)return;
     const [cards,title,mascots]=textures.map(texture=>new Sprite(texture));
     cards.anchor.set(0);title.anchor.set(.5);mascots.anchor.set(.5);
     instance.stage.addChild(cards,...(showTitle?[title]:[]),mascots);
@@ -46,7 +47,7 @@ export function PixiLanding({onReady,showTitle=true}:{onReady:()=>void;showTitle
     };
     layout();observer=new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(!cancelled)layout();});});observer.observe(node);
     unwatch=watchContextLoss(instance.canvas,()=>{instance.ticker.stop();node.dataset.pixi='lost';setFallback(true);});
-    node.append(instance.canvas);node.dataset.pixi='ready';onReady();
+    node.append(instance.canvas);node.dataset.pixi='ready';
     let elapsed=0;
     instance.ticker.maxFPS=30;
     instance.ticker.add(ticker=>{
@@ -67,10 +68,10 @@ export function PixiLanding({onReady,showTitle=true}:{onReady:()=>void;showTitle
     visibility=()=>{if(document.hidden)instance.ticker.stop();else if(elapsed<1950&&node.dataset.pixi==='ready')instance.ticker.start();};
     document.addEventListener('visibilitychange',visibility);
     if(document.hidden)visibility();else instance.ticker.start();
-   }catch{if(!cancelled){setFallback(true);onReady();}}
+   }catch{if(!cancelled){setFallback(true);}}
   })();
   return()=>{cancelled=true;window.removeEventListener('logos-native-ready',nativeReady);cancelAnimationFrame(resizeFrame);document.removeEventListener('visibilitychange',visibility);unwatch();observer?.disconnect();app?.destroy(true,{children:true});};
- },[onReady]);
+ },[showTitle]);
  return <div className={`landing-art ${fallback?'landing-art-fallback':''}`} ref={host} aria-hidden="true">
   {fallback&&<><img className="landing-cards" src={assets[0]} alt=""/>{showTitle&&<img className="landing-title" src={assets[1]} alt=""/>}<img className="landing-mascots" src={assets[2]} alt=""/></>}
  </div>;

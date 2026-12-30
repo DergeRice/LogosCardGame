@@ -1,17 +1,24 @@
 import {test,expect} from './fixtures.js';
 import {CARD_FACE_URLS} from '../../src/preloadCards.js';
+import {BUILD_VERSION} from '../../src/buildVersion.js';
 
-test('all unique card faces load before quick start becomes available',async({page})=>{
+test('restored guest enters before all unique faces load and cache completion waits for the last image',async({page})=>{
  const requested=new Set<string>();
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>release=resolve);
  await page.route('**/cards/*.webp',async route=>{
-  requested.add(new URL(route.request().url()).pathname);
-  if(route.request().url().endsWith('/cards/rob.webp'))await new Promise(resolve=>setTimeout(resolve,2000));
+  const path=new URL(route.request().url()).pathname;
+  requested.add(path);
+  if(path===CARD_FACE_URLS[0])await gate;
   await route.continue();
  });
  await page.routeWebSocket('**/socket',route=>{route.onMessage(raw=>{if(JSON.parse(String(raw)).type==='hello')route.send(JSON.stringify({type:'session',token:'preload-fixture',name:'게스트',avatar:'pronoun',rating:1000,points:0}));});});
- await page.goto('/',{waitUntil:'domcontentloaded'});
- await expect(page.locator('.card-preload-screen')).toBeVisible();
- await expect(page.getByRole('button',{name:/빠른시작/})).toHaveCount(0);
- await expect(page.getByRole('button',{name:/빠른시작/})).toBeVisible();
- expect(requested).toEqual(new Set(CARD_FACE_URLS));
+ try{
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('.game-hub')).toBeVisible();
+  await expect.poll(()=>requested.size).toBe(CARD_FACE_URLS.length);
+  expect(requested).toEqual(new Set(CARD_FACE_URLS));
+  expect(await page.evaluate(()=>localStorage.getItem('logos-assets-ready'))).toBeNull();
+ }finally{release()}
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('logos-assets-ready'))).toBe(BUILD_VERSION);
 });

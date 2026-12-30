@@ -30,3 +30,31 @@ test('iOS title reconnects before requesting a fresh native Apple credential',as
  await login.click();
  await expect.poll(()=>credential).toBe('appleSignIn-'+count+'-2');
 });
+
+test('Apple SDK 401 leaves Google popup open and Apple can be prepared again',async({page,context})=>{
+ let release!:()=>void,attempts=0;
+ const gate=new Promise<void>(resolve=>release=resolve);
+ await page.route('https://appleid.cdn-apple.com/**',async route=>{
+  if(++attempts===1){await gate;return route.fulfill({status:401})}
+  await route.fulfill({contentType:'text/javascript',body:'window.AppleID={auth:{init(){}}}'});
+ });
+ await context.route('https://accounts.google.com/**',route=>route.fulfill({contentType:'text/html',body:'Google popup'}));
+ await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{
+  const {type}=JSON.parse(String(raw));
+  if(type==='hello')ws.send(JSON.stringify({type:'session',token:'guest',name:'Guest'}));
+  if(type==='googleBegin'||type==='appleBegin')ws.send(JSON.stringify({type:type==='googleBegin'?'googleChallenge':'appleChallenge',clientId:'test',nonce:'test'}));
+ }));
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ const opened=page.waitForEvent('popup');
+ await page.getByRole('button',{name:'Google로 로그인'}).click();
+ const popup=await opened;
+ await expect(popup.getByText('Google popup')).toBeVisible();
+ release();
+ const retry=page.getByRole('button',{name:'Apple 로그인 다시 준비'});
+ await expect(retry).toBeVisible();
+ expect(popup.isClosed()).toBe(false);
+ await popup.close();
+ await retry.click();
+ await expect(page.getByRole('button',{name:'Apple로 로그인'})).toBeEnabled();
+ expect(attempts).toBe(2);
+});

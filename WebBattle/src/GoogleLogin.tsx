@@ -22,6 +22,7 @@ function unityIOS(){
 }
 export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,available=true}:{socket?:WebSocket|null;onSuccess:()=>void;linked?:string[];forPlan?:boolean;available?:boolean}){
  const [ios,setIos]=useState(unityIOS);
+ const [retryApple,setRetryApple]=useState(false);
  const [reconnect,setReconnect]=useState(0),attempt=useRef(0);
  const own=!socket,connection=useRef<WebSocket|null>(null),configs=useRef<Partial<Record<Provider,Challenge>>>({});
  const [ready,setReady]=useState<Partial<Record<Provider,boolean>>>({}),[busy,setBusy]=useState<Provider|null>(null),[error,setError]=useState(''),[returnAccount,setReturnAccount]=useState<ReturnProfile|null>(null);
@@ -30,7 +31,7 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,av
  useEffect(()=>{
   if(!available)return;
   let active=true;const ws=socket??new WebSocket(gameSocketURL());connection.current=ws;
-  configs.current={};setReady({});setError('');setWorking(null);setReturnAccount(null);
+  configs.current={};setRetryApple(false);setReady({});setError('');setWorking(null);setReturnAccount(null);
   const fail=(message:string)=>{if(active){setError(message);setWorking(null);popup.current?.close();popup.current=null;nativePending.current=null;}};
   const send=(message:Record<string,unknown>)=>{if(ws.readyState===1)ws.send(JSON.stringify(message));};
   let sessionReady=!own;
@@ -46,7 +47,7 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,av
    setIos(unityIOS());
    if(lastPlatform===window.LogosNative?.platform)return;
    lastPlatform=window.LogosNative?.platform;
-   if(!busyRef.current){setError('');setReady({});configs.current={};prepare();}
+   if(!busyRef.current){setError('');setRetryApple(false);setReady({});configs.current={};prepare();}
   };
   window.addEventListener('logos-native-ready',bridgeReady);
   bridgeReady();
@@ -72,7 +73,16 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,av
       popup.current.location.href=url.href;
      }
     }else if(nativePlatform())setReady(old=>({...old,apple:true}));
-    else try{const sdk=await loadApple();if(!active)return;apple.current=sdk;sdk.auth.init({clientId:msg.clientId,scope:'name email',redirectURI:msg.redirectUri,nonce:msg.nonce,state:msg.nonce,usePopup:true});setReady(old=>({...old,apple:true}));}catch(e){fail(e instanceof Error?e.message:'Apple 로그인 오류');}
+    else try{
+     const sdk=await loadApple();
+     if(!active||configs.current.apple!==msg||nativePlatform())return;
+     sdk.auth.init({clientId:msg.clientId,scope:'name email',redirectURI:msg.redirectUri,nonce:msg.nonce,state:msg.nonce,usePopup:true});
+     apple.current=sdk;setRetryApple(false);setReady(old=>({...old,apple:true}));
+    }catch{
+     // A delayed Apple SDK failure must never cancel an unrelated Google popup.
+     if(!active||configs.current.apple!==msg||nativePlatform())return;
+     setReady(old=>({...old,apple:false}));setRetryApple(true);
+    }
    }
    if(msg.type==='googleReturnConfirmation'){setWorking(null);setReturnAccount({username:String(msg.username??''),avatar:msg.avatar??'pronoun',profileId:msg.profileId,frameId:msg.frameId,rating:Number(msg.rating)||0});}
    if(msg.type==='auth'&&msg.authToken){localStorage.setItem('logos-account-token',msg.authToken);sessionStorage.setItem('logos-entry','guest');success.current();}
@@ -87,7 +97,7 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,av
   let retry:ReturnType<typeof setTimeout>|undefined;
   const closed=()=>{
    if(!active)return;
-   configs.current={};setReady({});setReturnAccount(null);
+   configs.current={};setRetryApple(false);setReady({});setReturnAccount(null);
    fail('로그인 서버에 다시 연결하는 중이에요.');
    if(own)retry=setTimeout(()=>setReconnect(n=>n+1),Math.min(15000,1000*2**attempt.current++));
   };
@@ -98,7 +108,11 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,av
   return()=>{active=false;clearTimeout(retry);window.removeEventListener('logos-native-ready',bridgeReady);clearInterval(refresh);clearInterval(cancelled);popup.current?.close();popup.current=null;ws.removeEventListener('message',receive);ws.removeEventListener('close',closed);ws.removeEventListener('open',hello);window.removeEventListener('message',returned);if(own)ws.close();};
  },[socket,available,forPlan,reconnect,linked.join(',')]);
  const start=(provider:Provider)=>{
-  const ws=connection.current,config=configs.current[provider];if(!ws||ws.readyState!==1||!config)return;setError('');setWorking(provider);
+  const ws=connection.current,config=configs.current[provider];if(!ws||ws.readyState!==1||!config)return;
+  if(provider==='apple'&&retryApple&&!nativePlatform()){
+   setRetryApple(false);ws.send(JSON.stringify({type:'appleBegin',platform:'web'}));return;
+  }
+  setError('');setWorking(provider);
   if(nativePlatform()){nativePending.current=provider;ws.send(JSON.stringify({type:provider==='google'?'googleBegin':'appleBegin',platform:nativePlatform()}));return;}
   if(provider==='google'){
    const child=window.open('/auth/starting.html','logos-google-login','popup,width=520,height=680');
@@ -113,6 +127,8 @@ export function AccountLoginButtons({socket,onSuccess,linked=[],forPlan=false,av
  return <><div className="account-login-buttons" aria-label={own||forPlan?'계정 로그인':'계정 연결'}>{(['google','apple'] as const).map(provider=>{
   if((provider==='google'&&ios)||(provider==='apple'&&(window.LogosNative?.platform==='android'||forPlan&&nativePlatform()==='android')))return null;
   const label=provider==='google'?'Google':'Apple',connected=linked.includes(provider);
-  return <button key={provider} type="button" className={`provider-login ${provider}-login`} disabled={connected||!available||!ready[provider]||busy!==null} onClick={()=>start(provider)} aria-label={own||forPlan?`${label}로 로그인`:`${label} 계정 ${connected?'연동됨':'연결하기'}`}><span className={`provider-icon ${provider}`} aria-hidden="true"><img src={`/icons/auth/${provider}.png`} alt=""/></span><span>{connected?'연동됨':busy===provider?'로그인 확인 중…':own||forPlan?`${label}로 로그인`:`${label} 계정 연결하기`}</span></button>;
+  const retry=provider==='apple'&&retryApple&&!connected;
+  const action=retry?'Apple 로그인 다시 준비':own||forPlan?`${label}로 로그인`:`${label} 계정 ${connected?'연동됨':'연결하기'}`;
+  return <button key={provider} type="button" className={`provider-login ${provider}-login`} disabled={connected||!available||(!ready[provider]&&!retry)||busy!==null} onClick={()=>start(provider)} aria-label={action}><span className={`provider-icon ${provider}`} aria-hidden="true"><img src={`/icons/auth/${provider}.png`} alt=""/></span><span>{retry?action:connected?'연동됨':busy===provider?'로그인 확인 중…':own||forPlan?`${label}로 로그인`:`${label} 계정 연결하기`}</span></button>;
  })}</div>{error&&<p className="provider-error" role="alert">{error}</p>}{returnAccount&&createPortal(<div className="account-backdrop google-return-backdrop"><section className="account-dialog google-return-confirmation" role="dialog" aria-modal="true" aria-label="Google 계정 프로필 확인"><h2>이 프로필로 계속하시겠습니까?</h2><div className="google-return-profile"><Avatar kind={returnAccount.avatar} profileId={returnAccount.profileId} frameId={returnAccount.frameId}/><div><strong>{returnAccount.username}</strong><span>{leagueFor(returnAccount.rating).label} · {returnAccount.rating.toLocaleString()}점</span></div></div><p>이 Google 계정에 저장된 기록과 보유 아이템을 불러옵니다. 현재 게스트 기록은 합쳐지지 않습니다.</p><div className="google-return-actions"><button type="button" disabled={busy!==null} onClick={()=>{setWorking('google');connection.current?.send(JSON.stringify({type:'googleReturnConfirm',accept:true}));}}>이 프로필로 계속하기</button><button type="button" disabled={busy!==null} onClick={()=>{connection.current?.send(JSON.stringify({type:'googleReturnConfirm',accept:false}));setReturnAccount(null);}}>게스트로 계속하기</button></div></section></div>,document.body)}</>;
 }

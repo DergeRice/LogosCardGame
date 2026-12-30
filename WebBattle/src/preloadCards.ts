@@ -6,7 +6,7 @@ let completed=0;
 let failed=0;
 const listeners=new Set<(done:number,total:number)=>void>();
 
-export function preloadCardFaces(onProgress:(done:number,total:number)=>void):Promise<{failed:number}>{
+export function preloadCardFaces(onProgress:(done:number,total:number)=>void=()=>{}):Promise<{failed:number}>{
  listeners.add(onProgress);
  onProgress(completed,CARD_FACE_URLS.length);
  if(!load){let next=0;

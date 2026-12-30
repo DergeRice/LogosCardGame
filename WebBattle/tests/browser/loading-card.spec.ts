@@ -1,14 +1,32 @@
-import {test,expect,guestContext} from './fixtures.js';
-for(const mobile of [false,true])test(`real resource progress fills card upward and reaches 100 only after art ${mobile?'mobile':'desktop'}`,async({browser})=>{
- const context=await guestContext(browser,{viewport:mobile?{width:844,height:390}:{width:1366,height:900},isMobile:mobile,hasTouch:mobile});if(mobile)await context.addInitScript(()=>Object.defineProperty(window,'visualViewport',{value:Object.assign(new EventTarget(),{width:844,height:330,offsetTop:20,offsetLeft:0,scale:1})}));const page=await context.newPage(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- let release!:()=>void;const gate=new Promise<void>(r=>release=r);await page.route('**/icons/controls/home.png',async route=>{await gate;await route.continue()});await page.route('**/cards/*.webp',async route=>{await new Promise(r=>setTimeout(r,50));await route.continue()});
- await page.addInitScript(()=>{(window as any).__percents=[];new MutationObserver(()=>{const el=document.querySelector('[role=progressbar][aria-label="리소스 로딩"]');if(el){const n=Number(el.getAttribute('aria-valuenow')),list=(window as any).__percents;if(list.at(-1)!==n)list.push(n)}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-valuenow']})});
- await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{const m=JSON.parse(String(raw));if(m.type==='hello')ws.send(JSON.stringify({type:'session',id:'me',uuid:'me',name:'로딩 검사',avatar:'pronoun',rating:1000,token:'loading-fixture',coins:0,points:0}));if(m.type==='ping')ws.send(JSON.stringify({type:'pong'}))}));
+import {test,expect} from './fixtures.js';
+test.use({autoGuest:false});
+
+for(const mobile of [false,true])test(`login survives a stalled illustration and HTTP 401 on game art ${mobile?'mobile':'desktop'}`,async({page})=>{
+ await page.setViewportSize(mobile?{width:390,height:844}:{width:1366,height:900});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>release=resolve);
+ let pending=false,denied=0;
+ await page.route('**/landing/mascots*',async route=>{pending=true;await gate;await route.abort()});
+ await page.route('**/cards/*.webp',route=>{denied++;return route.fulfill({status:401})});
+ await page.route('https://appleid.cdn-apple.com/**',route=>route.fulfill({contentType:'text/javascript',body:'window.AppleID={auth:{init(){}}}'}));
+ await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{
+  const {type}=JSON.parse(String(raw));
+  if(type==='hello')ws.send(JSON.stringify({type:'session',id:'me',uuid:'me',name:'로딩 검사',avatar:'pronoun',rating:1000,token:'loading-fixture',coins:0,points:0}));
+  if(type==='googleBegin'||type==='appleBegin')ws.send(JSON.stringify({type:type==='googleBegin'?'googleChallenge':'appleChallenge',clientId:'test',nonce:'test'}));
+ }));
  try{
- await page.goto('/',{waitUntil:'domcontentloaded'});const progress=page.getByRole('progressbar',{name:'리소스 로딩'});await expect(progress).toBeVisible();await expect(page.locator('.preload-mascot,.preload-under')).toHaveCount(0);await expect.poll(async()=>Number(await progress.getAttribute('aria-valuenow'))).toBeGreaterThan(40);if(test.info().project.name==='chromium')await page.screenshot({path:`.runtime/v84-loading-${mobile?'mobile':'desktop'}-${test.info().project.name}.png`});expect(Number(await progress.getAttribute('aria-valuenow'))).toBeLessThan(100);await expect(page.getByRole('tab',{name:'홈',exact:true})).toHaveCount(0);
- const canvas=page.locator('.card-loading-art canvas');if(await canvas.count()){const c=(await canvas.boundingBox())!,p=(await progress.boundingBox())!;expect(c.y+c.height).toBeLessThanOrEqual(p.y)}const box=(await page.locator('.card-loading-art').boundingBox())!;expect(box.y).toBeGreaterThanOrEqual(mobile?20:0);expect(box.y+box.height).toBeLessThanOrEqual(mobile?350:900);release();await expect(progress).toHaveText('100%',{timeout:45000});await page.screenshot({path:`.runtime/v84-loading-full-${mobile?'mobile':'desktop'}-${test.info().project.name}.png`});await expect(page.getByRole('tab',{name:'홈',exact:true})).toBeVisible();const values:number[]=await page.evaluate(()=>(window as any).__percents);expect(values.length).toBeGreaterThan(2);expect(values.at(-1)).toBe(100);expect(values.every((v,i)=>v>=0&&v<=100&&(!i||v>=values[i-1]))).toBe(true);expect(await page.evaluate(()=>scrollY)).toBe(0);expect(errors).toEqual([]);
- }finally{release();await context.close()}
-});
-test('failed required art shows retry without pretending to reach 100',async({page})=>{
- await page.route('**/icons/controls/home.png',route=>route.abort('failed'));await page.routeWebSocket('**/socket',ws=>ws.onMessage(raw=>{if(JSON.parse(String(raw)).type==='ping')ws.send(JSON.stringify({type:'pong'}))}));await page.goto('/');await expect(page.getByRole('button',{name:'다시 불러오기'})).toBeVisible({timeout:45000});await expect(page.getByRole('status')).toHaveText('리소스를 모두 불러오지 못했어요');expect(Number(await page.getByRole('progressbar').getAttribute('aria-valuenow'))).toBeLessThan(100);
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await expect.poll(()=>pending).toBe(true);
+  await expect(page.locator('.landing-cta')).toHaveCSS('opacity','1');
+  await expect(page.getByRole('button',{name:'Google로 로그인'})).toBeEnabled();
+  await expect(page.getByRole('button',{name:'Apple로 로그인'})).toBeEnabled();
+  expect(denied).toBe(0);
+  await page.getByRole('button',{name:/게스트로 로그인/}).click();
+  await expect(page.locator('.game-hub')).toBeVisible();
+  await expect.poll(()=>denied).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>localStorage.getItem('logos-assets-ready'))).toBeNull();
+  expect(errors).toEqual([]);
+ }finally{release()}
 });
