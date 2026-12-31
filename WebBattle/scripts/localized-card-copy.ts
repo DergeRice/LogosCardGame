@@ -4,7 +4,7 @@ adjective:['Adjective','形容詞','形容詞','Describes a noun or follows be',
 adverb:['Adverb','副詞','副詞','Modifies a verb, adjective or adverb','動詞・形容詞・副詞などを修飾','修飾動詞、形容詞或其他副詞'],
 article:['Definite article','定冠詞','定冠詞','Use with a specific noun','特定の名詞の前に置く','放在特定名詞前面'],
 be:['Be verb','be動詞','be 動詞','Links the subject to a description','主語の状態や特徴を表す','表示主詞的狀態或特徵'],
-count:['Countable noun','可算名詞','可數名詞','One book, two books','数えられる名詞','可以用數字計算的名詞'],
+count:['Countable noun','可算名詞','可數名詞','Use with an article or possessive','冠詞や所有格と使う','搭配冠詞或所有格'],
 do:['Do','助動詞 do','助動詞 do','Use with a base verb','動詞の原形と一緒に使う','搭配原形動詞'],
 exchange:['Exchange','交換','交換','Request a card swap','カードの交換を申し込む','向對手提出換牌要求'],
 frequency:['Frequency adverb','頻度副詞','頻率副詞','Before a main verb or after be','一般動詞の前、be動詞の後','放在一般動詞前或 be 動詞後'],
@@ -27,21 +27,21 @@ very:['Very','程度副詞 very','程度副詞 very','Intensifies an adjective o
 };
 export const scenes=`What does an adjective do?|形容詞って何をするの？|形容詞有什麼作用？
 Oh no! An adjective monster!|あっ、形容詞モンスター！|糟了！形容詞怪獸！
-An adverb can modify a whole sentence!|副詞は文全体も修飾するよ！|副詞還能修飾整句話！
+Adverbs modify verbs, adjectives, adverbs or sentences!|副詞は文全体も修飾するよ！|副詞還能修飾整句話！
 Adverbs have so many jobs!|副詞は大忙しだね！|副詞的工作真多！
 Oops! I forgot the!|しまった！the が抜けてる！|糟了！我忘了加 the！
 The articles are a, an and the.|冠詞は a、an、the だよ。|冠詞有 a、an 和 the。
 Can the go with both noun types? Yes!|どちらの名詞にも the？ そう！|兩種名詞都能用 the 嗎？能！
 Use be to halve the score!|be動詞で得点を半分に！|用 be 動詞讓分數減半！
 Go after the be verb first!|まずはbe動詞を狙え！|先對付 be 動詞！
-The be monsters are here! Run!|be動詞の怪物だ！逃げろ！|be 動詞怪獸來了！快跑！
+Who did this? Be monsters! Run!|be動詞の怪物だ！逃げろ！|be 動詞怪獸來了！快跑！
 Behold the power of be!|be動詞の力を見せよう！|見識一下 be 動詞的力量！
 Let’s get rid of be!|be動詞をやっつけろ！|打倒 be 動詞！
 Captain! A be monster!|隊長！be動詞の怪物です！|隊長！有 be 動詞怪獸！
 I need an article or a possessive!|冠詞か所有格が必要だ！|我需要冠詞或所有格！
 Countable nouns for dinner!|可算名詞はごちそうだ！|可數名詞是我們的大餐！
 Feel the power of countable nouns!|これが可算名詞の力だ！|見識可數名詞的力量！
-Watch the article and the plural!|冠詞と複数形に注意！|注意冠詞和複數形式！
+Countable nouns need A or S!|冠詞と複数形に注意！|注意冠詞和複數形式！
 A noun can even be the subject!|名詞は主語にもなれるよ！|名詞也能當主詞！
 I need a, the or a possessive!|冠詞か所有格がないと呼べない！|沒有冠詞或所有格就召喚不了！
 I’ll never reveal how to use do!|do の使い方は秘密だ！|我才不說 do 怎麼用！

@@ -52,6 +52,11 @@ for(const locale of ['en-US','zh-TW','ja-JP']){
    }
    await page.locator('#tab-mini').click();
    await check('.mini-page');
+   for(const game of ['verb','flight']){
+    const art=page.locator('.mini-'+game+'-tile img');
+    await expect(art).toHaveAttribute('src','/mini-games/'+lang+'/'+game+'-landscape.webp');
+    await expect.poll(()=>art.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(1200);
+   }
    await capture('mini');
    await page.locator('.mini-verb-tile').click();
    await check('.mini-detail');
