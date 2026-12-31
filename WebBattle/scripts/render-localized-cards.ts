@@ -36,8 +36,8 @@ for(const [i,face] of order.entries()){
   <path d="M38 459H450V500Q450 525 426 525H62Q38 525 38 500Z M82 461L95 443L111 461" fill="#fffdf4"/>
   ${text(line,244,500,396,28)}
   <rect x="11" y="531" width="466" height="151" rx="25" fill="white"/>
-  ${text(title,effect?202:244,words?584:596,effect?340:426,44)}
-  ${effect?text(effect,409,584,80,46,'#cb281e'):''}
+  ${text(title,effect?191:244,words?584:596,effect?306:426,44)}
+  ${effect?text('('+effect+')',410,584,112,45,'#cb281e'):''}
   ${words?text(words,244,625,424,30,'#247154'):''}
   ${text(rule,244,words?660:643,426,26)}
   </svg>`);

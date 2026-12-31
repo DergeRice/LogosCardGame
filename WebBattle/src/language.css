@@ -16,7 +16,12 @@ html[lang=en] .hub-tabs button b{font-size:clamp(9px,2.65vw,13px);letter-spacing
 html[lang=en] .hub-play .hub-quick small{font-size:12px}
 html:not([lang=ko]) .plan-sheet{word-break:normal;overflow-wrap:anywhere}
 .local-logo{z-index:2;pointer-events:none}.landing-art{container-type:inline-size}.local-logo{font-size:10cqw}
-.local-mini{color:#fff7bd;font:900 clamp(20px,6vw,38px)/1.1 system-ui;paint-order:stroke fill;-webkit-text-stroke:.12em #223b67;text-shadow:0 .08em #223b67;text-align:center}
+.game-hub .mini-title-art.local-mini{display:flex;align-items:center;justify-content:center;gap:3%;box-sizing:border-box;padding:5%;border-radius:18px;background:linear-gradient(135deg,#ffefbf,#ffd990);box-shadow:inset 0 -5px #8a480c24;color:#63350a;text-align:left}
+.game-hub .mini-title-art.local-mini-flight{background:linear-gradient(135deg,#d7f6ff,#8dd7ff);color:#154766}
+.local-mini::before{content:'';flex:0 0 36%;height:100%;background:url('/landing/cards-mobile.webp') center/contain no-repeat}
+.local-mini-flight::before{background-image:url('/flight/plane.webp')}
+.game-hub .mini-title-art.local-mini b{font:900 clamp(16px,5vw,27px)/1.15 system-ui;letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}
+@media(orientation:landscape){.game-hub .mini-title-art.local-mini{flex-direction:column;text-align:center}.local-mini::before{width:100%;flex:1}.game-hub .mini-title-art.local-mini b{font-size:clamp(13px,3.6vh,22px)}}
 
 .clean-settings .settings-heading{gap:8px;flex-wrap:wrap}
 .settings-heading .language-open{width:auto;height:auto;min-height:44px;white-space:nowrap}
@@ -28,3 +33,7 @@ html:not([lang=ko]) .plan-sheet{word-break:normal;overflow-wrap:anywhere}
  .clean-settings .settings-heading>b{font-size:18px}
  .clean-settings .settings-support-links>*{white-space:normal;overflow-wrap:normal;line-height:1.25}
 }
+html[lang=en] .game-hub #tab-mini b{white-space:nowrap;font-size:clamp(8px,2.4vw,13px);letter-spacing:-.04em}
+.game-hub .mini-art-tile:has(.local-mini){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.game-hub .mini-art-tile .local-mini b{align-self:center;min-width:0}
+html[lang=ja] .game-hub #tab-profile b{font-size:clamp(8px,2.4vw,13px);white-space:nowrap;letter-spacing:-.05em}

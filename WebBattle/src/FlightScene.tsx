@@ -1,3 +1,5 @@
+import {flightPrompt} from './flightLabels.js';
+import {useLocale} from './Language.js';
 import {memo,useEffect,useRef,useState} from 'react';
 import type {Application} from 'pixi.js';
 import type {FlightPublicChallenge} from '../shared/flightGame.js';
@@ -11,10 +13,11 @@ let artPromise:Promise<unknown[]>|undefined;
 export function preloadFlightArt(){return artPromise??=import('pixi.js').then(({Assets})=>Promise.all(FLIGHT_ART.map(path=>Assets.load(path)))).catch(error=>{artPromise=undefined;throw error;});}
 
 function FlightSceneView({challenge,speed,startsAt,serverOffset,planeX,word,showWord,impact,speedUpAt,crashStartedAt,onReady}:Props){
- const host=useRef<HTMLDivElement>(null),live=useRef({challenge,speed,startsAt,serverOffset,planeX,word,showWord,impact,speedUpAt,crashStartedAt,onReady}),[fallback,setFallback]=useState(true),[fallbackClock,setFallbackClock]=useState(Date.now()),fallbackReady=useRef(false),readyIds=useRef(new Set<number>());
+ const lang=useLocale(),prompt=flightPrompt(word,challenge.stage,lang);
+ const host=useRef<HTMLDivElement>(null),live=useRef({challenge,speed,startsAt,serverOffset,planeX,word,showWord,impact,speedUpAt,crashStartedAt,onReady,prompt}),[fallback,setFallback]=useState(true),[fallbackClock,setFallbackClock]=useState(Date.now()),fallbackReady=useRef(false),readyIds=useRef(new Set<number>());
  const previous=useRef({challenge,startsAt}),outgoing=useRef<{challenge:FlightPublicChallenge;startsAt:number}[]>([]);
  if(previous.current.challenge.id!==challenge.id){outgoing.current.push(previous.current);previous.current={challenge,startsAt};}
- live.current={challenge,speed,startsAt,serverOffset,planeX,word,showWord,impact,speedUpAt,crashStartedAt,onReady};
+ live.current={challenge,speed,startsAt,serverOffset,planeX,word,showWord,impact,speedUpAt,crashStartedAt,onReady,prompt};
  useEffect(()=>{if(!fallback)return;const timer=setInterval(()=>setFallbackClock(Date.now()),50);return()=>clearInterval(timer);},[fallback]);
  useEffect(()=>{if(!fallback||!fallbackReady.current||!challenge.awaitingReady||readyIds.current.has(challenge.id))return;const frame=requestAnimationFrame(()=>{readyIds.current.add(challenge.id);live.current.onReady(challenge.id);});return()=>cancelAnimationFrame(frame);},[fallback,challenge.id,challenge.awaitingReady]);
  useEffect(()=>{
@@ -101,7 +104,7 @@ function FlightSceneView({challenge,speed,startsAt,serverOffset,planeX,word,show
      const crash=info.crashStartedAt!==undefined,crashProgress=crash?Math.max(0,Math.min(1,(Date.now()-info.crashStartedAt!)/1500)):0;
      const shrink=crash?Math.max(.03,1-crashProgress*crashProgress*.97):1,planeY=h*.83+crashProgress*crashProgress*h*.17;
      const targetSize=planeSize*shrink;if(plane.width!==targetSize){plane.width=targetSize;plane.height=targetSize;}plane.position.set(w*info.planeX,planeY);plane.rotation=crashProgress*Math.PI*5;plane.alpha=1-crashProgress*.95;
-     const wordText=info.showWord?`${info.word[0].toUpperCase()+info.word.slice(1)}의 ${info.challenge.stage==='past'?'과거형':'과거분사'}`:'';if(planeWord.text!==wordText)planeWord.text=wordText;
+     const wordText=info.showWord?info.prompt:'';if(planeWord.text!==wordText)planeWord.text=wordText;
      planeWord.visible=info.showWord&&!crash&&y<h*.83-planeSize*.48;planeWord.position.set(w*.5,Math.min(y+gateH*.58,planeY-planeSize*.68));
      const now=performance.now();if(!crash&&Math.abs(info.planeX-lastPlaneX)>.012){bankDirection=info.planeX<lastPlaneX?-1:1;bankUntil=now+360;}lastPlaneX=info.planeX;
      const banked=!crash&&now<bankUntil,bankState=banked?(bankDirection<0?'left':'right'):'straight';if(node.dataset.bank!==bankState)node.dataset.bank=bankState;
@@ -127,6 +130,6 @@ function FlightSceneView({challenge,speed,startsAt,serverOffset,planeX,word,show
  const fallbackGates=[...outgoing.current,{challenge,startsAt}].filter(wave=>flightGateCenterY(now,wave.startsAt,wave.challenge.deadline,h,gateH,planeSize)<h+gateH*2);
  outgoing.current=fallbackGates.filter(wave=>wave.challenge.id!==challenge.id);
  const currentGateY=flightGateCenterY(now,startsAt,challenge.deadline,h,gateH,planeSize);
- return <div className={`flight-scene${crashStartedAt!==undefined?' is-crashing':''}${impact?' is-impact-'+impact.kind:''}`} ref={host} data-word={showWord?word:''} data-stage-word={showWord?`${word[0].toUpperCase()+word.slice(1)}의 ${challenge.stage==='past'?'과거형':'과거분사'}`:''} data-gate-id={challenge.id} data-gate-y={Math.round(currentGateY)} data-impact={impact?.kind??''} data-speed-up={speedUpAt!==undefined?'true':'false'} aria-hidden="true">{fallback&&<><span className="flight-fallback-object-layer"/><span className="flight-fallback-cloud-layer"/>{fallbackGates.map(wave=><div key={wave.challenge.id} className="flight-fallback-gates" style={{top:`${flightGateCenterY(now,wave.startsAt,wave.challenge.deadline,h,gateH,planeSize)/h*100}%`}}><span>{wave.challenge.left}</span><span>{wave.challenge.right}</span></div>)}{showWord&&currentGateY<h*.83-planeSize*.48&&<span className="flight-plane-word-fallback" style={{left:'50%',top:`${Math.min(currentGateY+gateH*.58,h*.83-planeSize*.68)/h*100}%`}}>{word[0].toUpperCase()+word.slice(1)}의 {challenge.stage==='past'?'과거형':'과거분사'}</span>}<span className="flight-plane-fallback" style={{left:`${planeX*100}%`}}/>{speedUpAt!==undefined&&<span className="flight-speed-up-fallback">Speed Up!</span>}</>}</div>;
+ return <div className={`flight-scene${crashStartedAt!==undefined?' is-crashing':''}${impact?' is-impact-'+impact.kind:''}`} ref={host} data-word={showWord?word:''} data-stage-word={showWord?prompt:''} data-gate-id={challenge.id} data-gate-y={Math.round(currentGateY)} data-impact={impact?.kind??''} data-speed-up={speedUpAt!==undefined?'true':'false'} aria-hidden="true">{fallback&&<><span className="flight-fallback-object-layer"/><span className="flight-fallback-cloud-layer"/>{fallbackGates.map(wave=><div key={wave.challenge.id} className="flight-fallback-gates" style={{top:`${flightGateCenterY(now,wave.startsAt,wave.challenge.deadline,h,gateH,planeSize)/h*100}%`}}><span>{wave.challenge.left}</span><span>{wave.challenge.right}</span></div>)}{showWord&&currentGateY<h*.83-planeSize*.48&&<span className="flight-plane-word-fallback" style={{left:'50%',top:`${Math.min(currentGateY+gateH*.58,h*.83-planeSize*.68)/h*100}%`}}>{prompt}</span>}<span className="flight-plane-fallback" style={{left:`${planeX*100}%`}}/>{speedUpAt!==undefined&&<span className="flight-speed-up-fallback">Speed Up!</span>}</>}</div>;
 }
 export const FlightScene=memo(FlightSceneView);
