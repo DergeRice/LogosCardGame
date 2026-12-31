@@ -1,3 +1,5 @@
+import {cardArt} from './cardArt.js';
+import {useLocale} from './Language.js';
 import {useEffect,useMemo,useState} from 'react';
 import {CATALOG,DECK_FACES,ADVANCED_DECK_FACES,cardFace,effectLabel,type Card,type Kind} from '../shared/rules.js';
 import './card-viewer.css';
@@ -5,9 +7,10 @@ import './card-viewer.css';
 type Group='all'|'grammar'|'special';
 const special=new Set<Kind>(['get2','get3','rob','exchange','protect','nothing']);
 const cards:Card[]=[...DECK_FACES,...ADVANCED_DECK_FACES].map((face,index)=>({...face,id:`viewer-${index}`}));
-const image=(card:Card)=>`/cards/${card.variant??card.kind}.webp`;
+
 
 export function CardViewer(){
+ const lang=useLocale(),image=(card:Card)=>cardArt(card.variant??card.kind,lang);
  const [group,setGroup]=useState<Group>('all');
  const [query,setQuery]=useState('');
  const [selected,setSelected]=useState<Card|null>(null);

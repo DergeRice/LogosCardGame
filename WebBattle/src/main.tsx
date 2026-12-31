@@ -1,3 +1,5 @@
+import {cardArt} from './cardArt.js';
+import {useLocale} from './Language.js';
 import {localize} from './localize.js';
 import {normalizeAIDifficulty} from '../shared/progression.js';
 import {isMatchTier,type MatchTier} from '../shared/commerce.js';
@@ -97,10 +99,11 @@ function PlayerActionBubble({action}:{action:NonNullable<RoomView['players'][num
  return shown&&!/기준 미달|점수 미인정/.test(action.text)?<span className="player-last-action" title={action.text}>{action.text}</span>:null;
 }
 function CardTransferFlights({room}:{room:RoomView}){
+ const lang=useLocale();
  const [items,setItems]=useState<{id:string;card:Card;left:number;top:number;dx:number;dy:number}[]>([]);
  const signature=room.players.flatMap(player=>player.lastAction?.flights?.map((flight,index)=>`${player.lastAction!.id}:${index}:${flight.fromId}:${flight.toId}`)??[]).join('|');
  useEffect(()=>{const frame=requestAnimationFrame(()=>{const point=(id:string)=>{const node=document.querySelector<HTMLElement>(id==='deck'?'.deck-request-button':`.table-player[data-player-id="${CSS.escape(id)}"]`);const rect=node?.getBoundingClientRect();return rect?{x:rect.left+rect.width/2,y:rect.top+rect.height/2}:null;};const next=room.players.flatMap(player=>(player.lastAction?.flights??[]).map((flight,index)=>{const from=point(flight.fromId),to=point(flight.toId);return from&&to?{id:`${player.lastAction!.id}:${index}`,card:flight.card,left:from.x,top:from.y,dx:to.x-from.x,dy:to.y-from.y}:null;})).filter((item):item is NonNullable<typeof item>=>Boolean(item));setItems(next);});return()=>cancelAnimationFrame(frame);},[signature,room.players]);
- return <div className="card-transfer-flights" aria-hidden="true">{items.map(item=>{const face=item.card.variant&&VARIANTS[item.card.variant]?.kind===item.card.kind?item.card.variant:item.card.kind;return <img key={item.id} className="card-transfer-flight" src={`/cards/${face}.webp`} style={{left:item.left,top:item.top,'--flight-x':`${item.dx}px`,'--flight-y':`${item.dy}px`} as CSSProperties} alt=""/>;})}</div>;
+ return <div className="card-transfer-flights" aria-hidden="true">{items.map(item=>{const face=item.card.variant&&VARIANTS[item.card.variant]?.kind===item.card.kind?item.card.variant:item.card.kind;return <img key={item.id} className="card-transfer-flight" src={cardArt(face,lang)} style={{left:item.left,top:item.top,'--flight-x':`${item.dx}px`,'--flight-y':`${item.dy}px`} as CSSProperties} alt=""/>;})}</div>;
 }
 function guestName() {
  const saved=sessionStorage.getItem('logos-name')||localStorage.getItem('logos-guest-name');
@@ -109,14 +112,16 @@ function guestName() {
 function ViewportPage({children}:{children:React.ReactNode}){useGameViewport();return children;}
 // Warm the cache after entry. Login, session recovery and gameplay never wait for optional art.
 function useEntryAssets(entered:boolean){
+ const lang=useLocale();
  useEffect(()=>{
-  if(!entered||localStorage.getItem('logos-assets-ready')===BUILD_VERSION)return;
+  const cacheKey=lang==='ko'?'logos-assets-ready':'logos-assets-ready-'+lang;
+  if(!entered||localStorage.getItem(cacheKey)===BUILD_VERSION)return;
   let active=true;
-  void Promise.all([preloadCardFaces(),preloadGameAssets()]).then(([cards,art])=>{
-   if(active&&!cards.failed&&!art.failed)localStorage.setItem('logos-assets-ready',BUILD_VERSION);
+  void Promise.all([preloadCardFaces(lang),preloadGameAssets()]).then(([cards,art])=>{
+   if(active&&!cards.failed&&!art.failed)localStorage.setItem(cacheKey,BUILD_VERSION);
   });
   return()=>{active=false};
- },[entered]);
+ },[entered,lang]);
 }
 function GameEntry({practice=false}:{practice?:boolean}){
  const [entered,setEntered]=useState(()=>Boolean(localStorage.getItem('logos-account-token'))||(!new URLSearchParams(location.search).has('intro')&&sessionStorage.getItem('logos-entry')==='guest'));

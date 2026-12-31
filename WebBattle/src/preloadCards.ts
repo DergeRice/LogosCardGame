@@ -1,21 +1,28 @@
 import { DECK_FACES } from '../shared/rules.js';
+import {cardArt} from './cardArt.js';
 
-export const CARD_FACE_URLS=[...new Set(DECK_FACES.map(card=>`/cards/${card.variant??card.kind}.webp`))];
-let load:Promise<{failed:number}>|undefined;
-let completed=0;
-let failed=0;
-const listeners=new Set<(done:number,total:number)=>void>();
-
-export function preloadCardFaces(onProgress:(done:number,total:number)=>void=()=>{}):Promise<{failed:number}>{
- listeners.add(onProgress);
- onProgress(completed,CARD_FACE_URLS.length);
- if(!load){let next=0;
-  const worker=async()=>{while(next<CARD_FACE_URLS.length){const url=CARD_FACE_URLS[next++];
-   try{const response=await fetch(url,{cache:'force-cache'});await response.blob();if(!response.ok)failed++;}catch{failed++;}
-   completed++;if(completed%4===0||completed===CARD_FACE_URLS.length)for(const listener of listeners)listener(completed,CARD_FACE_URLS.length);
-  }};
-  const workers=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches?2:4;
-  load=Promise.all(Array.from({length:Math.min(workers,CARD_FACE_URLS.length)},worker)).then(()=>({failed}));
- }
- return load.finally(()=>listeners.delete(onProgress));
+const faces=[...new Set(DECK_FACES.map(card=>card.variant??card.kind))];
+export const CARD_FACE_URLS=faces.map(face=>cardArt(face,'ko'));
+const loads=new Map<string,Promise<{failed:number}>>();
+export function preloadCardFaces(lang:string){
+ const existing=loads.get(lang);
+ if(existing)return existing;
+ let next=0,failed=0;
+ const worker=async()=>{
+  while(next<faces.length){
+   const url=cardArt(faces[next++],lang);
+   try{
+    const response=await fetch(url,{cache:'force-cache'});
+    await response.blob();
+    if(!response.ok||!response.headers.get('content-type')?.startsWith('image/'))failed++;
+   }catch{failed++}
+  }
+ };
+ const count=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches?2:4;
+ const load=Promise.all(Array.from({length:count},worker)).then(()=>{
+  if(failed)loads.delete(lang);
+  return {failed};
+ });
+ loads.set(lang,load);
+ return load;
 }

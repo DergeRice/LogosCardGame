@@ -19,3 +19,16 @@ test('language choice applies on confirm, persists, and changes again in setting
   await expect(page.locator('.language-control dialog')).not.toBeVisible();
  }
 });
+
+test('portrait settings keep all language choices readable',async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await page.goto('/');
+ await page.locator('.guest-login').click();
+ await page.locator('.hub-wallet>button').last().click();
+ const panel=page.locator('.clean-settings');
+ await panel.locator('.language-open').click();
+ const buttons=panel.locator('dialog[open] button');
+ await expect(buttons).toHaveCount(5);
+ expect(await buttons.evaluateAll(es=>es.every(el=>el.clientWidth>=200&&el.clientHeight>=40&&el.scrollWidth<=el.clientWidth))).toBe(true);
+ expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+});

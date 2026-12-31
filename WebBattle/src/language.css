@@ -17,3 +17,14 @@ html[lang=en] .hub-play .hub-quick small{font-size:12px}
 html:not([lang=ko]) .plan-sheet{word-break:normal;overflow-wrap:anywhere}
 .local-logo{z-index:2;pointer-events:none}.landing-art{container-type:inline-size}.local-logo{font-size:10cqw}
 .local-mini{color:#fff7bd;font:900 clamp(20px,6vw,38px)/1.1 system-ui;paint-order:stroke fill;-webkit-text-stroke:.12em #223b67;text-shadow:0 .08em #223b67;text-align:center}
+
+.clean-settings .settings-heading{gap:8px;flex-wrap:wrap}
+.settings-heading .language-open{width:auto;height:auto;min-height:44px;white-space:nowrap}
+.language-control dialog[open]{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+.language-control dialog section{grid-template-columns:minmax(0,1fr)}
+.language-control dialog button{width:100%;height:auto;min-height:46px;white-space:nowrap}
+@media(max-width:380px){
+ .clean-settings.game-settings{padding:16px}
+ .clean-settings .settings-heading>b{font-size:18px}
+ .clean-settings .settings-support-links>*{white-space:normal;overflow-wrap:normal;line-height:1.25}
+}

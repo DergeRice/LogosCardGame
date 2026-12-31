@@ -6,11 +6,11 @@ for(const locale of ['en-US','zh-TW','ja-JP']){
    await p.addInitScript(()=>sessionStorage.setItem('logos-entry','guest'));
    await p.goto('/practice');
    await p.locator('.practice-supply button').first().click();
-   const face=p.locator('svg.illustration').first();
+   const face=p.locator('img.illustration').first();
    await expect(face).toBeVisible({timeout:18000});
-   await expect(face).not.toContainText(/[가-힣]/);
-   await expect(face.locator('image')).toHaveAttribute('href',/cards\/.+\.webp/);
-   await expect(face.locator('text')).toHaveCount(4);
+   const folder=locale==='zh-TW'?locale:locale.slice(0,2);
+   await expect(face).toHaveAttribute('src',new RegExp('^/cards/'+folder+'/[a-z0-9-]+[.]webp$'));
+   await expect.poll(()=>face.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(488);
   }finally{await p.close()}
  })
 }

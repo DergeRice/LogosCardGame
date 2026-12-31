@@ -1,7 +1,10 @@
+import {cardArt} from './cardArt.js';
+import {useLocale} from './Language.js';
 import {CATALOG,VARIANTS,type Card,type PublicPlayer} from '../shared/rules.js';
 import {playerCards} from '../shared/cardViews.js';
 function CardGrid({cards}:{cards:Card[]}){
- return <div className="opponent-preview-cards">{cards.map(card=><img key={card.id} src={`/cards/${card.variant&&VARIANTS[card.variant]?.kind===card.kind?card.variant:card.kind}.webp`} alt={CATALOG[card.kind].name} title={CATALOG[card.kind].name} draggable={false}/>)}</div>;
+ const lang=useLocale();
+ return <div className="opponent-preview-cards">{cards.map(card=><img key={card.id} src={cardArt(card.variant&&VARIANTS[card.variant]?.kind===card.kind?card.variant:card.kind,lang)} alt={CATALOG[card.kind].name} title={CATALOG[card.kind].name} draggable={false}/>)}</div>;
 }
 export function OpponentFieldPreview({player,onClose}:{player:PublicPlayer;onClose:()=>void}){
  const cards=playerCards(player);

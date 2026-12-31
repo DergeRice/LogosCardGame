@@ -143,7 +143,7 @@ button.primary:disabled{box-shadow:none}
 .settings-backdrop{position:fixed;inset:0;z-index:125;background:#392a4733}
 .game-settings{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);z-index:130;width:min(290px,calc(100vw - 20px));max-height:calc(100dvh - 68px);overflow:auto;padding:14px;border:1px solid #dacde5;border-radius:20px;background:#fffcf8;box-shadow:0 10px 40px #46334f33}
 .settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#74608e}
-.settings-heading button{background:#eee5f5;border-radius:50%;width:28px;height:28px;padding:0;font-size:22px}
+.settings-heading>button{background:#eee5f5;border-radius:50%;width:28px;height:28px;padding:0;font-size:22px}
 .shell .game-settings .game-toolbar{position:static!important;display:flex;flex-direction:column;align-items:stretch;height:auto!important;padding:0;gap:8px;flex-wrap:nowrap}
 .shell .game-settings .game-toolbar button{width:100%;height:auto;min-height:36px;max-height:none;white-space:normal;padding:9px 12px;text-align:center;justify-content:center;font-size:13px;border-radius:10px;background:#efe7f5;color:#69517e;border:0}
 .game-settings .connection{align-self:flex-end}.settings-leave{color:#ab5c55!important}
