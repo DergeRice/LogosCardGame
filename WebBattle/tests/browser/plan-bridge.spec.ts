@@ -2,13 +2,14 @@ import {test,expect,guestContext} from './fixtures.js';
 import {BUILD_VERSION} from '../../src/buildVersion.js';
 import {defaultHubSave} from '../../shared/store.js';
 
-for(const platform of ['ios','android'] as const)test('plan purchase and restore '+platform,async({browser})=>{
+for(const platform of ['ios','android'] as const)for(const currency of ['KRW','USD'] as const)test('plan purchase and restore '+platform+' '+currency,async({browser})=>{
+ const prices=currency==='KRW'?['₩5,900','₩59,000']:platform==='ios'?['$3.99','$39.99']:['$4.39','$43.99'];
  const ctx=await guestContext(browser,{viewport:{width:390,height:844},hasTouch:true});
- await ctx.addInitScript(({platform,version})=>{
+ await ctx.addInitScript(({platform,version,prices})=>{
   localStorage.setItem('logos-assets-ready',version);
   let polls=0;
   Object.defineProperty(window,'LogosNative',{value:{platform,plansVersion:2,request:async(method:string,args:any)=>{
-   if(method==='planCatalog')return {products:[{id:'grammar_monthly',price:'₩5,900',trial:false},{id:'grammar_yearly',price:'₩59,000',trial:true}]};
+   if(method==='planCatalog')return {products:[{id:'grammar_monthly',price:prices[0],trial:false},{id:'grammar_yearly',price:prices[1],trial:true}]};
    if(method==='purchase'||method==='storeKitPurchase')localStorage.setItem('expected-trial',String(args.expectTrial));
    if(method==='storeKitProducts')return {prices:{grammar_monthly:'₩5,900',grammar_yearly:'₩59,000'}};
    if(method==='restoreSubscriptions')return {success:true};
@@ -18,7 +19,7 @@ for(const platform of ['ios','android'] as const)test('plan purchase and restore
    if(method==='purchase')return {productId:args.productId,purchaseToken:'play-unit-test-token'};
    return {success:true};
   }}});
- },{platform,version:BUILD_VERSION});
+ },{platform,version:BUILD_VERSION,prices});
  const page=await ctx.newPage();
  const accountId='8c18e7e3-6b93-4fd4-bbca-42e9c9e6f14a';
  const purchases:string[]=[];
@@ -40,6 +41,8 @@ for(const platform of ['ios','android'] as const)test('plan purchase and restore
   const panel=page.getByRole('region',{name:'플랜 안내'});
   const monthly=panel.getByRole('button',{name:/1개월/});
   await expect(monthly).toBeEnabled();
+  await expect(monthly).toContainText(prices[0]);
+  await expect(panel.getByRole('button',{name:/1년/})).toContainText(prices[1]);
   await expect(monthly).toContainText('바로 구독');
   await expect(panel.getByRole('button',{name:/1년/})).toContainText('7일 무료');
   await expect(panel).toContainText('추가 동의');
