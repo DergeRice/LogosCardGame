@@ -1,3 +1,4 @@
+import {LandingLogo,useLocale} from './Language.js';
 import {useEffect,useRef,useState} from 'react';
 import type {Application,Particle,Sprite} from 'pixi.js';
 import {isMobileGraphics,pixiResolution,watchContextLoss} from './pixiRuntime.js';
@@ -7,7 +8,8 @@ import {landingAssets as assets} from './preloadGameAssets.js';
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const spring=(t:number)=>1-Math.exp(-5*t)*Math.cos(2.5*Math.PI*t);
 
-export function PixiLanding({showTitle=true}:{showTitle?:boolean}){
+export function PixiLanding({showTitle:requested=true}:{showTitle?:boolean}){
+ const showTitle=useLocale()==='ko'&&requested;
  const host=useRef<HTMLDivElement>(null),[fallback,setFallback]=useState(isUnityWebView);
  useEffect(()=>{
   const node=host.current;if(!node)return;
@@ -73,6 +75,6 @@ export function PixiLanding({showTitle=true}:{showTitle?:boolean}){
   return()=>{cancelled=true;window.removeEventListener('logos-native-ready',nativeReady);cancelAnimationFrame(resizeFrame);document.removeEventListener('visibilitychange',visibility);unwatch();observer?.disconnect();app?.destroy(true,{children:true});};
  },[showTitle]);
  return <div className={`landing-art ${fallback?'landing-art-fallback':''}`} ref={host} aria-hidden="true">
-  {fallback&&<><img className="landing-cards" src={assets[0]} alt=""/>{showTitle&&<img className="landing-title" src={assets[1]} alt=""/>}<img className="landing-mascots" src={assets[2]} alt=""/></>}
+  {requested&&<LandingLogo/>}{fallback&&<><img className="landing-cards" src={assets[0]} alt=""/>{showTitle&&<img className="landing-title" src={assets[1]} alt=""/>}<img className="landing-mascots" src={assets[2]} alt=""/></>}
  </div>;
 }

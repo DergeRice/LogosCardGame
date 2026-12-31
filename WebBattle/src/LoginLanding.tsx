@@ -1,9 +1,10 @@
+import {LanguageButton} from './Language.js';
 import {AccountLoginButtons} from './GoogleLogin.js';
 import {PixiLanding} from './PixiLanding.js';
 
 export function LoginLanding({onGuest,departing=false}:{onGuest:()=>void;departing?:boolean}){
  return <><main className={`login-landing ${departing?'landing-departing':''}`} aria-label="그래머 카드 로그인">
-  <div className="landing-background" aria-hidden="true"/>
+  <LanguageButton/><div className="landing-background" aria-hidden="true"/>
   <div className="landing-content">
    <PixiLanding/>
    <h1 className="landing-visually-hidden">그래머 카드</h1>

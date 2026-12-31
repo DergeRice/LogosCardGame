@@ -1,3 +1,4 @@
+import {localize} from './localize.js';
 import {normalizeAIDifficulty} from '../shared/progression.js';
 import {isMatchTier,type MatchTier} from '../shared/commerce.js';
 import type {Difficulty} from '../shared/rules.js';
@@ -82,10 +83,8 @@ import {AtlasIcon,NineSlicePanel} from './BrandSprites.js';
 import './brand-ui.css';
 import './game-surface.css';
 
-function Illustration({ kind, card, className = '' }: { kind: Kind; card?: Card; className?: string }) {
- const face=card?.variant&&VARIANTS[card.variant]?.kind===kind?card.variant:kind;
- return <img className={`illustration ${className}`} src={`/cards/${face}.webp`} alt={`${CATALOG[kind].name} 원본 카드`} aria-label={`${CATALOG[kind].name} 원본 카드`} draggable={false}/>;
-}
+import {CardFace as Illustration} from "./CardFace.js";
+
 function PlayedSentencePreview({name,sentences}: {name:string;sentences:Card[][]}) {
  return <span className="player-sentence-preview" aria-label={`${name} 님이 플레이한 문장들`}>{sentences.map((sentence,i)=><span className="played-sentence" key={i} aria-label={`${i+1}번째 문장`}>{sentence.map(c=><StatusCardBlock key={c.id} card={c}/>)}</span>)}</span>;
 }
@@ -364,6 +363,7 @@ const practiceRoute=location.pathname.replace(/\/$/,'')==='/practice';
 document.documentElement.classList.toggle('practice-route',practiceRoute);
 const cardViewerRoute=location.pathname.replace(/\/$/,'')==='/cards';
 document.documentElement.classList.toggle('card-viewer-route',cardViewerRoute);
+if(!adminRoute)localize();
 createRoot(document.getElementById('root')!).render(<>{location.pathname==='/audio-check'?<AudioDiagnostics/>:adminRoute?(['/admin','/admin/'].includes(location.pathname)&&!location.hash.includes('access=')?<AdminDashboard/>:<AdminLogs/>):cardViewerRoute?<CardViewer/>:practiceRoute?<GameEntry practice/>:<GameEntry/>}<QuickTools/>{new URLSearchParams(location.search).has('motion-debug')&&<MotionDiagnostics/>}</>);
 
 

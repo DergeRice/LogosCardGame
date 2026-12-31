@@ -1,0 +1,19 @@
+.login-landing>.language-control{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;z-index:5}
+.language-control button{display:flex;align-items:center;justify-content:flex-start;gap:9px;background:#fffdf5;border:2px solid #fff;border-radius:24px;color:#264739;font:bold 15px/1.2 system-ui;padding:4px 12px 4px 5px;box-shadow:0 3px 0 #31594435,0 5px 13px #24364420;cursor:pointer}
+.language-control img{width:32px;height:33px;object-fit:contain}
+.language-control button:active{transform:translateY(2px)}
+.language-control dialog{margin:auto;width:min(330px,90vw);max-height:90dvh;padding:0;border:0;border-radius:24px;background:#fffdf6;color:#274635;box-shadow:0 14px 50px #16314655}
+.language-control dialog::backdrop{background:#152e43a6}
+.language-control dialog section{display:grid;gap:10px;padding:22px}
+.language-control dialog h2{text-align:center;margin:0 0 6px;font:bold 23px system-ui}
+.language-control dialog button{box-shadow:none;border:2px solid transparent;padding:6px 14px;border-radius:15px;background:#edf1e7;font-size:17px}
+.language-control dialog button span{margin-left:auto}
+.language-control dialog button[aria-pressed=true]{background:#e1f5cf;border-color:#6eae47;color:#305d23}
+.language-control dialog .language-confirm{margin-top:6px;background:#458837;color:white;justify-content:center;min-height:46px;box-shadow:0 4px #29622b}
+.clean-settings .settings-heading{display:flex;justify-content:space-between;align-items:center}
+.local-logo{position:absolute;left:0;right:0;top:16%;font:1000 clamp(26px,9vw,64px)/1.2 system-ui;color:#ffd038;letter-spacing:-.045em;paint-order:stroke fill;-webkit-text-stroke:.13em #103522;text-shadow:0 .08em #ad5708,0 .16em #103522;white-space:nowrap}
+html[lang=en] .hub-tabs button b{font-size:clamp(9px,2.65vw,13px);letter-spacing:-.03em}
+html[lang=en] .hub-play .hub-quick small{font-size:12px}
+html:not([lang=ko]) .plan-sheet{word-break:normal;overflow-wrap:anywhere}
+.local-logo{z-index:2;pointer-events:none}.landing-art{container-type:inline-size}.local-logo{font-size:10cqw}
+.local-mini{color:#fff7bd;font:900 clamp(20px,6vw,38px)/1.1 system-ui;paint-order:stroke fill;-webkit-text-stroke:.12em #223b67;text-shadow:0 .08em #223b67;text-align:center}

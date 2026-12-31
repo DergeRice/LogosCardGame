@@ -1,0 +1,5022 @@
+{
+ "+3점 혜택 적용중!": [
+  "+3 point bonus active!",
+  "+3點優惠正在生效！",
+  "+3ポイントボーナス適用中！"
+ ],
+ ", 오른쪽": [
+  ", right",
+  ", 右",
+  "、右"
+ ],
+ ". 새로고침해도 같은 세션으로 복귀합니다.": [
+  ". Refresh to rejoin.",
+  "。重新整理即可返回。",
+  "。再読み込みで復帰できます。"
+ ],
+ ". 왼쪽": [
+  ". Left",
+  ". 左",
+  "。 左"
+ ],
+ "1,500으로 변경": [
+  "Change to 1,500",
+  "變更為 1,500",
+  "変更する 1,500"
+ ],
+ "1.5초 화면 갱신:": [
+  "1.5s screen refresh:",
+  "1.5秒画面更新：",
+  "1.5秒画面更新："
+ ],
+ "1개월": [
+  "Monthly",
+  "每月",
+  "月額"
+ ],
+ "1년": [
+  "Yearly",
+  "每年",
+  "年額"
+ ],
+ "2GO로 승리하기": [
+  "Win with 2 GO",
+  "以 2 GO 獲勝",
+  "2 GO で勝利"
+ ],
+ "3GO 성공!": [
+  "3GO Success!",
+  "3GO 成功！",
+  "3GO成功！"
+ ],
+ "3GO 승리 보상": [
+  "3GO Victory Reward",
+  "3GO勝利獎勵",
+  "3GO勝利報酬"
+ ],
+ "3GO로 승리하기": [
+  "Win with 3 GO",
+  "以 3 GO 獲勝",
+  "3 GO で勝利"
+ ],
+ "7일 무료 체험 시작": [
+  "Start 7-day free trial",
+  "開始免費試用 7 天",
+  "7日間の無料体験を開始"
+ ],
+ "7일 무료 후 결제": [
+  "7 days free, then billed",
+  "免費 7 天後收費",
+  "7日間無料後に課金"
+ ],
+ "7일 체험 혜택을 확인하려면 Google Play에서 앱을 업데이트해 주세요.": [
+  "To view the 7-day experience benefits, please update the app on Google Play.",
+  "要查看7天體驗優惠，請於Google Play更新此應用程式。",
+  "7日体験特典を確認するには、Google Playでアプリを更新してください。"
+ ],
+ "AI 연습": [
+  "Practice",
+  "AI 練習",
+  "AI 練習"
+ ],
+ "AI 연습 · 레이팅 변동 0": [
+  "AI Practice · Rating Change 0",
+  "AI練習 · 等級變動 0",
+  "AI練習 · ラーティング変動0"
+ ],
+ "AI 연습도 한 판으로 계산해요. 매일 한국 시간 자정에 다시 두 판을 드려요. 프로필 꾸미기와 유튜브 영상은 무료예요.": [
+  "Practice counts as one game. Your two free games reset at midnight in Korea. Profile customization and YouTube videos are free.",
+  "AI 練習也算一局。每天韓國時間午夜重設兩局免費次數。個人檔案裝飾與 YouTube 影片免費。",
+  "AI 練習も1回に含まれます。韓国時間の毎日午前0時に無料枠が2回に戻ります。プロフィールの着せ替えと YouTube 動画は無料です。"
+ ],
+ "Apple 거래 정보를 받지 못했어요.": [
+  "Didn't receive Apple transaction information.",
+  "apple交易資訊未收到。",
+  "appleの取引情報を受け取れませんでした。"
+ ],
+ "Apple 계정 연결하기": [
+  "Link Apple account",
+  "連結 Apple 帳號",
+  "Apple アカウントを連携"
+ ],
+ "Apple 구매 승인을 기다리는 중이에요. 승인 후 구매 복구에서 확인할 수 있어요.": [
+  "Waiting for Apple purchase approval. You can check the purchase in Purchase Recovery after approval.",
+  "等待 Apple 購買審核。審核通過後，您可以在購買恢復中查看。",
+  "Apple の購入承認を待ちています。承認後、購入回復で確認できます。"
+ ],
+ "Apple 구매 확인 정보가 일치하지 않아요.": [
+  "Apple purchase verification information does not match.",
+  "Apple 購買確認資訊不一致。",
+  "Apple 購入確認情報が一致しません。"
+ ],
+ "Apple 로그인 다시 준비": [
+  "Log in with Apple. Prepare again",
+  "上一步",
+  "Apple でログイン。再準備"
+ ],
+ "Apple 로그인 설정이 아직 완료되지 않았어요.": [
+  "Apple sign-in is unavailable.",
+  "目前無法使用 Apple 登入。",
+  "Apple でのサインインは現在利用できません。"
+ ],
+ "Apple 로그인 시간이 만료됐어요.": [
+  "Your Apple login has expired.",
+  "你的 Apple 登入已過期。",
+  "Apple のログインが有効期限を過ぎました。"
+ ],
+ "Apple 로그인 연결 시간이 초과됐어요.": [
+  "Apple login connection timeout.",
+  "Apple 登入連接時間過期。",
+  "Apple ログイン接続がタイムアウトしました。"
+ ],
+ "Apple 로그인 연결에 실패했어요. 다시 시도해 주세요.": [
+  "Failed to connect to Apple login. Please try again.",
+  "Apple 登入連接失敗，請重新嘗試。",
+  "Apple ログインの接続に失敗しました。再度試してください。"
+ ],
+ "Apple 로그인 연결이 끊겼어요.": [
+  "Apple login connection lost.",
+  "Apple 登入連接已中斷。",
+  "Apple ログイン接続が切れました。"
+ ],
+ "Apple 로그인 응답이 올바르지 않아요.": [
+  "Apple login response is invalid.",
+  "Apple 登入回應不正確。",
+  "Apple ログインの応答が不正です。"
+ ],
+ "Apple 로그인 창을 열지 못했어요.": [
+  "Unable to open the Apple login window.",
+  "無法打開 Apple 登入視窗。",
+  "Apple ログインウィンドウを開けませんでした。"
+ ],
+ "Apple 로그인 화면을 불러오지 못했어요.": [
+  "Could not load the Apple login screen.",
+  "無法載入 Apple 登入畫面。",
+  "Apple ログイン画面を読み込めませんでした。"
+ ],
+ "Apple 로그인에 실패했어요.": [
+  "Failed to log in with Apple",
+  "失敗しました。Appleでログインできませんでした。",
+  "Appleでログインできませんでした。"
+ ],
+ "Apple 로그인이 취소되었거나 실패했어요.": [
+  "Apple login was cancelled or failed.",
+  "Apple 登入已取消或失敗。",
+  "Apple ログインがキャンセルされましたまたは失敗しました。"
+ ],
+ "Apple 로그인이 취소되었거나 실패했어요. 다시 시도해 주세요.": [
+  "Apple login was cancelled or failed. Please try again.",
+  "Apple 登入已取消或失敗。請重新嘗試。",
+  "Apple ログインがキャンセルまたは失敗しました。再度お試しください。"
+ ],
+ "Apple 사용자": [
+  "Apple user",
+  "Apple 使用者",
+  "Appleユーザー"
+ ],
+ "Apple 샌드박스 테스트 계정": [
+  "Apple Sandboxed Test Account",
+  "Apple 沙盒測試帳號",
+  "Apple サンドボックステストアカウント"
+ ],
+ "Apple 인증 요청이 일치하지 않아요.": [
+  "Apple authentication request does not match.",
+  "Apple 認證請求不相符。",
+  "Appleの認証要求が一致しません。"
+ ],
+ "Apple 인증 토큰을 받지 못했어요.": [
+  "Didn't receive Apple authentication token.",
+  "沒收到Apple認證令牌。",
+  "Apple認証トークンを受け取れませんでした。"
+ ],
+ "Apple 콜백 설정이 필요합니다.": [
+  "Apple callback settings are required.",
+  "Apple callback 設定が必要です。",
+  "Apple callback 設定が必要です。"
+ ],
+ "Apple로 로그인": [
+  "Sign in with Apple",
+  "使用 Apple 登入",
+  "Apple でサインイン"
+ ],
+ "BE동사": [
+  "BE verb",
+  "BE動詞",
+  "BE動詞"
+ ],
+ "Be동사": [
+  "Be verb",
+  "Be 動詞",
+  "be動詞"
+ ],
+ "Branch를 선택해 주세요.": [
+  "Please select a Branch.",
+  "請選擇一個分支。",
+  "ブランチを選択してください。"
+ ],
+ "CSS 연출:": [
+  "CSS Animation:",
+  "CSS動畫：",
+  "CSSアニメーション："
+ ],
+ "Do는 동사가 아니야! 몇번을 강조해도 모자라군.": [
+  "Do is not a verb! Emphasizing it multiple times is still insufficient.",
+  "Do不是動詞！再強調幾次都無濟於事。",
+  "「Do」は動詞ではありません！何度も強調しても足りません。"
+ ],
+ "EXCHANGE · 교환 요청": [
+  "EXCHANGE · Request Swap",
+  "交換 · 交換請求",
+  "交換 · 交換依頼"
+ ],
+ "EXCHANGE 교환 요청": [
+  "EXCHANGE Exchange Request",
+  "交換要求",
+  "交換を依頼する"
+ ],
+ "GO 도전": [
+  "GO Challenge",
+  "GO 挑戰",
+  "GO 挑戦する"
+ ],
+ "GO 도전 승리 시": [
+  "GO Challenge - Win",
+  "GO 挑戰 - 勝利",
+  "GO チャレンジ - 勝利"
+ ],
+ "GO 도전하시겠습니까?": [
+  "GO Challenge?",
+  "GO 挑戰一下嗎？",
+  "GO お試しですか？"
+ ],
+ "GO 득점!": [
+  "GO Score!",
+  "GO 得分！",
+  "GO スコア！"
+ ],
+ "GO! 득점 성공": [
+  "GO! Scored!",
+  "GO! 得分成功",
+  "GO! スコア成功"
+ ],
+ "Google Play 결제는 출시 준비가 완료된 Android 앱에서만 사용할 수 있어요.": [
+  "Google Play purchases are only available in Android apps that have been prepared for release.",
+  "Google Play購入は、リリース準備が完了したAndroidアプリでのみ使用できます。",
+  "Google Play決済は、リリース準備が完了したAndroidアプリでのみ使用可能です。"
+ ],
+ "Google Play 결제를 준비 중이에요. 잠시 후 다시 시도해 주세요.": [
+  "Preparing Google Play purchase. Please try again later.",
+  "正在準備Google Play付款。請稍後再試。",
+  "Google Playの決済を準備中です。しばらくお待ちください。"
+ ],
+ "Google Play 구매 정보를 확인하지 못했어요.": [
+  "I couldn't check the Google Play purchase information.",
+  "我無法查看Google Play購買資訊。",
+  "Google Playの購入情報が確認できませんでした。"
+ ],
+ "Google Play에서": [
+  "From Google Play",
+  "從 Google Play",
+  "Google Play から"
+ ],
+ "Google 계정 연결하기": [
+  "Link Google account",
+  "連結 Google 帳戶",
+  "Google アカウントを連携"
+ ],
+ "Google 계정 프로필 확인": [
+  "Verify Google Account Profile",
+  "驗證Google帳號個人資料",
+  "Googleアカウントプロフィールの確認"
+ ],
+ "Google 로그인을 취소했어요.": [
+  "Cancelled Google login",
+  "已取消 Google 登入",
+  "Google ログインをキャンセルしました"
+ ],
+ "Google 로그인이 취소되었거나 실패했어요.": [
+  "Google login was cancelled or failed.",
+  "Google 登入已取消或失敗。",
+  "Google ログインがキャンセルまたは失敗しました。"
+ ],
+ "Google 인증 토큰을 받지 못했어요.": [
+  "You did not receive a Google authentication token.",
+  "您未收到Google驗證令牌。",
+  "Google認証トークンを受け取れませんでした。"
+ ],
+ "Google·Apple 계정 자체는 삭제되지 않습니다.": [
+  "Google·Apple accounts themselves will not be deleted.",
+  "Google·Apple 賬戶本身將不會被刪除。",
+  "Google・Apple アカウント自体は削除されません。"
+ ],
+ "Google로 로그인": [
+  "Sign in with Google",
+  "使用 Google 登入",
+  "Google でログイン"
+ ],
+ "KOR와 engLISH  이 둘의 통합이 코리쉬!": [
+  "KOR and English integration is Korean!",
+  "韓國與英文的整合是韓語！",
+  "韓国と英語の統合は韓国！"
+ ],
+ "Nothing은 꽝 카드예요. 아래 보관 영역으로 옮겨 주세요.": [
+  "Nothing cannot score. Move it to storage.",
+  "空白牌無法得分，請移至收納箱。",
+  "はずれカードは得点できません。保管庫に移してください。"
+ ],
+ "PROTECT는 손에 가지고 있으면 ROB을 자동으로 막아요.": [
+  "PROTECT is automatically blocking ROB when held in hand.",
+  "PROTECT是當握在手中時會自動阻止ROB。",
+  "PROTECTは手に持っていると自動でROBをブロックします。"
+ ],
+ "ROB 카드 선택": [
+  "Select ROB Card",
+  "選擇 ROB 卡片",
+  "ROB カードを選択"
+ ],
+ "ROB 피해 알림": [
+  "ROB Damage Alert",
+  "ROB傷害提醒",
+  "ROB被害アラート"
+ ],
+ "To부정사": [
+  "To-infinitive",
+  "不定詞",
+  "不定詞"
+ ],
+ "To부정사 카드에는 동사가 포함돼 있습니다. 주어·목적어·보어 자리에 놓거나 명사를 꾸미고, 목적을 나타낼 수 있습니다. 뒤에 목적어 카드도 붙일 수 있습니다.": [
+  "Negative verb cards include verbs. They can be placed in the subject, object, or verb position, or can be used to modify nouns and indicate purpose. You can also attach a purpose card after them.",
+  "負の動詞カードには動詞が含まれています。主語・目的語・述語の場所に配置したり、名詞を飾り、目的を示すことができます。その後に目的語カードを付けることもできます。",
+  "否定動詞カードには動詞が含まれています。主語・目的語・述語の場所に配置したり、名詞を飾り、目的を示す"
+ ],
+ "Tree를 선택해 주세요.": [
+  "Please select a Tree.",
+  "請選擇一棵樹。",
+  "木を選びください。"
+ ],
+ "UUID 복사": [
+  "Copy UUID",
+  "複製UUID",
+  "UUIDをコピー"
+ ],
+ "Unity iPhone 앱의 Google 로그인은 아직 준비 중이에요. Apple 로그인을 사용해 주세요.": [
+  "Google login for Unity iPhone app is still being prepared. Please use Apple login instead.",
+  "Google 登入尚未準備完成，請使用 Apple 登入。",
+  "Google による Unity iPhone アプリのログインはまだ準備中です。Apple ログインをご利用ください。"
+ ],
+ "iOS Google 클라이언트 설정이 필요합니다.": [
+  "iOS Google client settings are required.",
+  "iOS Google 客戶端設定是必需的。",
+  "iOS Google クライアント設定が必要です。"
+ ],
+ "ly묘약이라. 맛은 정말 끔찍했어.": [
+  "lymiao medicine. The taste was really terrible.",
+  "lymiao medicine. The taste was really terrible.",
+  "りょみょうやく。味は本当にひどかった。"
+ ],
+ "protect로 보호중!": [
+  "Protected by protect!",
+  "保護中！",
+  "保護中！"
+ ],
+ "to부정사": [
+  "to negative",
+  "到負面",
+  "否定へ"
+ ],
+ "· 골드": [
+  "· Gold",
+  "· 金",
+  "· 金色"
+ ],
+ "· 내": [
+  "· My",
+  "· 我",
+  "· 私の"
+ ],
+ "· 내 카드도 선택해 주세요": [
+  "· Please also select your card",
+  "· 請 also 選擇您的卡牌",
+  "· あなたのカードも選んでください"
+ ],
+ "· 비어 있음": [
+  "· Empty",
+  "· 空白",
+  "· 空いています"
+ ],
+ "· 선택 완료": [
+  "· Selection complete",
+  "· 選択完了",
+  "· 選択完了"
+ ],
+ "· 캔버스": [
+  "· Canvas",
+  "· 画布",
+  "· キャンバス"
+ ],
+ "가산": [
+  "Countable",
+  "可數",
+  "可算"
+ ],
+ "가자 트랜스! 변신이야!": [
+  "Let's Trans! Transformation time!",
+  "讓我們轉換！變身吧！",
+  "トランス！行ってみよう！変身だ！"
+ ],
+ "가지고 있으면 Rob 방어": [
+  "Blocks Rob",
+  "防止搶牌",
+  "奪取を防ぐ"
+ ],
+ "간호사 애드버프": [
+  "Nurse Adverb",
+  "護士增強",
+  "護士強化"
+ ],
+ "감정표현": [
+  "Emotion Expression",
+  "情緒表現",
+  "感情表現"
+ ],
+ "감정표현 3번 사용하기": [
+  "Use 3 emotes",
+  "使用表情 3 次",
+  "スタンプを3回使う"
+ ],
+ "감정표현 보내기": [
+  "Send Emotion Expression",
+  "傳送情緒表達",
+  "感情表現を送る"
+ ],
+ "감정표현 슬롯": [
+  "Emotion Expression Slot",
+  "情緒表現槽",
+  "感情表現スロット"
+ ],
+ "감정표현 열기": [
+  "Open Emotion Expression",
+  "開啟情緒表達",
+  "感情表現を開く"
+ ],
+ "감정표현 장착": [
+  "Emotion Expression Attachment",
+  "情緒表現裝置",
+  "感情表現装着"
+ ],
+ "감정표현·프로필·치장·칭호를 만날 수 있는 랜덤박스를 준비하고 있어요.": [
+  "Random box prepared where you can meet Emotional Expression, Profile, Cosmetics, and Titles.",
+  "隨機盒已準備好，可遇見情緒表達、個人資料、裝扮以及稱號。",
+  "ランダムボックスが用意されています。感情表現・プロフィール・チャン・チョンホを出会えるところです。"
+ ],
+ "감정표현을 골라 나만의 인사를 해 봐!": [
+  "Choose an emotion to express your unique greeting!",
+  "選擇一個情緒來表達你獨特的問候！",
+  "感情を表現して、自分の挨拶を試してみよう！"
+ ],
+ "감탄이 절로 나오네!!": [
+  "Wow, I'm amazed!!",
+  "哇，我太驚訝了！！",
+  "ワオ、びっくりしてしまった！！"
+ ],
+ "같은 품사는 같은 카드로 집계합니다. 그림·×2·+2 효과는 합치고 카드 순서와 반복은 유지합니다. 제출 전체가 아닌 서버가 인정한 구간만 사용합니다.": [
+  "Same parts are collected into the same card. The image, ×2, +2 effects are combined, and the card order and repetition are maintained. Only the segments recognized by the server are used, not the entire submission.",
+  "相同品詞會被歸為同一張卡。圖示、×2、+2效果會合併，並維持卡的順序與重複。僅使用伺服器認可的區段，而非整個提交內容。",
+  "同じ品詞は同じカードに集計します。図示・×2・+2効果は合計し、カードの"
+ ],
+ "개": [
+  "items",
+  "個",
+  "個"
+ ],
+ "개 ·": [
+  "Piece ·",
+  "件 ·",
+  "枚 ·"
+ ],
+ "개.": [
+  ".",
+  ".",
+  "。"
+ ],
+ "개가 지급됐어요.": [
+  "A pig has been awarded.",
+  "一隻豬已經獲得。",
+  "ピッグが配布されました。"
+ ],
+ "개인정보": [
+  "Privacy",
+  "隱私權",
+  "プライバシー"
+ ],
+ "개인정보 문의": [
+  "Personal Information Inquiry",
+  "個人資訊諮詢",
+  "個人情報問い合わせ"
+ ],
+ "개인정보 및 계정": [
+  "Personal Information & Account",
+  "個人資訊及帳號",
+  "個人情報およびアカウント"
+ ],
+ "개인정보 처리방침": [
+  "Privacy Policy",
+  "隱私權政策",
+  "プライバシーポリシー"
+ ],
+ "개인정보처리방침": [
+  "Privacy Policy",
+  "隱私權政策",
+  "プライバシーポリシー"
+ ],
+ "갱신 예정": [
+  "To be refreshed",
+  "將會更新",
+  "更新予定"
+ ],
+ "거절 답장 보내기": [
+  "Send Rejection Reply",
+  "送出拒絕回覆",
+  "拒否の返信を送る"
+ ],
+ "건.": [
+  "Build.",
+  "建造。",
+  "建設。"
+ ],
+ "검색 결과가 없습니다.": [
+  "No search results.",
+  "沒有搜尋結果。",
+  "検索結果がありません。"
+ ],
+ "게스트는 구독을 구매하거나 복원할 수 없어요. 구매 기록은 연결한 계정에 저장돼요.": [
+  "Guests cannot buy or restore subscriptions. Purchases are saved to your linked account.",
+  "訪客無法購買或恢復訂閱。購買記錄會儲存在已連結的帳號。",
+  "ゲストは購入や復元ができません。購入履歴は連携したアカウントに保存されます。"
+ ],
+ "게스트로 계속하기": [
+  "Continue as Guest",
+  "繼續作為賓客",
+  "ゲストで続ける"
+ ],
+ "게스트로 로그인": [
+  "Play as guest",
+  "以訪客身分遊玩",
+  "ゲストでプレイ"
+ ],
+ "게스트로 플레이 중": [
+  "Playing as a guest",
+  "訪客模式",
+  "ゲストでプレイ中"
+ ],
+ "게임 계정으로 로그인 (심사·테스트용)": [
+  "Reviewer and tester sign-in",
+  "審查及測試專用登入",
+  "審査・テスト用ログイン"
+ ],
+ "게임 바로가기": [
+  "Game Quick Access",
+  "遊戲快速進入",
+  "ゲームすぐに行う"
+ ],
+ "게임 버전": [
+  "Game Version",
+  "遊戲版本",
+  "ゲームバージョン"
+ ],
+ "게임 설정": [
+  "Game settings",
+  "遊戲設定",
+  "ゲーム設定"
+ ],
+ "게임 시작": [
+  "Game Start",
+  "遊戲開始",
+  "ゲーム開始"
+ ],
+ "게임 이용 문의": [
+  "Game Usage Inquiry",
+  "遊戲使用諮詢",
+  "ゲームの利用に関する問い合わせ"
+ ],
+ "게임 일시 정지": [
+  "Game Paused",
+  "遊戲暫停",
+  "ゲームを一時停止"
+ ],
+ "게임 일시 정지!": [
+  "Game Paused!",
+  "遊戲暫停！",
+  "ゲームを一時停止！"
+ ],
+ "게임방 만들기": [
+  "Create a room",
+  "建立房間",
+  "ルームを作成"
+ ],
+ "게임에서 모은 코인으로 이용할 상점을 준비하고 있어요.": [
+  "Prepare a shop to use coins gathered from the game.",
+  "準備中は、ゲームで得たコインを使って利用できるショップを用意しています。",
+  "ゲームで集めたコインを使って、ショップを準備しています。"
+ ],
+ "결제 승인을 기다리고 있어요.": [
+  "Waiting for payment approval.",
+  "正在等待付款確認。",
+  "お支払い承認を待っています。"
+ ],
+ "결제 조건 확인": [
+  "Confirm payment terms",
+  "確認 payment terms",
+  "決済条件を確認する"
+ ],
+ "결제 처리 중…": [
+  "Processing payment...",
+  "正在處理付款...",
+  "決済中..."
+ ],
+ "결제창에서 첫 청구일과 금액을 확인하세요. 체험이 없는 상품은 바로 결제됩니다. 구독은 해지할 때까지 매월 또는 매년 표시 금액으로 자동 갱신됩니다.": [
+  "Check the first charge date and price at checkout. Without a trial, payment is immediate. Your subscription renews monthly or yearly at the displayed price until canceled.",
+  "請確認首次扣款日期及金額。無試用期時立即扣款。訂閱將依顯示金額按月或按年自動續訂，直到取消。",
+  "初回請求日と金額をご確認ください。無料体験がない場合は即時決済されます。解約するまで表示金額で毎月または毎年自動更新されます。"
+ ],
+ "경기 시간": [
+  "Game Time",
+  "遊戲時間",
+  "ゲーム時間"
+ ],
+ "경기 점수": [
+  "Game Score",
+  "遊戲得分",
+  "ゲームスコア"
+ ],
+ "경기 제한 시간": [
+  "Game time limit",
+  "遊戲時間限制",
+  "ゲーム時間制限"
+ ],
+ "계속 플레이": [
+  "Continue Playing",
+  "繼續遊戲",
+  "続けてプレイ"
+ ],
+ "계정": [
+  "Account",
+  "帳號",
+  "アカウント"
+ ],
+ "계정 로그인": [
+  "Sign in",
+  "登入",
+  "ログイン"
+ ],
+ "계정 로그인 (심사·테스트용)": [
+  "Reviewer and tester sign-in",
+  "審查及測試專用登入",
+  "審査・テスト用ログイン"
+ ],
+ "계정 연결": [
+  "Link account",
+  "連結帳號",
+  "アカウント連携"
+ ],
+ "계정 연결됨": [
+  "Account connected",
+  "帳號已連接",
+  "アカウントが接続されました"
+ ],
+ "계정 연결하기": [
+  "Connect Account",
+  "連結帳號",
+  "アカウントを接続する"
+ ],
+ "계정 연동": [
+  "Linked accounts",
+  "帳號連結",
+  "アカウント連携"
+ ],
+ "계정 영구 삭제": [
+  "Delete Account Permanently",
+  "帳號永久刪除",
+  "アカウントを永久に削除"
+ ],
+ "계정·보유 아이템·재화·친구·랭킹 기록이 삭제됩니다. 삭제 후 되돌릴 수 없습니다.": [
+  "Your account, owned items, resources, friends, and ranking records will be deleted. This deletion cannot be undone.",
+  "你的帳號、擁有物品、資源、朋友、排名記錄將被刪除。此操作無法恢復。",
+  "あなたのアカウント、所有アイテム、リソース、友達、ランキング記録が削除されます。削除後は元に戻せません。"
+ ],
+ "계정당 한 번만 이용할 수 있어요. 7일 후 무료 플랜으로 돌아가며 자동 결제되지 않아요.": [
+  "You can use this once per account. After 7 days, you'll return to the free plan and no automatic charges will occur.",
+  "您每個帳號只能使用一次。7天後將自動恢復為免費計劃，且不會產生自動扣費。",
+  "各アカウントでは一度限り使用できます。7日後、無料プランに戻り、自動決済は行われません。"
+ ],
+ "계정으로 플레이 중입니다.": [
+  "Playing with account",
+  "正在以帳號模式進行",
+  "正在使用帳號游玩"
+ ],
+ "계정을 연결하면 다른 기기에서도 기록을 이어갈 수 있어요.": [
+  "You can continue your records on other devices after linking an account.",
+  "您可以在其他設備上繼續記錄帳號連結後。",
+  "アカウントを連携すると、他のデバイスでも記録を継続できます。"
+ ],
+ "계정이 연결됐어요. 이제 레이팅이 저장됩니다.": [
+  "Account connected. Your rating will now be saved.",
+  "帳號已連接。您的等級將 now 保存。",
+  "アカウントが接続されました。現在、ランクが保存されます。"
+ ],
+ "고 스톱 선택": [
+  "Choose High Stop",
+  "選擇高停",
+  "高止を選択"
+ ],
+ "고, 스톱!": [
+  "Go or stop?",
+  "繼續或停止？",
+  "続ける？ 止める？"
+ ],
+ "고글 버프": [
+  "Gogel Buff",
+  "高哥增益",
+  "ゴーグルバフ"
+ ],
+ "고유명사": [
+  "Proper noun",
+  "專有名詞",
+  "固有名詞"
+ ],
+ "골드": [
+  "Gold",
+  "黃金",
+  "ゴールド"
+ ],
+ "곰돌이 모자 두두": [
+  "Gomdo-ee Hat Dudo",
+  "小熊帽杜杜",
+  "ゴムドー ハット ドゥド"
+ ],
+ "공개 단어가 아직 없어요": [
+  "No words published yet",
+  "尚無公開單字",
+  "公開単語はまだありません"
+ ],
+ "공개 대기": [
+  "Public Waiting",
+  "公開待機",
+  "公開待ち"
+ ],
+ "공개 중": [
+  "Public",
+  "公開中",
+  "公開中"
+ ],
+ "공룡 후드 버프": [
+  "Dragon Hood Buff",
+  "龍帽增益",
+  "ドラゴンhood バフ"
+ ],
+ "공주 베일 아리": [
+  "Princess Bael Ari",
+  "公主貝爾·艾里",
+  "公主 ベイル・アリ"
+ ],
+ "과거분사": [
+  "Past participle",
+  "過去分詞",
+  "過去分詞"
+ ],
+ "과거형": [
+  "Past tense",
+  "過去形",
+  "過去形"
+ ],
+ "관리자 페이지": [
+  "Admin Page",
+  "管理員頁面",
+  "管理者ページ"
+ ],
+ "관사": [
+  "Article",
+  "冠詞",
+  "冠詞"
+ ],
+ "광고 시청을 완료하지 못했어요.": [
+  "You haven't completed the ad viewing.",
+  "你尚未完成廣告觀看。",
+  "広告視聴を完了していません。"
+ ],
+ "광고는 Unity 앱에서 이용할 수 있어요.": [
+  "Ads are available in the Unity app.",
+  "廣告在Unity應用中可用。",
+  "広告はUnityアプリで利用できます。"
+ ],
+ "광부 두두": [
+  "Miner Dudo",
+  "礦工杜杜",
+  "miner duo duo"
+ ],
+ "교환": [
+  "Exchange",
+  "交換",
+  "交換"
+ ],
+ "교환 거절 빠른 답장": [
+  "Refuse exchange, quick reply",
+  "拒絕交換，快速回覆",
+  "交換を拒否、迅速な返信"
+ ],
+ "교환 수락": [
+  "Exchange Accepted",
+  "交換承認",
+  "交換を承認する"
+ ],
+ "교환 요청 보내기": [
+  "Send Exchange Request",
+  "送出交換請求",
+  "交換を依頼する"
+ ],
+ "교환 요청 수락 또는 거절": [
+  "Accept or decline exchange request",
+  "接受或拒絕交換請求",
+  "交換要求を承認または却下"
+ ],
+ "교환소": [
+  "Exchange",
+  "兌換所",
+  "交換所"
+ ],
+ "구독 ·": [
+  "Subscribe ·",
+  "訂閱 ·",
+  "購入 ·"
+ ],
+ "구독 관리·해지": [
+  "Manage or cancel",
+  "管理或取消訂閱",
+  "登録管理・解約"
+ ],
+ "구독 정보를 확인했어요.": [
+  "Subscription verified.",
+  "已確認訂閱。",
+  "登録を確認しました。"
+ ],
+ "구독을 복원했어요.": [
+  "Subscription restored.",
+  "已恢復訂閱。",
+  "登録を復元しました。"
+ ],
+ "구독하려면 먼저 계정을 연결해 주세요": [
+  "Link your account to subscribe",
+  "請先連結帳號再訂閱",
+  "登録にはアカウント連携が必要です"
+ ],
+ "구매 검증 서버에 연결하지 못했어요.": [
+  "Failed to connect to the purchase verification server.",
+  "無法連接到購買驗證伺服器。",
+  "購入検証サーバーに接続できませんでした。"
+ ],
+ "구매 검증에 실패했어요.": [
+  "Purchase verification failed.",
+  "購買驗證失敗。",
+  "購入検証に失敗しました。"
+ ],
+ "구매 문의": [
+  "Purchase Inquiry",
+  "購買諮詢",
+  "購入に関する問い合わせ"
+ ],
+ "구매 복구에 실패했어요.": [
+  "Purchase recovery failed.",
+  "購買恢復失敗。",
+  "購入回復に失敗しました。"
+ ],
+ "구매 복원": [
+  "Restore purchases",
+  "恢復購買",
+  "購入を復元"
+ ],
+ "구매 서버에 연결하지 못했어요.": [
+  "Failed to connect to purchase server.",
+  "未能連接到購買伺服器。",
+  "購入サーバーに接続できませんでした。"
+ ],
+ "구매 완료": [
+  "Purchase completed",
+  "購買完成",
+  "購入完了"
+ ],
+ "구매 전 Google 계정으로 로그인해 주세요.": [
+  "Please log in with your Google account before purchasing.",
+  "請在購買前使用您的Google帳號登入。",
+  "購入前にGoogleアカウントでログインしてください。"
+ ],
+ "구매 전에 Google 계정으로 로그인하고 서버에 연결해 주세요.": [
+  "Please log in to your Google account and connect to the server before purchasing.",
+  "請在購買前登入您的Google帳戶並連接到伺服器。",
+  "Googleアカウントにログインし、購入前にサーバーに接続してください。"
+ ],
+ "구매 준비 중": [
+  "Purchasing...",
+  "購買中",
+  "購入中..."
+ ],
+ "구매 확인이 지연되고 있어요. 같은 상품을 다시 눌러 복구해 주세요.": [
+  "Purchase confirmation is delayed. Please tap the item again to recover.",
+  "購買確認有延遲，請再次點擊商品以恢復。",
+  "購入確認が遅れております。同じ商品を再度タップしてください。"
+ ],
+ "구매 확인이 지연되고 있어요. 결제 내역을 확인하고 다시 구매하기 전에 고객지원에 문의해 주세요.": [
+  "Purchase confirmation is delayed. Please check your payment record and contact customer support before repurchasing.",
+  "購買確認延遲。請先查閱您的付款記錄，並聯絡客服支援再進行重新購買。",
+  "購入確認が遅れております。決済履歴を確認の上、カスタマーサポートに問い合わせの上、再購入をお願いします。"
+ ],
+ "구매 확인이 지연되고 있어요. 상점에서 구매 복구를 다시 시도해 주세요.": [
+  "Purchase confirmation is delayed. Please try recovering the purchase from the shop again.",
+  "購買確認有延遲，請再從商店中嘗試恢復購買。",
+  "購入確認が遅れております。ショップから購入回復を再度お試しください。"
+ ],
+ "구매를 완료하지 못했어요.": [
+  "You didn't complete the purchase.",
+  "您尚未完成購買。",
+  "購入を完了できませんでした。"
+ ],
+ "구매를 확인할 수 없어요.": [
+  "Cannot verify purchase.",
+  "無法確認購買。",
+  "購入を確認できません。"
+ ],
+ "귀마개 두두": [
+  "Pen Pen",
+  "筆筆",
+  "ペンペン"
+ ],
+ "그녀": [
+  "Her",
+  "她",
+  "彼女"
+ ],
+ "그녀 자신": [
+  "Herself",
+  "她自己",
+  "彼女自身"
+ ],
+ "그들": [
+  "Them",
+  "他們",
+  "彼ら"
+ ],
+ "그래머 카드": [
+  "Grammar Card",
+  "英文文法卡",
+  "英文法カード"
+ ],
+ "그래머 카드 게임": [
+  "Grammar Card",
+  "英文文法卡",
+  "英文法カード"
+ ],
+ "그래머 카드 로그인": [
+  "Sign in to Grammar Card",
+  "登入英文文法卡",
+  "英文法カードにログイン"
+ ],
+ "그래머랜드는 승리할것입니다!!": [
+  "Grameland will win!!",
+  "格蘭地將會獲勝！！",
+  "グラメランドは勝つ！！"
+ ],
+ "그래머랜드는 영원할걸세!": [
+  "Grammar Land should be eternal!",
+  "Grammar Land應該是永恆的！",
+  "グラマーランドは永遠でなければならない！"
+ ],
+ "그래머랜드의 평화를 위해!": [
+  "For the peace of Grameland!",
+  "為格蘭地的和平而戰！",
+  "グレーマランドの平和のために！"
+ ],
+ "그리고 자주": [
+  "and often",
+  "而且經常",
+  "そして頻繁に"
+ ],
+ "글자 작게": [
+  "Smaller font",
+  "較小字",
+  "文字を小さく"
+ ],
+ "글자 크게": [
+  "Larger text",
+  "加大字",
+  "文字を大きくする"
+ ],
+ "기기 저장 공간이 부족해 설정을 저장하지 못했어요.": [
+  "Insufficient device storage space. Unable to save settings.",
+  "裝置儲存空間不足，無法儲存設定。",
+  "デバイスのストレージ空間が不足しています。設定を保存できませんでした。"
+ ],
+ "기능": [
+  "Function",
+  "功能",
+  "機能"
+ ],
+ "기능 카드": [
+  "Function Card",
+  "功能卡",
+  "機能カード"
+ ],
+ "기능·꽝 카드": [
+  "Function·Bad Card",
+  "功能·壞卡",
+  "機能・悪いカード"
+ ],
+ "기록 저장 중…": [
+  "Saving record...",
+  "紀錄儲存中...",
+  "記録を保存中..."
+ ],
+ "기본 덱과 상급 AI 대전에서 추가되는 카드를 살펴보세요. 카드를 누르면 크게 볼 수 있습니다.": [
+  "Explore the cards added in the Basic Deck and Advanced AI match. Click a card to view it in detail.",
+  "探索基本套牌與高階AI對戰中新增的卡牌。點擊卡牌可查看詳細資訊。",
+  "追加されたカードを基本デッキと上級AI対戦で確認してください。カードをクリックすると詳細を確認できます。"
+ ],
+ "기본 제공": [
+  "Basic provided",
+  "基本提供",
+  "基本提供"
+ ],
+ "기존 방식": [
+  "Original Method",
+  "原有方式",
+  "元の方法"
+ ],
+ "깃털 공주 트랜스": [
+  "Fur Princess Trans",
+  "毛絨公主轉變",
+  "ふじょ しょくじん トランス"
+ ],
+ "깃털모 프로나운": [
+  "Furmo ProNown",
+  "Furmo ProNown",
+  "フルモ プロナウン"
+ ],
+ "까지 다음 결제에 동의해 주세요. 동의하지 않으면 자동 갱신되지 않아요.": [
+  "Agree to proceed to the next payment. If you do not agree, auto-renewal will not occur.",
+  "同意進行至下一筆付款。若不同意，將不會自動續約。",
+  "次の決済に同意してください。同意しない場合、自動更新されません。"
+ ],
+ "꺼내오기": [
+  "Pull out",
+  "拉出",
+  "出す"
+ ],
+ "꺼짐": [
+  "Off",
+  "關閉",
+  "オフ"
+ ],
+ "꽃갓 나로": [
+  "Flower Gat Naro",
+  "花ガットナロ",
+  "花ガットナロ"
+ ],
+ "꽃갓 아리": [
+  "Flower Gat Ari",
+  "花ガット アリ",
+  "花ガット アリ"
+ ],
+ "꽃리본 아리": [
+  "Flower Ribbon Ari",
+  "花リボン アリ",
+  "花リボン アリ"
+ ],
+ "꽃베일 아리": [
+  "Flower Veil Ari",
+  "花veil 瑪莉",
+  "花veil アリ"
+ ],
+ "꽃잎 화관 아리": [
+  "Flower Petal Hwagun Ari",
+  "花瓣華官阿里",
+  "花びら ハワグン アリ"
+ ],
+ "꽝 카드": [
+  "Oops card",
+  "爛卡",
+  "おつりカード"
+ ],
+ "나": [
+  "Me",
+  "我",
+  "私"
+ ],
+ "나 자신": [
+  "Myself",
+  "我自己",
+  "我自己"
+ ],
+ "나가기": [
+  "Exit",
+  "離開",
+  "退出"
+ ],
+ "나가면 이번 기록은 저장되지 않아요. 나갈까요?": [
+  "You will lose this record if you leave. Leave anyway?",
+  "你離開後，這次的紀錄將不會被儲存。你確定要離開嗎？",
+  "あなたが離れる場合、この記録は保存されません。離れますか？"
+ ],
+ "나는 그래머랜드의 국왕, 한스 대왕일세.": [
+  "I am King Hans, the King of Grameland.",
+  "我是格蘭德的國王，漢斯大王。",
+  "私はグラーメランドの王、ハンス大王である。"
+ ],
+ "나는 버프 형제의 동생 비 버프!": [
+  "I am Bi Buff, the younger sister of Buff Brothers!",
+  "我是Buff兄弟的妹妹Bi Buff！",
+  "私はバフ兄弟の妹、ビ・バフ！"
+ ],
+ "나는 버프 형제의 맏형 액션 버프!": [
+  "I'm the eldest action buff of the Buff Brothers!",
+  "我是Buff兄弟的長兄行動Buff！",
+  "私はバフ兄弟の長兄、アクションバフ！"
+ ],
+ "나는 아리, 형용해주는 모든 것을 담당하지!": [
+  "I'm Ari, I handle everything that describes!",
+  "我是阿里，我負責所有描述！",
+  "私はアリ、すべての説明を担当します！"
+ ],
+ "나는 자유로운 영혼이야. 어디든 가지.": [
+  "I am a free soul. Go wherever you like.",
+  "我是一顆自由的靈魂，可以去任何地方。",
+  "私は自由な魂だ。どこへでも行ける。"
+ ],
+ "나는 장소도 시간도 방법도 가리지 않지~": [
+  "I don't care about place, time, or method~",
+  "我不管地點、時間，還是方法~",
+  "私は場所、時間、方法も関係ないよ～"
+ ],
+ "나로": [
+  "With me",
+  "帶我",
+  "私で"
+ ],
+ "나로 얼굴": [
+  "Naro",
+  "納洛",
+  "ナロ"
+ ],
+ "나로! 위험할땐 나를 불러!": [
+  "Me! Call me when it's dangerous!",
+  "我！危險時呼叫我！",
+  "俺！危険なときは俺を呼べ！"
+ ],
+ "나로가 ly묘약을..?!  말도 안돼...": [
+  "Naroga ly miao yao...?!  That's impossible...",
+  "naroga ly miao yao...?!  這不可能...",
+  "ナロガ リミョウヤクを…？！  それは無理だ…"
+ ],
+ "나로는 정말 크게 될 인재라네.": [
+  "You're truly a talent that will become great.",
+  "你真是個將會大放異彩的天才。",
+  "あなたは本当に、大きな成果を残す才能だ。"
+ ],
+ "나로님! 부르셨어요? 준비되어있습니다!": [
+  "Hello, Mr. Naro! You called me, right? I'm ready!",
+  "您好，Naro先生！您叫我了嗎？我已經準備好了！",
+  "おはよう、Naro様！お呼びいただきましたか？準備はできています！"
+ ],
+ "나로님! 쉬고 계세요. 제가 대신 해드릴게요.": [
+  "Hello, Mr. Na! Take a break. I'll take care of it for you.",
+  "您好，娜先生！請稍作休息，我來幫您處理。",
+  "お元気ですか、ナ様！お休みください。代わりにやってみます。"
+ ],
+ "나로님! 아직 더 연습하셔야해요!": [
+  "Hello, Naro! You still need to practice more!",
+  "嗨，Naro！你還需要多練習！",
+  "こんにちは、Naro！まだ練習が必要です！"
+ ],
+ "나로님! 엄청 성장하셨군요!": [
+  "Hello, Naro! You've grown so much!",
+  "你好，Naro！你成長得真厲害！",
+  "おはよう、Naro！あなたはとても成長しました！"
+ ],
+ "나로님! 저도 트랜스 탈래요!": [
+  "Hello! I'll transform too!",
+  "你好！我也可以變形！",
+  "お前、変身する！"
+ ],
+ "나로님, 불러만 주세요! 트랜스!!!": [
+  "Mr. N, just call me! TRANS!!!",
+  "Mr. N，只叫我就行了！轉換！！！",
+  "マスターN、呼んでください！トランス！！！"
+ ],
+ "나로님이 하시는건 제가 대신 할 수 있어요.": [
+  "I can do what you're doing.",
+  "我可以做您正在做的事。",
+  "私はあなたがしていることをできます。"
+ ],
+ "나만 2장 드로우!": [
+  "Draw 2 cards only!",
+  "只抽2張！",
+  "only 2張を引く！"
+ ],
+ "나뭇잎 버프": [
+  "Leaf Buff",
+  "葉 Buff",
+  "葉のバフ"
+ ],
+ "나의 프로필": [
+  "My Profile",
+  "我的個人檔案",
+  "私のプロフィール"
+ ],
+ "남은 시간": [
+  "Remaining time",
+  "剩餘時間",
+  "残り時間"
+ ],
+ "남은 하트": [
+  "Remaining Hearts",
+  "剩餘的心",
+  "残りのハート"
+ ],
+ "남음": [
+  "Male voice",
+  "男聲",
+  "男声"
+ ],
+ "낭독 후 대기": [
+  "After reading aloud, wait",
+  "朗讀後等待",
+  "朗読後待機"
+ ],
+ "내 꼬리는 s로 복수형을 상대하지!": [
+  "My tail fights opponents with 's'!",
+  "我的尾巴要對抗以's'為尾的對手！",
+  "私のしっぽは's'をもつ相手に勝つ！"
+ ],
+ "내 랭크": [
+  "My Rank",
+  "我的排名",
+  "私のランク"
+ ],
+ "내 모자는 관사야.": [
+  "My hat is a guan.",
+  "我的帽子是官。",
+  "私の帽子は官だ。"
+ ],
+ "내 손패": [
+  "My hand",
+  "我的手牌",
+  "我的手牌"
+ ],
+ "내 순위": [
+  "My Rank",
+  "我的排名",
+  "我的順位"
+ ],
+ "내 시계로 's 를 사용할 수 있어!": [
+  "Use 's with your clock!",
+  "使用你的時鐘來使用 's！",
+  "あなたの時計を使って 's を使用できます！"
+ ],
+ "내 여자친구 아리는 잘 지내고 있는걸까?": [
+  "Is my girlfriend A-ri doing well?",
+  "我的女友阿莉过得好吗？",
+  "彼女、アリがちゃんと元気ですか？"
+ ],
+ "내 이름은 나로! 명사를 담당해!!": [
+  "My name is Naro! I'll handle the nouns!!",
+  "我的名字是Naro！我來負責名詞！！",
+  "私の名前はNaro！名詞を担当します！！"
+ ],
+ "내 이름은 두두! 감탄사를 담당하고 있어!": [
+  "My name is Dudo! I'm in charge of expressing admiration!",
+  "我的名字是嘟嘟！我負責表達驚嘆！",
+  "私の名前はドゥド！感嘆を担当しています！"
+ ],
+ "내 재화": [
+  "My Resources",
+  "我的資源",
+  "私のリソース"
+ ],
+ "내 친구": [
+  "My Friend",
+  "我的朋友",
+  "私の友達"
+ ],
+ "내 카드 선택하기": [
+  "Select my cards",
+  "選擇我的卡牌",
+  "自分のカードを選択する"
+ ],
+ "내 포켓볼 본 적 있어?": [
+  "Have you played pocket ball before?",
+  "你玩過口袋球嗎？",
+  "前にポケットボールをやったことがありますか？"
+ ],
+ "내 프로필 · 내 문장 보기": [
+  "My Profile · View My Sentences",
+  "我的個人資料 · 查看我的句子",
+  "私のプロフィール · 私の文を表示"
+ ],
+ "내 플랜": [
+  "My plan",
+  "我的方案",
+  "現在のプラン"
+ ],
+ "내가 옆에서 응원할게. 파이팅!": [
+  "I'll be cheering you on. Go for it!",
+  "我會在旁邊為你加油。加油！",
+  "私はあなたを応援します。がんばれ！"
+ ],
+ "내가 줄 카드와 상대에게 받을 카드를 각각 선택하세요.": [
+  "Select the card you will play and the card you will receive from your opponent.",
+  "選擇你將要出的卡牌以及你將從對手那裡獲得的卡牌。",
+  "それぞれに、あなたが出すカードと相手に受け取るカードを選択してください。"
+ ],
+ "너 자신": [
+  "Yourself",
+  "你自己",
+  "自分自身"
+ ],
+ "네 속도로 즐기면 그걸로 충분해!": [
+  "Enjoy it at your own speed!",
+  "享受你的速度！",
+  "その速度で楽しんで！"
+ ],
+ "네가 고른 감정표현이 궁금해!": [
+  "I want to know your chosen emotion expression!",
+  "我想要知道你選擇的情緒表達！",
+  "君が選んだ感情表現が気になる！"
+ ],
+ "놓으면 보관함으로 이동합니다": [
+  "Will move to storage when released",
+  "會在釋放後移至儲存處",
+  "解放すると保管場所に移動します"
+ ],
+ "누구보다 빠르게!! 신속하게!!": [
+  "Faster than anyone!! Quickly!!",
+  "比任何人都快!! 快速地!!",
+  "より速く!! 速く!!"
+ ],
+ "누르면 패널만 닫히고 음성은 계속 재생됩니다": [
+  "Pressing it will only close the panel and the audio will continue playing.",
+  "按一下僅關閉面板，音訊會繼續播放。",
+  "押すとパネルだけが閉じられ、音声は継続して再生されます。"
+ ],
+ "누적 문장 통계": [
+  "Cumulative Sentence Statistics",
+  "累計文句統計",
+  "累計文句統計"
+ ],
+ "눌러서 다시 듣기": [
+  "Tap to listen again",
+  "點擊重新聽",
+  "タップして再聞いてください"
+ ],
+ "닉네임 변경": [
+  "Change nickname",
+  "更改昵稱",
+  "ニックネームを変更する"
+ ],
+ "닉네임 변경 확인": [
+  "Confirm nickname change",
+  "確認變更暱稱",
+  "名前の変更を確認"
+ ],
+ "닉네임을 변경했어요.": [
+  "Your nickname has been changed.",
+  "你的昵稱已更動。",
+  "あなたのニックネームを変更しました。"
+ ],
+ "닌자 버프": [
+  "Ninja Buff",
+  "忍者增強",
+  "忍者バフ"
+ ],
+ "님 재접속 대기 ·": [
+  "Waiting for your reconnection ·",
+  "等待您的重新連接 ·",
+  "お待ちしております。再接続中 ·"
+ ],
+ "님의": [
+  "Your",
+  "您的",
+  "あなたの"
+ ],
+ "님의 답장:": [
+  "Your reply:",
+  "您的回信:",
+  "あなたの返信:"
+ ],
+ "님의 초대": [
+  "Your invitation",
+  "您的邀請",
+  "あなたの招待"
+ ],
+ "님이 교환을 요청했어요.": [
+  "You've been requested to exchange.",
+  "您已被請求交換。",
+  "あなたに交換のリクエストが届きました。"
+ ],
+ "님이 내": [
+  "Your",
+  "您的",
+  "您的"
+ ],
+ "님이 플레이한 문장들": [
+  "Sentences played by you",
+  "您所玩的句子",
+  "您がプレイした文"
+ ],
+ "다른 창에서 이 세션을 사용 중이에요. 이 창을 새로고침하면 복귀합니다.": [
+  "You're using this session in another window. Refreshing this window will bring you back.",
+  "您正在另一個視窗中使用此會話。刷新此視窗將會帶您返回。",
+  "このセッションは別のウィンドウで使用中です。このウィンドウをリフレッシュすると、元の場所に戻ります。"
+ ],
+ "다른 플레이어가 접속하기를 기다리고 있어요.": [
+  "Another player is waiting to connect.",
+  "另一名玩家正在等待連線。",
+  "別のプレイヤーが接続を待ちています。"
+ ],
+ "다른 플레이어를 기다리는 중": [
+  "Waiting for another player",
+  "正在等待其他玩家",
+  "他のプレイヤーを待っています"
+ ],
+ "다른 플레이어의 카드를 확인하는 중…": [
+  "Checking another player's card...",
+  "正在查看其他玩家的卡牌...",
+  "他のプレイヤーのカードを確認中..."
+ ],
+ "다시 도전!": [
+  "Try again!",
+  "再挑戰！",
+  "もう一度チャレンジ！"
+ ],
+ "다시 듣기": [
+  "Listen again",
+  "再聽",
+  "もう一度聞く"
+ ],
+ "다시 비행": [
+  "Fly Again",
+  "再次飛行",
+  "もう一度飛ぶ"
+ ],
+ "다시 시도": [
+  "Try again",
+  "再試",
+  "もう一度試す"
+ ],
+ "다시 저장": [
+  "Save again",
+  "再次儲存",
+  "再度保存"
+ ],
+ "다시 조합해 보세요": [
+  "Try again",
+  "再試一次組合",
+  "再度組み合わせてみましょう"
+ ],
+ "다시 테스트": [
+  "Test Again",
+  "再測試",
+  "もう一度テスト"
+ ],
+ "다시 하기": [
+  "Try again",
+  "再試",
+  "もう一度"
+ ],
+ "다음": [
+  "Next",
+  "下一步",
+  "次へ"
+ ],
+ "다음 게임": [
+  "Next Game",
+  "下一遊戲",
+  "次のゲーム"
+ ],
+ "다음 방 목록": [
+  "Next Room List",
+  "下一間房間清單",
+  "次の部屋一覧"
+ ],
+ "다음 보상 열기": [
+  "Next Reward Open",
+  "下一獎勵開啟",
+  "次の報酬を開く"
+ ],
+ "다음 세트": [
+  "Next Set",
+  "下一組",
+  "次セット"
+ ],
+ "다음 조합": [
+  "Next Combination",
+  "下一組合",
+  "次の組み合わせ"
+ ],
+ "다음 표정": [
+  "Next Expression",
+  "下一表情",
+  "次の表情"
+ ],
+ "다이아몬드": [
+  "Diamond",
+  "鑽石",
+  "ダイヤモンド"
+ ],
+ "단어 학습": [
+  "Vocabulary",
+  "單字學習",
+  "単語学習"
+ ],
+ "단어 학습 100점 맞기": [
+  "Score 100 in vocabulary",
+  "單字學習獲得 100 分",
+  "単語学習で100点を取る"
+ ],
+ "단어 학습 3번 하기": [
+  "Study vocabulary 3 times",
+  "學習單字 3 次",
+  "単語学習を3回行う"
+ ],
+ "단어 학습 하기": [
+  "Study vocabulary",
+  "學習單字",
+  "単語を学習"
+ ],
+ "단어마다 반복": [
+  "Repeat per word",
+  "單字每字反覆",
+  "単語毎に繰り返す"
+ ],
+ "단어장 목록": [
+  "Word List",
+  "詞單列表",
+  "語彙リスト"
+ ],
+ "닫기": [
+  "Close",
+  "關閉",
+  "閉じる"
+ ],
+ "달마법사 나로": [
+  "Naro the Dalma Mage",
+  "達瑪法師 納羅",
+  "達マ法師 ナロ"
+ ],
+ "대기 중인 방이 없어요. 새 방을 만들어 보세요.": [
+  "No rooms available. Try creating a new room.",
+  "沒有可使用的房間。試著建立一個新的房間。",
+  "部屋がありません。新しい部屋を作ってみましょう。"
+ ],
+ "대기방": [
+  "Waiting Room",
+  "等候室",
+  "待機室"
+ ],
+ "대명사": [
+  "Pronoun",
+  "代名詞",
+  "代名詞"
+ ],
+ "대왕 버프": [
+  "King Buff",
+  "王buff",
+  "王のバフ"
+ ],
+ "대전 결과에서 함께한 플레이어에게 친구 요청을 보내세요.": [
+  "Send a friend request to the players you played with in the match results.",
+  "與對戰結果中的玩家發出好友請求。",
+  "マッチ結果で共にプレーしたプレイヤーに友達申請を送ってください。"
+ ],
+ "대전 시작": [
+  "Play",
+  "開始對戰",
+  "対戦開始"
+ ],
+ "대전 시작으로 상대를 찾거나 방 목록에서 친구의 방에 입장하세요. 대전 시작 시 공용 덱에서 카드를 받습니다.": [
+  "Tap Play to find a match or join a friend in Rooms. Everyone draws from the same deck.",
+  "點選開始對戰尋找對手，或在房間列表加入好友的房間。對戰開始時由共用牌庫發牌。",
+  "対戦開始で相手を探すか、ルーム一覧から友達の部屋に参加しましょう。共通の山札からカードが配られます。"
+ ],
+ "대전 횟수": [
+  "Matches",
+  "對戰次數",
+  "対戦数"
+ ],
+ "대전 횟수와 활성화 일수는 기록 기능 적용 이후부터 집계됩니다.": [
+  "Matches and active days are counted from the start of tracking.",
+  "對戰次數與活躍天數從紀錄功能啟用後開始統計。",
+  "対戦数とプレイ日数は記録機能の導入以降の集計です。"
+ ],
+ "도우미": [
+  "Assistant",
+  "助手",
+  "助手"
+ ],
+ "돌아가기": [
+  "Go back",
+  "返回",
+  "戻る"
+ ],
+ "동사": [
+  "Verb",
+  "動詞",
+  "動詞"
+ ],
+ "동사 분류 게임": [
+  "Verb Sort",
+  "動詞分類",
+  "動詞仕分け"
+ ],
+ "동사 분류 시작": [
+  "Start verb classification",
+  "開始動詞分類",
+  "動詞の分類を開始する"
+ ],
+ "동사 분류 열기": [
+  "Open Conjugation",
+  "打開動詞分類",
+  "動詞の分類を表示"
+ ],
+ "동의 대기": [
+  "Agreement Pending",
+  "同意中",
+  "同意中"
+ ],
+ "동의 완료": [
+  "Agreement completed",
+  "同意完成",
+  "同意完了"
+ ],
+ "동작 줄이기 판정:": [
+  "Action Reduction Judgment:",
+  "動作減少判定：",
+  "動作減らし判定："
+ ],
+ "두두 아저씨! 보고 싶었어요!": [
+  "Oh Mr. Ddu! I wanted to see you!",
+  "喔，杜杜先生！我想見你！",
+  "おお、ドゥドさん！見たいと思っていました！"
+ ],
+ "두두 얼굴": [
+  "Dudu",
+  "嘟嘟",
+  "ドゥドゥ"
+ ],
+ "두두? 그게 이름이야? 우리를 도와준다면, 목숨은 살려주지.": [
+  "Dudu? That's your name? If you help us, I'll save your life.",
+  "兩兩？那是你的名字嗎？如果你幫我們，我就救你一命。",
+  "ドゥドゥ？その名前だ？もし私たちを助けたら、命を救う。"
+ ],
+ "두두군 앞으로도 성실히 일해주게나.": [
+  "Let's work hard even ahead.",
+  "讓我們繼續努力工作。",
+  "二人前をしっかり働いてくれなさい。"
+ ],
+ "두두군, 항상 강조하지만, 고맙다네.": [
+  "Dudu, I always emphasize this, thank you.",
+  "兩兩君，總是強調，謝謝呢。",
+  "ふふ、いつもこう言っているけど、ありがとう。"
+ ],
+ "두두님! 저 이제 혼자서도 잘하죠?": [
+  "DuDu! I can do well all by myself, right?",
+  "DuDu! 我現在也可以單獨做好了，對吧？",
+  "DuDu! 俺はもう一人でよくできるよ！"
+ ],
+ "두두와 프로나운, 나로를 부탁하네.": [
+  "I'm asking Du-Du and Pro-Naun, Naro.",
+  "我請求杜杜和普納恩、納羅。",
+  "ふふと、プロナウン、ナロを頼む。"
+ ],
+ "뒤로": [
+  "Back",
+  "上一步",
+  "戻る"
+ ],
+ "득점": [
+  "Score",
+  "得分",
+  "得点"
+ ],
+ "득점 문장만 준비하면": [
+  "Just prepare the scoring sentence",
+  "只準備得分句子",
+  "スコアを出す文だけ準備すれば"
+ ],
+ "득점을 축하하는 고양이와 호랑이": [
+  "Congratulating cat and tiger",
+  "恭喜的貓與老虎",
+  "おめでとうを贈るねことタIGU"
+ ],
+ "디버그 GO": [
+  "Debug GO",
+  "調査 GO",
+  "デバッグ GO"
+ ],
+ "뜻을 보고 영어 고르기": [
+  "See meaning and choose English",
+  "看意思並選擇英文",
+  "意味を確認して英語を選ぼう"
+ ],
+ "랜덤박스": [
+  "Random Box",
+  "隨機盒",
+  "ランダムボックス"
+ ],
+ "랭킹": [
+  "Rankings",
+  "排行榜",
+  "ランキング"
+ ],
+ "랭킹 포인트": [
+  "Ranking Points",
+  "排名點數",
+  "ランキングポイント"
+ ],
+ "랭킹에서 지금 내 위치를 확인해 볼까?": [
+  "Check my current rank?",
+  "現在のランキングを確認したいですか？",
+  "ランキングで今の自分の位置を確認したいですか？"
+ ],
+ "레이팅 감소 50%": [
+  "Rating decreased by 50%",
+  "評価減少50%",
+  "ランクが50%低下しました"
+ ],
+ "로 로그인": [
+  "Log in",
+  "上一步",
+  "ログイン"
+ ],
+ "로고스 AI": [
+  "Logos AI",
+  "logoS AI",
+  "ロゴスAI"
+ ],
+ "로그 · 카드 뷰어 · 문장 음성 검사 · 프로필 편집": [
+  "Log · Card Viewer · Sentence Voice Check · Profile Editing",
+  "紀錄 · 卡片檢視 · 句子語音檢查 · 設定檔案",
+  "紀錄 · カードビュー · 句子音声検査 · プロフィール編集"
+ ],
+ "로그아웃": [
+  "Sign out",
+  "登出",
+  "ログアウト"
+ ],
+ "로그인": [
+  "Sign in",
+  "登入",
+  "ログイン"
+ ],
+ "로그인 방식": [
+  "Sign-in options",
+  "登入方式",
+  "ログイン方法"
+ ],
+ "로그인 서버에 다시 연결하는 중이에요.": [
+  "Reconnecting…",
+  "重新連線中…",
+  "再接続中…"
+ ],
+ "로그인 서버에 연결하지 못했어요.": [
+  "Failed to connect to login server.",
+  "無法連接到登入伺服器。",
+  "ログインサーバーに接続できませんでした。"
+ ],
+ "로그인 확인 중…": [
+  "Signing in…",
+  "登入中…",
+  "ログイン中…"
+ ],
+ "로그인이 취소됐어요.": [
+  "Login was cancelled.",
+  "登錄已取消。",
+  "ログインがキャンセルされました。"
+ ],
+ "로그인한 계정에서 탈퇴할 수 있어요.": [
+  "Sign in to delete your account.",
+  "請先登入才能刪除帳號。",
+  "アカウント削除にはログインが必要です。"
+ ],
+ "로커 나로": [
+  "Locker Naro",
+  "locker naro",
+  "ロッカー ナロ"
+ ],
+ "리그 랭킹": [
+  "League Ranking",
+  "聯賽排名",
+  "リーグランク"
+ ],
+ "리그 포인트": [
+  "League Points",
+  "聯賽點數",
+  "リーグポイント"
+ ],
+ "마술사 프로나운": [
+  "Magician Proawn",
+  "魔術師普羅恩",
+  "魔術師プロアウン"
+ ],
+ "마음에 드는 홈 배경으로 기분 전환해 봐!": [
+  "Try switching your mood with a favorite home background!",
+  "試試看用你喜歡的家裡背景來轉換心情！",
+  "気持ちを変えるために、好きなホーム背景を試してみよう！"
+ ],
+ "마차를 준비해! 가장 빠르게 데려다주지!!": [
+  "Get ready for the cart! Bring them the fastest!!",
+  "準備好了！馬車來接！最快的帶回去！！",
+  "馬車を準備して！一番早く持ってきなさい！！"
+ ],
+ "맞힌 게이트": [
+  "Correct Gate",
+  "正確のゲート",
+  "正しいゲート"
+ ],
+ "매우": [
+  "Very",
+  "非常",
+  "非常に"
+ ],
+ "매일 자정 갱신": [
+  "Resets at midnight KST",
+  "韓國時間午夜重設",
+  "韓国時間の午前0時に更新"
+ ],
+ "매칭 성사!": [
+  "Match made!",
+  "配對成功！",
+  "マッチ成立！"
+ ],
+ "매칭 취소": [
+  "Cancel match",
+  "取消匹配",
+  "マッチをキャンセルする"
+ ],
+ "멋진 한 문장, 우리 함께 만들어 보자!": [
+  "A great one-line sentence, let's create it together!",
+  "一個很棒的句子，讓我們一起來創造吧！",
+  "素晴らしい一文、一緒に作ってみましょう！"
+ ],
+ "메인 메뉴": [
+  "Main Menu",
+  "主選單",
+  "メインメニュー"
+ ],
+ "메인 캐릭터": [
+  "Main Character",
+  "主要角色",
+  "メインキャラクター"
+ ],
+ "메일 앱에서 문의 작성": [
+  "Compose inquiry in mail app",
+  "在郵件應用中提出查詢",
+  "メールアプリで問い合わせを記入"
+ ],
+ "명 + AI": [
+  "Name + AI",
+  "名 + AI",
+  "名 + AI"
+ ],
+ "명 동의 · 전체": [
+  "Myung Dong's · All",
+  "myung dong 的 · 全部",
+  "明東の · 全体"
+ ],
+ "명 온라인": [
+  "online",
+  "人在線",
+  "人オンライン"
+ ],
+ "명 플레이 중": [
+  "playing",
+  "人遊玩中",
+  "人プレイ中"
+ ],
+ "명령문": [
+  "Command",
+  "指令",
+  "命令"
+ ],
+ "명사": [
+  "Noun",
+  "名詞",
+  "名詞"
+ ],
+ "명사구로 변장시켜드릴게요! 트랜스!!": [
+  "I'll transform you into a noun phrase! TRANS!!",
+  "我會將你轉化為名詞短語！TRANS!!",
+  "私はあなたを名詞短語に変換します！TRANS!!"
+ ],
+ "모두 되돌리기": [
+  "Reset All",
+  "全部回復",
+  "すべてをリセット"
+ ],
+ "모든 카드 배분이 끝났어요": [
+  "All cards have been distributed",
+  "所有卡牌已分配完成",
+  "すべてのカードの配布が終了しました"
+ ],
+ "목록": [
+  "List",
+  "清單",
+  "リスト"
+ ],
+ "무료": [
+  "Free",
+  "免費",
+  "無料"
+ ],
+ "무료 1회": [
+  "Free 1 time",
+  "免費 1次",
+  "無料 1回"
+ ],
+ "무료 영상": [
+  "Free videos",
+  "免費影片",
+  "無料動画"
+ ],
+ "무료 이용 중": [
+  "Free usage",
+  "免費使用中",
+  "無料利用中"
+ ],
+ "무료 체험 중 ·": [
+  "Free trial ·",
+  "免費體驗中 ·",
+  "無料体験中 ·"
+ ],
+ "무료 플랜": [
+  "Free",
+  "免費方案",
+  "無料プラン"
+ ],
+ "무료로 변경": [
+  "Change for free",
+  "免費變更",
+  "無料に変更"
+ ],
+ "무승부": [
+  "Draw",
+  "平局",
+  "引き分け"
+ ],
+ "무언가": [
+  "Something",
+  "某事",
+  "何か"
+ ],
+ "무제한": [
+  "Unlimited",
+  "無限次",
+  "無制限"
+ ],
+ "문법": [
+  "Grammar",
+  "文法",
+  "文法"
+ ],
+ "문법 노트": [
+  "Grammar Notes",
+  "文法筆記",
+  "文法ノート"
+ ],
+ "문법 노트 ·": [
+  "Grammar Notes ·",
+  "文法筆記 ·",
+  "文法ノート ·"
+ ],
+ "문법 카드": [
+  "Grammar Cards",
+  "文法卡",
+  "文法カード"
+ ],
+ "문법 카드 공급대": [
+  "Grammar Card Supply",
+  "文法卡供應",
+  "文法カード供給"
+ ],
+ "문의": [
+  "Support",
+  "聯絡客服",
+  "お問い合わせ"
+ ],
+ "문의 내용": [
+  "Inquiry content",
+  "詢問內容",
+  "問い合わせ内容"
+ ],
+ "문의 유형": [
+  "Inquiry Type",
+  "詢問類型",
+  "問い合わせ種別"
+ ],
+ "문장 3번 완성하기": [
+  "Build 3 sentences",
+  "完成 3 個句子",
+  "文を3回完成させる"
+ ],
+ "문장 구조가 맞지 않습니다.": [
+  "The sentence structure is incorrect.",
+  "句子結構不正確。",
+  "文の構造が不適切です。"
+ ],
+ "문장 음성 준비…": [
+  "Sentence voice preparation…",
+  "句子語音準備…",
+  "文の音声準備…"
+ ],
+ "문장 읽는 중": [
+  "Reading sentence",
+  "閱讀句子",
+  "文を読み中"
+ ],
+ "문장 점수": [
+  "Sentence score",
+  "句子分數",
+  "文のスコア"
+ ],
+ "문장 제출": [
+  "Submit",
+  "提交句子",
+  "文を提出"
+ ],
+ "문장 조합 영역": [
+  "Sentence Combination Area",
+  "句子組合區域",
+  "文の組み合わせエリア"
+ ],
+ "문장 확인": [
+  "Sentence check",
+  "句子確認",
+  "文の確認"
+ ],
+ "문장으로 인정되는 카드가 없습니다.": [
+  "No card is recognized as a sentence.",
+  "沒有任何卡被認定為句子。",
+  "文として認められるカードは存在しません。"
+ ],
+ "문장을 만들어요": [
+  "Build a sentence",
+  "組成句子",
+  "文を作ろう"
+ ],
+ "문장이 너무 깁니다.": [
+  "The sentence is too long.",
+  "句子太長了。",
+  "文がとても長いです。"
+ ],
+ "문항": [
+  "Question",
+  "問題",
+  "問題"
+ ],
+ "물리 연습": [
+  "Physics Practice",
+  "物理練習",
+  "物理練習"
+ ],
+ "물리 연습 · 기록 미저장": [
+  "Physics Practice · Record Not Saved",
+  "物理練習 · 記録未保存",
+  "物理練習 · レコード未保存"
+ ],
+ "물리 연습 시작": [
+  "Physics practice start",
+  "物理練習開始",
+  "物理練習開始"
+ ],
+ "미니게임": [
+  "Arcade",
+  "小遊戲",
+  "ミニゲーム"
+ ],
+ "미니게임 목록으로": [
+  "Go to Mini Game List",
+  "前往迷你遊戲清單",
+  "ミニゲーム一覧へ"
+ ],
+ "미니게임 완료하기": [
+  "Finish a mini-game",
+  "完成小遊戲",
+  "ミニゲームをクリア"
+ ],
+ "미니게임 플레이하기": [
+  "Play a mini-game",
+  "遊玩小遊戲",
+  "ミニゲームをプレイ"
+ ],
+ "미니게임으로": [
+  "Mini game",
+  "迷你遊戲",
+  "ミニゲームで"
+ ],
+ "미리보기": [
+  "Preview",
+  "預覽",
+  "プレビュー"
+ ],
+ "미션": [
+  "Quests",
+  "任務",
+  "ミッション"
+ ],
+ "미완료 구매 복구": [
+  "Purchase not completed recovery",
+  "購買未完成恢復",
+  "購入が完了していません復元"
+ ],
+ "바로 구독": [
+  "Subscribe now",
+  "立即訂閱",
+  "今すぐ登録"
+ ],
+ "바로 테스트": [
+  "Test Now",
+  "立即測試",
+  "すぐテスト"
+ ],
+ "박스": [
+  "Boxes",
+  "寶箱",
+  "ボックス"
+ ],
+ "받기": [
+  "Claim",
+  "領取",
+  "受け取る"
+ ],
+ "받은 요청": [
+  "Received Requests",
+  "收到的請求",
+  "受け取ったリクエスト"
+ ],
+ "받은 우편이 없어요.": [
+  "Your inbox is empty.",
+  "目前沒有郵件。",
+  "メールはありません。"
+ ],
+ "받을 보상": [
+  "Reward to receive",
+  "獎勵將獲取",
+  "受け取る報酬"
+ ],
+ "받을 카드": [
+  "Cards to receive",
+  "接收的卡牌",
+  "受け取るカード"
+ ],
+ "발음 듣기": [
+  "Listen to pronunciation",
+  "聽發音",
+  "発音を聞いてください"
+ ],
+ "방 나가기": [
+  "Leave room",
+  "離開房間",
+  "部屋を離す"
+ ],
+ "방 목록": [
+  "Rooms",
+  "房間列表",
+  "ルーム一覧"
+ ],
+ "방 목록 새로고침": [
+  "Refresh map list",
+  "刷新地圖清單",
+  "地図リストを再読み込み"
+ ],
+ "방 목록에서 함께 놀 친구를 찾아보자!": [
+  "Find friends to play together from the room list!",
+  "從房間清單中尋找一起玩耍的好友！",
+  "部屋リストから一緒に遊ぶ友達を探そう！"
+ ],
+ "방 이름": [
+  "Room name",
+  "房名",
+  "部屋名"
+ ],
+ "방 이름 편집": [
+  "Edit Room Name",
+  "編輯房間名稱",
+  "部屋名を編集"
+ ],
+ "방문객": [
+  "Visitor",
+  "訪客",
+  "訪問者"
+ ],
+ "방이 없습니다.": [
+  "No rooms.",
+  "沒有房間。",
+  "部屋がありません。"
+ ],
+ "방장": [
+  "Host",
+  "房主",
+  "房長"
+ ],
+ "배!": [
+  "Go!",
+  "去吧！",
+  "バァ！"
+ ],
+ "배분 완료": [
+  "Distribution completed",
+  "分配完成",
+  "配分完了"
+ ],
+ "배분 중": [
+  "Allocating",
+  "分配中",
+  "配分中"
+ ],
+ "백성들이 화목해 보여서 아주 좋네.": [
+  "The people look harmonious, which is very good.",
+  "百姓們看起來很和諧，真是很好。",
+  "民が調和している様子を見てとても良いと感じた。"
+ ],
+ "버전": [
+  "Version",
+  "版本",
+  "バージョン"
+ ],
+ "버프 얼굴": [
+  "Buff",
+  "巴夫",
+  "バフ"
+ ],
+ "버프 형제, 그대들은 정말 없으면 안되는 존재들이라네.": [
+  "Buff brothers, you are truly indispensable beings.",
+  "_buff兄弟，你們是真正不可或缺的存在呢。",
+  "バフの兄弟、あなたたちは本当に欠けてはならない存在だ。"
+ ],
+ "버프~ 이제 착하게 지내야해!": [
+  "Buff~ Now I must behave nicely!",
+  "_buff~ 現在我必須好好 behaving!",
+  "バフ～ 今度はちゃんと良く振る舞わなければならない！"
+ ],
+ "번 빈자리 추가": [
+  "Add blank space",
+  "新增空白格位",
+  "空白スペースを追加"
+ ],
+ "번 위치 미리보기": [
+  "Preview position",
+  "預覽位置",
+  "位置を事前に確認"
+ ],
+ "번 이어 쓰는": [
+  "Continue in sequence",
+  "連續編輯",
+  "連続して編集する"
+ ],
+ "번 이전 문장의": [
+  "Back",
+  "上一步",
+  "戻る"
+ ],
+ "번 장착": [
+  "Slot Equip",
+  "-slot 裝備",
+  "番号装備"
+ ],
+ "번째 문장": [
+  "First sentence",
+  "第一句",
+  "第一文"
+ ],
+ "번째 보상": [
+  "{index}th reward",
+  "第{index}項獎勵",
+  "第{index}回報"
+ ],
+ "번째 보상:": [
+  "{index}th Reward:",
+  "第{index}項獎勵:",
+  "{index}番報酬:"
+ ],
+ "변경 비용": [
+  "Change cost",
+  "變更費用",
+  "変更コスト"
+ ],
+ "변경 중…": [
+  "Updating...",
+  "更新中...",
+  "更新中..."
+ ],
+ "변경하지 못했어요.": [
+  "Could not be changed.",
+  "無法變更。",
+  "変更できませんでした。"
+ ],
+ "변신할때 기분은 정말 짜릿하지!": [
+  "It's so exciting when transforming!",
+  "真的變身的時候超刺激！",
+  "変身するときは本当にワクワクする！"
+ ],
+ "별가루": [
+  "Star Dust",
+  "星塵",
+  "星の粉"
+ ],
+ "별가루 교환 카테고리": [
+  "Star Dust Exchange Category",
+  "星塵交換分類",
+  "星塵交換カテゴリ"
+ ],
+ "별가루(": [
+  "Star Dust (",
+  "星星塵（",
+  "星塵（"
+ ],
+ "별가루로 마음에 드는 치장을 골라 봐!": [
+  "Choose spices you like!",
+  "選你喜歡的香料吧！",
+  "お好みのスパイスを選んでみよう！"
+ ],
+ "별마법사 나로": [
+  "Star Magician Naro",
+  "星魔術師 納羅",
+  "星魔術師 ナロ"
+ ],
+ "보관 중인 카드가 없어요.": [
+  "No cards saved.",
+  "沒有儲存的卡。",
+  "保存されているカードはございません。"
+ ],
+ "보관 카드 선택": [
+  "Select Storage Cards",
+  "選擇儲存卡",
+  "保管カードを選択"
+ ],
+ "보관함": [
+  "Storage",
+  "收納箱",
+  "保管庫"
+ ],
+ "보관함 열기": [
+  "Open Storage",
+  "打開儲物櫃",
+  "storageを開く"
+ ],
+ "보관함에 추가됐어요": [
+  "Added to Storage",
+  "已加入儲存空間",
+  "追加されました"
+ ],
+ "보관함에 카드 넣기": [
+  "Store a card",
+  "收納一張牌",
+  "カードを保管する"
+ ],
+ "보드판": [
+  "Board",
+  "棋盤",
+  "盤"
+ ],
+ "보드판 변경하기": [
+  "Change the board",
+  "更換牌桌",
+  "ボードを変更"
+ ],
+ "보상 묶음": [
+  "Reward Bundle",
+  "獎勵組合",
+  "報酬ブンデル"
+ ],
+ "보상 받기": [
+  "Receive Reward",
+  "取得報酬",
+  "報酬を受け取る"
+ ],
+ "보상 받음": [
+  "Received reward",
+  "獲得獎勵",
+  "報酬を受け取った"
+ ],
+ "보석 왕관 아리": [
+  "Jewel Crown Ari",
+  "寶石王冠阿里",
+  "宝玉冠 アリ"
+ ],
+ "보석 후드 버프": [
+  "Jewel Hood Buff",
+  "寶石帽增益",
+  "宝玉帽バフ"
+ ],
+ "보유": [
+  "Owned",
+  "持有",
+  "所持"
+ ],
+ "보유 다이아": [
+  "Owned Diamonds",
+  "持有的鑽石",
+  "所持ダイヤ"
+ ],
+ "보유 별가루": [
+  "Owned Star Seeds",
+  "擁有星種",
+  "所有星種"
+ ],
+ "보유 중": [
+  "Owned",
+  "持有中",
+  "所有中"
+ ],
+ "보유 치장": [
+  "Owned decorations",
+  "擁有的裝飾",
+  "所持の装飾"
+ ],
+ "보유 치장품": [
+  "Cosmetics",
+  "裝飾品",
+  "所持アイテム"
+ ],
+ "보유 카드": [
+  "Owned Cards",
+  "擁有之卡",
+  "所持カード"
+ ],
+ "보유 코인": [
+  "Owned Coins",
+  "持有硬幣",
+  "所持コイン"
+ ],
+ "보유 티켓": [
+  "Owned Tickets",
+  "持有的門票",
+  "所持チケット"
+ ],
+ "보유 프로필": [
+  "Owned Profile",
+  "擁有的個人資料",
+  "所有者プロフィール"
+ ],
+ "보이는 카드가 없어요": [
+  "No cards visible",
+  "沒有看到的卡",
+  "カードが見えません"
+ ],
+ "보호": [
+  "Protect",
+  "保護",
+  "保護"
+ ],
+ "보호막!": [
+  "Shield!",
+  "防護壁！",
+  "守護の壁！"
+ ],
+ "보호중": [
+  "Protected",
+  "保護中",
+  "保護中"
+ ],
+ "복구할 미완료 구매가 없어요.": [
+  "No incomplete purchases to restore.",
+  "沒有未完成的購買可以恢復。",
+  "復元する未完了の購入はありません。"
+ ],
+ "복사": [
+  "Copy",
+  "複製",
+  "コピー"
+ ],
+ "복사됨": [
+  "Copied",
+  "已複製",
+  "コピー済み"
+ ],
+ "부사": [
+  "Adverb",
+  "副詞",
+  "副詞"
+ ],
+ "부정관사": [
+  "Indefinite article",
+  "不定冠詞",
+  "不定冠詞"
+ ],
+ "부터 복원·수집한 누적 통계": [
+  "from restored·collected cumulative statistics",
+  "從恢復·收集的累計統計",
+  "から復元・収集した累計統計"
+ ],
+ "분류": [
+  "Classification",
+  "分類",
+  "分類"
+ ],
+ "분홍 공주 트랜스": [
+  "Pink Princess Trans",
+  "粉紅公主轉",
+  "ピンク・プリンセス・トランス"
+ ],
+ "불가산": [
+  "Uncountable",
+  "不可數",
+  "不可算"
+ ],
+ "불규칙 동사 플라이트": [
+  "Irregular verb flight",
+  "不規則動詞飛行",
+  "規則性のない動詞の飛行"
+ ],
+ "불규칙 동사 플라이트 게임": [
+  "Irregular Verb Flight",
+  "不規則動詞飛行",
+  "不規則動詞フライト"
+ ],
+ "불규칙 동사 플라이트 게임 시작": [
+  "Irregular Verbs Flight Game Start",
+  "不規則動詞飛行遊戲開始",
+  "不規則動詞飛行ゲーム開始"
+ ],
+ "불규칙 동사 플라이트 열기": [
+  "Open Irregular Verbs Flight",
+  "開啟不規則動詞飛行",
+  "不規則動詞飛行を開く"
+ ],
+ "불러오는 중…": [
+  "Loading...",
+  "載入中...",
+  "読み込み中..."
+ ],
+ "붉은 깃털 기사 나로": [
+  "Red Feather Knight Naro",
+  "紅色羽毛騎士納羅",
+  "赤い羽の騎士ナロ"
+ ],
+ "브라우저에서 로그인 팝업을 허용해 주세요.": [
+  "Please allow login popup in browser.",
+  "請允許瀏覽器中的登入彈窗。",
+  "ブラウザでログインポップアップを許可してください。"
+ ],
+ "블랙 마왕.. 두고만 볼 순 없겠어.": [
+  "Black Ma-Wang.. I can't just leave it be.",
+  "黑魔王.. 我不能只是放著不管。",
+  "黒魔王.. ただ見過ごせない。"
+ ],
+ "비 버프, 내 뒤로 와.": [
+  "Buffs, move behind me.",
+  "往前走，站在我後方。",
+  "バフ、私の方に移動してください。"
+ ],
+ "비 버프야! 잘 행동해야지.": [
+  "Buffs! Act properly!",
+  "buffs! 行動してね。",
+  "バフ！ちゃんと行動してね！"
+ ],
+ "비가 자꾸 드물게 내리네~ 종종 내려야 시원한데!": [
+  "It's raining sporadically ~ I have to have it pour occasionally to feel cool!",
+  "它下雨的頻率很奇怪～有時必須下雨才會覺得涼快！",
+  "雨は頻繁に降り、たまに降らなければ涼しくない！"
+ ],
+ "비밀번호": [
+  "Password",
+  "密碼",
+  "パスワード"
+ ],
+ "비버프는 항상 상태를 잘 봐야해.": [
+  "Beverph always needs to keep an eye on his status.",
+  "貝弗普總是需要仔細觀察自己的狀態。",
+  "ビーバーは常に状態をよく見なければならない。"
+ ],
+ "비우기": [
+  "Clear",
+  "清除",
+  "消去"
+ ],
+ "비행 랭킹": [
+  "Flight Ranking",
+  "飛行排名",
+  "飛行ランキング"
+ ],
+ "비행 종료": [
+  "Flight ended",
+  "飛行終了",
+  "飛行終了"
+ ],
+ "비행 트랜스": [
+  "Flight Trans",
+  "飛行轉換",
+  "飛行変換"
+ ],
+ "비행기 조종.": [
+  "Plane Flying",
+  "飛機操作",
+  "飛行機操縦"
+ ],
+ "비행모 버프": [
+  "Flight Mode Buff",
+  "飛行モーブ",
+  "飛行モードバフ"
+ ],
+ "비행사 버프": [
+  "Flight Officer Buff",
+  "飛行官增益",
+  "飛行官バフ"
+ ],
+ "빈도부사": [
+  "Frequency adverb",
+  "頻率副詞",
+  "頻度副詞"
+ ],
+ "빈자리 초대": [
+  "Invite to empty seat",
+  "邀請空位",
+  "空席に招待する"
+ ],
+ "빠른 시작으로 가볍게 몸풀기 어때?": [
+  "Why not try a quick start to loosen up?",
+  "為什麼不試試快速開始來放鬆一下呢？",
+  "簡単なスタートで体をほぐしてみない？"
+ ],
+ "빨간 리본 아리": [
+  "Red Ribbon Ari",
+  "紅色絲帶阿里",
+  "赤いリボン アリ"
+ ],
+ "빨간 모자 아리": [
+  "Red hat Ari",
+  "紅色帽子阿里",
+  "赤い帽子 アリ"
+ ],
+ "빨간 스카프 버프": [
+  "Red scarf buff",
+  "紅色圍巾增益",
+  "赤いスカーフバフ"
+ ],
+ "뺏을 카드가 없어요.": [
+  "No card to steal.",
+  "沒有可以盜取的卡牌。",
+  "持ってないカードがあります。"
+ ],
+ "뼈다구는 넣어둬! 나는 국밥이 좋아!": [
+  "Put in the rope! I like ramen!",
+  "把繩子放進去！我喜歡麵！",
+  "ロープをいれて！私はラーメンが好き！"
+ ],
+ "사랑스럽고 작고 소중한 토끼야. 이리 와~": [
+  "Cute and precious little bunny. Come here~",
+  "可愛で小さくて大切なうさぎだよ。こっちに来て~",
+  "かわいいでちいさいでたいかいなうさぎだよ。こっちに来て~"
+ ],
+ "사용하기": [
+  "Use",
+  "使用",
+  "使用する"
+ ],
+ "삭제 내용을 확인했습니다.": [
+  "I understand what will be deleted.",
+  "我已確認將刪除的內容。",
+  "削除される内容を確認しました。"
+ ],
+ "삭제 처리 중…": [
+  "Deleting...",
+  "刪除中…",
+  "削除中…"
+ ],
+ "상대": [
+  "Opponent",
+  "對手",
+  "相手"
+ ],
+ "상대 카드 1장 뺏기": [
+  "Take a card",
+  "拿走對手一張牌",
+  "相手から1枚取る"
+ ],
+ "상대 카드 선택하기": [
+  "Select opponent's card",
+  "選擇對手的卡",
+  "対手のカードを選択する"
+ ],
+ "상대 카드를 확인하는 중…": [
+  "Checking opponent's card...",
+  "確認對手的卡牌中...",
+  "相手のカードを確認中..."
+ ],
+ "상대를 찾고 있어요": [
+  "Looking for opponent",
+  "正在尋找對手",
+  "相手を探しています"
+ ],
+ "상대에게 카드 교환 요청": [
+  "Offer a swap",
+  "提出換牌",
+  "交換を申し込む"
+ ],
+ "상자": [
+  "Boxes",
+  "寶箱",
+  "ボックス"
+ ],
+ "상자 결과": [
+  "Box Result",
+  "盒結果",
+  "ボックス結果"
+ ],
+ "상자 확률": [
+  "Box Probability",
+  "盒概率",
+  "ボックス確率"
+ ],
+ "상자가 흔들린 뒤 열립니다": [
+  "Shakes and opens after shaking",
+  "搖晃後會打開",
+  "振動して開きます"
+ ],
+ "상점": [
+  "Shop",
+  "商店",
+  "ショップ"
+ ],
+ "상점 상품": [
+  "Shop Items",
+  "商店商品",
+  "商店商品"
+ ],
+ "상점에서 구매하기": [
+  "Buy an item",
+  "在商店購買",
+  "ショップで購入"
+ ],
+ "상품 다시 조회": [
+  "Refresh product",
+  "刷新商品",
+  "商品を再検索"
+ ],
+ "새 닉네임": [
+  "New nickname",
+  "新昵稱",
+  "新しいニックネーム"
+ ],
+ "새 치장 획득": [
+  "New Chi Jiang Obtained",
+  "新奇裝取得",
+  "新しい奇装を獲得しました"
+ ],
+ "새로고침": [
+  "Refresh",
+  "刷新",
+  "更新"
+ ],
+ "새로운 친구 요청이 없어요.": [
+  "No new friend requests.",
+  "沒有新的好友請求。",
+  "新しい友達のリクエストはありません。"
+ ],
+ "새로운 캐릭터와 인사해 볼까?": [
+  "Want to say hello to a new character?",
+  "想和一個新角色打招呼嗎？",
+  "新しいキャラクターに会いようか？"
+ ],
+ "서로 다른 단어장 2개 학습하기": [
+  "Study 2 different word lists",
+  "學習 2 個不同的單字表",
+  "異なる単語帳を2冊学習"
+ ],
+ "서로 다른 문장 구조로 점수 3번 내기": [
+  "Score with 3 sentence patterns",
+  "用 3 種不同句型得分",
+  "異なる3種類の文型で得点"
+ ],
+ "서버 연결 대기 · 첫 접속은 약 1분 걸릴 수 있어요": [
+  "Server connection waiting · First login may take up to 1 minute.",
+  "伺服器連接中 · 首次登入可能需要約1分鐘。",
+  "サーバー接続中 · 初回ログインは約1分かかります。"
+ ],
+ "서버 연결 중": [
+  "Connecting to server",
+  "連接中",
+  "サーバーに接続中"
+ ],
+ "서버 연결됨": [
+  "Server connected",
+  "伺服器已連接",
+  "サーバーに接続されました"
+ ],
+ "서버 연결을 확인해 주세요.": [
+  "Please check the server connection.",
+  "請確認伺服器連接。",
+  "サーバーの接続を確認してください。"
+ ],
+ "서버 확정 값": [
+  "Server confirmed value",
+  "伺服器確認值",
+  "サーバー確認値"
+ ],
+ "서버에 다시 연결하는 중이에요.": [
+  "Connecting to server...",
+  "正在連接伺服器...",
+  "サーバーに再接続中です。"
+ ],
+ "서버에 다시 연결해 주세요.": [
+  "Please reconnect to the server.",
+  "請重新連接伺服器。",
+  "サーバーに再接続してください。"
+ ],
+ "서버에 연결 중": [
+  "Connecting…",
+  "連線中…",
+  "接続中…"
+ ],
+ "서버에 연결된 후 다시 시도해 주세요.": [
+  "Please try again after connecting to the server.",
+  "請在連接到伺服器後再試一次。",
+  "サーバーに接続した後、再度お試しください。"
+ ],
+ "서비스 소개": [
+  "About",
+  "關於遊戲",
+  "ゲーム紹介"
+ ],
+ "서비스 안내": [
+  "Information",
+  "服務資訊",
+  "サービス情報"
+ ],
+ "서커스 나로": [
+  "Circus Naro",
+  "馬戲團納羅",
+  "サイクル・ナロ"
+ ],
+ "선물": [
+  "Gift",
+  "禮物",
+  "贈り物"
+ ],
+ "선생님": [
+  "Teacher",
+  "老師",
+  "先生"
+ ],
+ "선원 두두": [
+  "Starter Dduu",
+  "起始兩兩",
+  "起始兩兩"
+ ],
+ "선택": [
+  "Select",
+  "選擇",
+  "選ぶ"
+ ],
+ "선택 가능한 카드 없음": [
+  "No selectable cards",
+  "沒有可選擇的卡",
+  "選択可能なカードがありません"
+ ],
+ "선택된 카드로 교환할까요? ·": [
+  "Exchange using selected card? ·",
+  "是否使用所選卡進行交換？ ·",
+  "交換を使用したカードで交換しますか？ ·"
+ ],
+ "설정": [
+  "Settings",
+  "設定",
+  "設定"
+ ],
+ "설정 열기": [
+  "Open settings",
+  "開啟設定",
+  "設定を開く"
+ ],
+ "셀 수 없는 명사": [
+  "Uncountable noun",
+  "不可數名詞",
+  "不可算名詞"
+ ],
+ "셀 수 있는 명사": [
+  "Countable noun",
+  "可數名詞",
+  "可算名詞"
+ ],
+ "소유격": [
+  "Possessive",
+  "所有格",
+  "所有格"
+ ],
+ "손패": [
+  "Hand",
+  "手牌",
+  "手牌"
+ ],
+ "손패 모아 보기": [
+  "View Hand Cards",
+  "查看手牌",
+  "手牌を確認する"
+ ],
+ "손패 펼쳐 보기": [
+  "View hand cards",
+  "查看手牌",
+  "手牌を表示する"
+ ],
+ "손패를 누르거나 드래그해 필드에 올리세요. 필드 카드를 다시 누르면 손으로 돌아옵니다. 품사 순서로 문법을 판정하며 의미 전체를 검사하는 기능은 아닙니다.": [
+  "Tap or drag cards onto the field. Tap again to return a card. The game checks word order by part of speech, not the meaning of the sentence.",
+  "點選或拖曳手牌到場上，再點一次即可收回。遊戲依詞性順序判定文法，不判斷整句語意。",
+  "手札をタップかドラッグで場に出し、もう一度タップすると戻せます。文法は品詞の順序で判定し、文全体の意味は判定しません。"
+ ],
+ "손패와 필드 카드": [
+  "Hand and Field Cards",
+  "手牌與場地卡",
+  "手牌とフィールドカード"
+ ],
+ "수락": [
+  "Accept",
+  "接受",
+  "承認する"
+ ],
+ "수령 완료": [
+  "Delivery complete",
+  "領取完成",
+  "配達完了"
+ ],
+ "순위 없음": [
+  "No rank",
+  "無rank",
+  "ランクなし"
+ ],
+ "숨김": [
+  "Hide",
+  "隱藏",
+  "隠す"
+ ],
+ "숲의 나로": [
+  "Narow of the Forest",
+  "森林的納羅",
+  "森のナロ"
+ ],
+ "슈퍼계정": [
+  "Super Account",
+  "超級帳號",
+  "スーパーアカウント"
+ ],
+ "슈퍼계정 · 무료": [
+  "Super Account · Free",
+  "超級帳號 · 免費",
+  "スーパーアカウント · 無料"
+ ],
+ "슈퍼계정 · 무료로 변경됩니다.": [
+  "Super Account · Will be changed for free.",
+  "超級帳號 · 免費變更。",
+  "超級アカウント · 無料に変更されます。"
+ ],
+ "슈퍼계정 · 표시 가격과 관계없이 비용 면제": [
+  "Super Account · Display price regardless, cost exempt",
+  "超級帳號 ·  regardless of價格顯示，免費用",
+  "超級アカウント · 價格に関係なく費用免除"
+ ],
+ "스토어 무료 체험 중": [
+  "Free trial active",
+  "免費試用中",
+  "無料体験中"
+ ],
+ "스톱": [
+  "Stop",
+  "停止",
+  "止める"
+ ],
+ "승리 보상 15배": [
+  "Victory Reward x15",
+  "勝利報酬 15倍",
+  "勝利報酬 15倍"
+ ],
+ "승리 보상 15배 적용 중!": [
+  "15x victory reward active!",
+  "15倍の勝利報酬中！",
+  "15倍の勝利報酬中！"
+ ],
+ "승리 보상 5배": [
+  "Win reward x5",
+  "勝利報酬 5倍",
+  "勝利報酬 5倍"
+ ],
+ "승리 보상 5배 적용 중!": [
+  "5x victory reward active!",
+  "5倍胜利獎勵中！",
+  "5倍の勝利報酬中！"
+ ],
+ "승리!": [
+  "Victory!",
+  "勝利！",
+  "勝利！"
+ ],
+ "승리하기": [
+  "Win a match",
+  "贏得對戰",
+  "対戦に勝利"
+ ],
+ "승패보다 즐겁게 배우는 시간이 소중해!": [
+  "Enjoy the learning process more than winning!",
+  "享受學習的過程比贏得比賽更重要！",
+  "勝敗より、楽しむことの価値がある！"
+ ],
+ "시작": [
+  "Start",
+  "開始",
+  "開始"
+ ],
+ "시작!": [
+  "Start!",
+  "開始！",
+  "スタート！"
+ ],
+ "시작할게요": [
+  "Let's play",
+  "開始遊戲",
+  "始める"
+ ],
+ "시작화면으로": [
+  "Main Menu",
+  "回到主畫面",
+  "メインメニューへ"
+ ],
+ "시즌 랭킹": [
+  "Season rankings",
+  "賽季排名",
+  "シーズン順位"
+ ],
+ "신사 프로나운": [
+  "Mr. ProNown",
+  "先生 プロナウン",
+  "先生 プロナウン"
+ ],
+ "실제로 나온 문장 · 예문 준비 수": [
+  "Actual sentences and examples preparation count",
+  "實際句子及例句準備數",
+  "実際の文・例文の準備数"
+ ],
+ "심사·테스트용 계정으로 로그인합니다. 일반 사용자는 계정 연결을 이용해 주세요.": [
+  "Log in with review and test account. Regular users should use account linking.",
+  "使用審核與測試帳號登入。一般用戶請使用帳號連結。",
+  "審査・テスト用アカウントでログインします。一般ユーザーはアカウント連携をご利用ください。"
+ ],
+ "아름답고 귀여운 나비네!": [
+  "Beautiful and cute butterflies!",
+  "美麗又可愛的蝴蝶啊！",
+  "美しいそしてかわいい蝶々ね！"
+ ],
+ "아리 얼굴": [
+  "Ari",
+  "艾莉",
+  "アリ"
+ ],
+ "아리, 나로를 꾸며주어서 정말 고맙다네.": [
+  "Ari, thank you so much for styling me.",
+  "阿里，謝謝你為我打扮。",
+  "アリ、あなたが私を着こなしてくれて本当にありがとう。"
+ ],
+ "아리.. 비 버프를 도와줘.": [
+  "Ari.. help me with the Bi buff.",
+  "阿莉.. 帮我用Bibuff.",
+  "アリ.. ビーバフを教えてくれ。"
+ ],
+ "아리님.. 정말 숙녀가 다 되셨군요.": [
+  "Miss Ari... you've truly become a lady.",
+  "Miss Ari... 你真的已經成為一位淑女了。",
+  "アリさん... 本当に、お姫様にふさわしい方になりましたね。"
+ ],
+ "아리님은 정말로 너무 아름다워!": [
+  "Ari is really incredibly beautiful!",
+  "阿里真的非常美麗！",
+  "アリは本当にとても美しくて！"
+ ],
+ "아리야, ly묘약은 정말 필요할때만 사용해야해.": [
+  "Aria, Ly's elixir should only be used when absolutely necessary.",
+  "Aria，Ly的靈藥只應在真正需要時使用。",
+  "アリア、リの薬は本当に必要なときだけ使うべきだ。"
+ ],
+ "아이템": [
+  "Items",
+  "道具",
+  "アイテム"
+ ],
+ "아주": [
+  "Very",
+  "非常",
+  "非常に"
+ ],
+ "아직 등록된 친구가 없어요.": [
+  "You haven't registered any friends yet.",
+  "你還沒有註冊任何朋友。",
+  "まだ登録された友達がいません。"
+ ],
+ "아직 수집된 정답이 없습니다.": [
+  "No answers have been collected yet.",
+  "尚未收集任何正確答案。",
+  "正解がまだ収集されていません。"
+ ],
+ "안내 접기": [
+  "Instructions (collapse)",
+  "說明（收起）",
+  "說明（收起）"
+ ],
+ "안내를 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.": [
+  "Failed to load instructions. Please check your connection and try again.",
+  "無法載入指引。請確認連線並重新嘗試。",
+  "インストラクションを読み込めませんでした。接続を確認の上、再試してください。"
+ ],
+ "안내자": [
+  "Guide",
+  "導師",
+  "導師"
+ ],
+ "알림 닫기": [
+  "Close notification",
+  "關閉通知",
+  "通知を閉じる"
+ ],
+ "애니메이션 진단": [
+  "Animation Diagnosis",
+  "動畫診斷",
+  "アニメーション診断"
+ ],
+ "애드버프 당신은 정말 어디로 튈지 모르는 사람이군.": [
+  "Adverpf You're really a person who doesn't know where you'll fall.",
+  "廣告加成 你真是個不知道會掉到哪裡的人。",
+  "アドバーフ あなたは本当にどこに落ちるかわからない人ですね。"
+ ],
+ "애드버프, 그녀는 이 세계를 풍요롭게 해.": [
+  "Adverb, she enriches this world.",
+  "廣告，她豐富了這個世界。",
+  "アドバーフ、彼女はこの世界を豊かにしている。"
+ ],
+ "애드버프..? 당신은 어떻게 여기에 있나요?": [
+  "Adbuff..? How are you even here?",
+  "廣告buff..？你們怎麼會到這裏？",
+  "アドバフ..？ あなたはなぜここにいるのですか？"
+ ],
+ "애드버프님이 나를 살려주셨어.": [
+  "You saved me, Adverb.",
+  "你救了我，Adverb。",
+  "あなたは私を救ってくださった。"
+ ],
+ "액션 버프? 내 앞으로 와주겠어?": [
+  "Action buff? Come forward for me?",
+  "行動バフ？私の方へ来てください？",
+  "アクションバフ？私の方へ来てください？"
+ ],
+ "액션 버프형도 가끔은 감정을 느낄때가 있어. 나랑 비슷하게.": [
+  "I sometimes feel emotions, much like you.",
+  "我有時候也會有情緒，和你一樣。",
+  "私はときには感情を抱くことがあります。それに私と似ている。"
+ ],
+ "액션 버프형은 정말 활동적이야.": [
+  "Action buff type is really active.",
+  "行動バフタイプは本当に活動的だ。",
+  "アクションバフタイプは本当に活動的だ。"
+ ],
+ "앱에서만 사용할 수 있는 로그인입니다.": [
+  "This is a login available only through the app.",
+  "這是僅限應用程式使用的登入。",
+  "これはアプリのみで使用可能なログインです。"
+ ],
+ "양봉가 아리": [
+  "Beehive girl Ari",
+  "陽蜂 girl Ari",
+  "陽蜂ガリ"
+ ],
+ "어떤 방식으로 로그인할까요?": [
+  "How would you like to sign in?",
+  "請選擇登入方式",
+  "ログイン方法を選んでください"
+ ],
+ "어머~ 나로구나~ 아리한테 얘기는 많이 들었어~ 쪼끄만하네~": [
+  "Oh~ So it's you~ I've heard a lot about you from Ari~ You're so cute~",
+  "喔～原來是妳～從阿莉那裡聽過好多關於妳的傳說～真是可愛呢～",
+  "おお～、やっぱり君だね～アリからよく聞いてたよ～、ほんのちょっとだけ、かわいいね～"
+ ],
+ "어이~ 두두~ 나로님 잘 지내지?": [
+  "Hey~ Dudo~ How have you been?",
+  "嘿～嘟嘟～你最近過得還好吗？",
+  "あ、あ～ ドゥド～ お前、お元気？"
+ ],
+ "어제보다 한 걸음만 더 나아가 보자!": [
+  "Take just one more step forward than yesterday!",
+  "再向前一步，比昨天更进一步！",
+  "もう少し前進してみよう！"
+ ],
+ "에 무료 플랜으로 돌아가요. 자동 결제되지 않아요.": [
+  "Go back to free plan. No automatic charges.",
+  "回到免費計劃。不會有自動扣費。",
+  "無料プランに戻ります。自動決済は行われません。"
+ ],
+ "에서 첫 유료 결제에 추가 동의해야 해요. 체험 종료 전까지 동의하지 않으면 구독이 종료돼요.": [
+  "to approve the first charge before the trial ends or the subscription will end.",
+  "同意首次扣款，否則試用期滿後訂閱將終止。",
+  "で初回請求への同意が必要です。期限までに同意しないと登録が終了します。"
+ ],
+ "여기에 놓기": [
+  "Place here",
+  "放在此處",
+  "ここに置く"
+ ],
+ "여기에 놓아 카드 보관하기": [
+  "Place here and store card",
+  "在此放著並儲存卡",
+  "ここに置いてカードを保管する"
+ ],
+ "연결 끊김 · 자동으로 복귀 중": [
+  "Connection lost · Returning automatically",
+  "連接中斷 · 正自動返回",
+  "接続切れ · 自動で戻ります"
+ ],
+ "연결 준비 중": [
+  "Connecting...",
+  "連接中",
+  "接続中..."
+ ],
+ "연결을 확인해 주세요.": [
+  "Please verify the connection.",
+  "請確認連接。",
+  "接続を確認してください。"
+ ],
+ "연결이 끊겼습니다. 재연결 후 다시 제출해 주세요.": [
+  "Connection lost. Please reconnect and submit again.",
+  "連接已中斷。請重新連接後再提交。",
+  "接続が切れました。再接続の後、再度提出してください。"
+ ],
+ "연결하기": [
+  "Connect",
+  "連接",
+  "つなげる"
+ ],
+ "연동됨": [
+  "Linked",
+  "已連結",
+  "連携済み"
+ ],
+ "연습 모드": [
+  "Practice Mode",
+  "練習模式",
+  "練習モード"
+ ],
+ "연습하기에서 새로운 문장을 만나 보자!": [
+  "Let's try a new sentence in Practice mode!",
+  "來練習模式試試看一個新的句子！",
+  "練習モードで新しい文を試してみよう！"
+ ],
+ "연출 진단": [
+  "Performance Diagnosis",
+  "表演診斷",
+  "パフォーマンス診断"
+ ],
+ "영문법을 아주 쉽게 배우는 로고스 법전이라..": [
+  "A logo book to learn English grammar very easily...",
+  "一個讓你輕鬆學習英語語法的標誌書...",
+  "英語文法をとても簡単に学ぶためのロゴス法典..."
+ ],
+ "영문법이 쏙쏙! 같이 시작해 볼까?": [
+  "English grammar is easy! Let's start together?",
+  "英文法是簡單！一起開始吧？",
+  "英語文法は簡単！一緒に始めましょう？"
+ ],
+ "영어를 보고 뜻 고르기": [
+  "Choose the meaning based on the English",
+  "選擇根據英文的意義",
+  "英語をもとに意味を選びましょう"
+ ],
+ "예문 보이기": [
+  "Show examples",
+  "顯示例句",
+  "例文を表示"
+ ],
+ "예정 가격": [
+  "Scheduled Price",
+  "預定價格",
+  "予定価格"
+ ],
+ "오늘": [
+  "Today",
+  "今天",
+  "今日"
+ ],
+ "오늘 랭크는 왠지 잘될 것 같아!": [
+  "My rank today seems to be going well!",
+  "我的今日排名似乎會很理想！",
+  "今日のランキングは、きっとうまくいくだろう！"
+ ],
+ "오늘 무료": [
+  "Free today",
+  "今日免費",
+  "今日無料"
+ ],
+ "오늘 무료 대전": [
+  "Free games today",
+  "今日免費對戰",
+  "本日の無料対戦"
+ ],
+ "오늘 상자에서 좋은 게 뜰지도?": [
+  "Will something good come from today's box?",
+  "今天盒子里會有好東西嗎？",
+  "今日のボックスから良いものが届くかな？"
+ ],
+ "오늘도 만나서 반가워!": [
+  "Nice to meet you again!",
+  "今天又見到你真開心！",
+  "今日も会えて嬉しい！"
+ ],
+ "오늘도 재밌게 놀아보자!": [
+  "Let's have fun today!",
+  "今天也來玩個開心的吧！",
+  "今日も楽しい遊びを！"
+ ],
+ "오늘도 정말 신나는 하루가 될 것 같아!": [
+  "I'm really looking forward to another exciting day!",
+  "今天也會是令人興奮的一天啊！",
+  "今日も本当にワクワクする一日になることだろう！"
+ ],
+ "오늘은 어떤 멋진 문장을 만들까?": [
+  "What a fantastic sentence shall I create today?",
+  "今天我該創造什麼精彩的句子呢？",
+  "今日、どんな素晴らしい文章を書くか？"
+ ],
+ "오늘은 어떤 모험이 기다리고 있을까?": [
+  "What kind of adventure awaits me today?",
+  "今天會有什麼冒險在等著我嗎？",
+  "今日、どんな冒険が待っているのか？"
+ ],
+ "오늘의 미션": [
+  "Daily quests",
+  "每日任務",
+  "デイリーミッション"
+ ],
+ "오늘의 첫 문장이 벌써 기대돼!": [
+  "Looking forward to today's first sentence!",
+  "今天的第一句話已經令人期待！",
+  "今日の最初の文がすでに楽しみ！"
+ ],
+ "오답": [
+  "Wrong",
+  "錯誤",
+  "間違った"
+ ],
+ "오류 신고": [
+  "Report Error",
+  "報錯",
+  "誤りを報告する"
+ ],
+ "오직": [
+  "Only",
+  "僅",
+  "ただ"
+ ],
+ "오프라인": [
+  "Offline",
+  "離線",
+  "オフライン"
+ ],
+ "온라인": [
+  "Online",
+  "線上",
+  "オンライン"
+ ],
+ "온라인 친구 초대": [
+  "Invite Online Friends",
+  "邀請線上朋友",
+  "オンラインの友達を招待する"
+ ],
+ "온라인인 친구가 없어요.": [
+  "No online friends.",
+  "沒有在線朋友。",
+  "オンラインの友達がいません。"
+ ],
+ "와 교환": [
+  "Wa exchange",
+  "瓦 交換",
+  "瓦 を交換する"
+ ],
+ "완료": [
+  "Completed",
+  "完成",
+  "完了"
+ ],
+ "완료 확인 중…": [
+  "Completing...",
+  "完成中...",
+  "完成中..."
+ ],
+ "왕관 프로나운": [
+  "Crown ProNown",
+  "王冠 ProNown",
+  "王冠 プロナウン"
+ ],
+ "왕자 나로": [
+  "King Naro",
+  "王太子納羅",
+  "王太子ナロ"
+ ],
+ "요리사 두두": [
+  "Chef Doo Doo",
+  "廚師杜杜",
+  "シェフ ドゥドゥ"
+ ],
+ "요리사 애드버프": [
+  "Cooking Staff Addbuff",
+  "料理師アドバフ",
+  "調理師アドバフ"
+ ],
+ "요청 보냄": [
+  "Sending request",
+  "送出請求",
+  "要求を送信中"
+ ],
+ "우리": [
+  "Us",
+  "我們",
+  "私達"
+ ],
+ "우리 자신": [
+  "Ourselves",
+  "我們自己",
+  "私たち自身"
+ ],
+ "우편함": [
+  "Inbox",
+  "信箱",
+  "メール"
+ ],
+ "워~워 진정해 트랜스!": [
+  "Woo~Woo calm down, transition!",
+  "Woo~Woo 放心，轉換！",
+  "ウォー～ウォー、落ち着け、トランス！"
+ ],
+ "원본 카드": [
+  "Original Card",
+  "原版卡",
+  "原版カード"
+ ],
+ "월계관 트랜스": [
+  "Moon Tower Trans",
+  "月之塔 轉換",
+  "月の塔 トランス"
+ ],
+ "위 ·": [
+  "Top ·",
+  "頂",
+  "トップ ·"
+ ],
+ "위에서 필요한 카드를 골라 주세요": [
+  "Please select the cards you need from above.",
+  "請從上方選擇您需要的卡牌。",
+  "上から必要なカードを選んでください。"
+ ],
+ "유료 구독 판매 준비 중이에요.": [
+  "Preparing for paid subscription sale.",
+  "正在準備付費訂閱銷售。",
+  "お支払い対象のサブスクリプションの販売準備中です。"
+ ],
+ "유튜브 영상만 무료로 보기": [
+  "Watch free YouTube videos",
+  "免費觀看 YouTube 影片",
+  "YouTube 動画を無料で見る"
+ ],
+ "은빛 기사 나로": [
+  "Silver Knight Naro",
+  "銀色騎士 納羅",
+  "銀色騎士 ナロ"
+ ],
+ "을 여는 중": [
+  "Opening...",
+  "正在打開...",
+  "開いています..."
+ ],
+ "음성 단어 누락:": [
+  "Missing audio word:",
+  "音声単語欠落:",
+  "音声単語欠落:"
+ ],
+ "음성 불러오는 중…": [
+  "Loading voice...",
+  "正在載入聲音...",
+  "音声を読み込んでいます..."
+ ],
+ "음성 파일을 불러오지 못했습니다.": [
+  "Failed to load audio file.",
+  "未能載入音訊檔。",
+  "音声ファイルを読み込めませんでした。"
+ ],
+ "응답이 늦습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.": [
+  "Response is delayed. Please check your connection status and try again.",
+  "回應較慢。請確認連線狀態後再試一次。",
+  "応答が遅れています。接続状態を確認の上、再度試してください。"
+ ],
+ "의 손패와 문장 보기": [
+  "Your hand and statement view",
+  "你的手牌與語句查看",
+  "你的手牌と文の確認"
+ ],
+ "의 손패와 필드 카드 상태": [
+  "Your hand cards and field card status",
+  "你的手牌與場地卡狀態",
+  "あなたの手牌とフィールドカードの状態"
+ ],
+ "의 승리": [
+  "Your victory",
+  "你的勝利",
+  "あなたの勝利"
+ ],
+ "의 전체 카드": [
+  "All cards",
+  "全部卡",
+  "全部のカード"
+ ],
+ "의사 애드버프": [
+  "Skill Addbuff",
+  "技能加buff",
+  "スキルアドバフ"
+ ],
+ "이 Google 계정에 저장된 기록과 보유 아이템을 불러옵니다. 현재 게스트 기록은 합쳐지지 않습니다.": [
+  "Loading records and held items from this Google account. Current guest records will not be merged.",
+  "目前會從此 Google 帳戶載入記錄與持有的物品。目前的賓客記錄將不會合併。",
+  "このGoogleアカウントに保存された記録と所有アイテムを読み込みます。現在のゲスト記録は結合されません。"
+ ],
+ "이 감정표현을 보유하고 있어요. 대전 감정표현 장착은 다음 단계에서 연결합니다.": [
+  "I have this emotion expression. Attaching emotion expression for battle will connect to the next stage.",
+  "我擁有這項情緒表達。戰鬥時情緒表達的裝備將連結至下一階段。",
+  "私はこの感情表現を所有しています。対戦時の感情表現装着は、次のステージで接続されます。"
+ ],
+ "이 계정의 활성 구독을 찾지 못했어요. 결제 직후라면 같은 상품에서 구매 내역을 다시 확인해 주세요.": [
+  "Could not find the active subscription for this account. If you purchased shortly after payment, please check your purchase history again for the same product.",
+  "無法找到此帳戶的活躍訂閱。若是在付款後立即購買，請再次確認相同商品的購買紀錄。",
+  "このアカウントのアクティブサブスクリプションを見つかりませんでした。決済直後であれば、同じ商品の購入履歴を再度確認してください。"
+ ],
+ "이 꽃 좀 봐! 너무 아름다워!": [
+  "Look at this flower! It's so beautiful!",
+  "看這朵花！太美了！",
+  "この花を見て！とても美しい！"
+ ],
+ "이 닉네임으로 변경할까요?": [
+  "Change nickname?",
+  "是否更改這個昵稱？",
+  "このニックネームで変更しますか？"
+ ],
+ "이 문장 음원 없음 · 다시 확인": [
+  "This sentence has no audio · Check again",
+  "此句子無音檔 · 重新確認",
+  "この文の音声なし · 再確認"
+ ],
+ "이 브라우저는 게임 전체화면을 지원하지 않아요. 휴대폰을 가로로 돌려 플레이해 주세요.": [
+  "This browser does not support full-screen gameplay. Please play the game by rotating your phone horizontally.",
+  "此瀏覽器不支援全螢幕遊戲。請將手機橫向旋轉後進行遊戲。",
+  "このブラウザはフルスクリーンゲームをサポートしていません。携帯電話を横に回してプレイしてください。"
+ ],
+ "이 프로필로 계속하기": [
+  "Continue with this profile",
+  "繼續使用此個人資料",
+  "このプロフィールで続ける"
+ ],
+ "이 프로필로 계속하시겠습니까?": [
+  "Continue with this profile?",
+  "繼續使用此個人資料？",
+  "このプロフィールで続けますか？"
+ ],
+ "이 화면을 캡처해 보내 주세요.": [
+  "Please capture and send this screen.",
+  "請截取並傳送此畫面。",
+  "この画面をキャプチャして送ってください。"
+ ],
+ "이름, 품사, 효과 검색": [
+  "Name, Part of Speech, Effect Search",
+  "名字, 詞性, 效果查詢",
+  "名前、品詞、効果検索"
+ ],
+ "이미 제출한 문장입니다. 카드나 순서를 바꿔 주세요.": [
+  "This sentence has already been submitted. Please adjust the cards or order.",
+  "這句話已經提交過了，請調整卡牌或順序。",
+  "この文はすでに提出されています。カードまたは順序を変更してください。"
+ ],
+ "이미 지급된 구매예요.": [
+  "Already paid.",
+  "已經支付過。",
+  "すでに支払い済みです。"
+ ],
+ "이번 경기 참가자": [
+  "Players",
+  "本場玩家",
+  "参加者"
+ ],
+ "이용 기간 종료": [
+  "Service period ended",
+  "服務期限已過",
+  "サービス期間が終了しました"
+ ],
+ "이용 혜택": [
+  "Features",
+  "功能",
+  "特典"
+ ],
+ "이용약관": [
+  "Terms of Use",
+  "使用條款",
+  "利用規約"
+ ],
+ "이전": [
+  "Back",
+  "上一步",
+  "戻る"
+ ],
+ "이전 방 목록": [
+  "Back List",
+  "上一步方列表",
+  "以前の部屋リスト"
+ ],
+ "인 지 의 부를 담당하는 대명사! 프로나운 등장!": [
+  "The legendary figure responsible for handling the \"in ji yu\"! ProNoun appears!",
+  "負責處理「in ji yu」的傳說人物！ProNoun登場！",
+  "「in ji yu」を担当する伝説の存在！ProNounが登場！"
+ ],
+ "인정된 문장 구간이 없습니다.": [
+  "No approved sentence segments.",
+  "沒有批准的句子區段。",
+  "承認された文節がありません。"
+ ],
+ "인정된 연속 구간의 카드당 1점에 카드의 곱셈·나눗셈을 먼저, 덧셈을 나중에 적용해요. 20점 이하도 득점하며, 누적 20점부터 최고점 갱신 시 고/스톱을 선택합니다.": [
+  "Each card in a valid sequence earns 1 point. Apply multiplication and division before addition. Every point counts. Set a new high score of at least 20 to choose Go or Stop.",
+  "有效連續牌每張得 1 分，先乘除再加。不到 20 分也能得分。累積達 20 分並刷新最高分時可選擇繼續或停止。",
+  "有効な並びは1枚1点。掛け算・割り算の後に足し算をします。20点未満も加算され、累計20点以上で最高点を更新すると続行か終了を選べます。"
+ ],
+ "일": [
+  "days",
+  "天",
+  "日"
+ ],
+ "일반동사": [
+  "Action verb",
+  "一般動詞",
+  "一般動詞"
+ ],
+ "일시 정지를 알리는 고양이 심판": [
+  "Cat Judge for Temporary Pause",
+  "貓裁判 for 暫時中止",
+  "猫の暫時停止を通知する猫裁判"
+ ],
+ "일일 미션": [
+  "Daily Mission",
+  "每日任務",
+  "日間ミッション"
+ ],
+ "입장": [
+  "Enter",
+  "加入",
+  "参加する"
+ ],
+ "자동 갱신이 꺼져 있어요.": [
+  "Auto-renewal is off.",
+  "自動續訂已關閉。",
+  "自動更新はオフです。"
+ ],
+ "자동 카드 배분까지": [
+  "Auto card distribution too",
+  "自動卡分配也",
+  "自動カード配分まで"
+ ],
+ "자주": [
+  "Often",
+  "頻繁地",
+  "頻繁に"
+ ],
+ "작게": [
+  "Low",
+  "小",
+  "小"
+ ],
+ "작은 도전이 큰 자신감이 될 거야!": [
+  "Small challenges can build great confidence!",
+  "小挑戰會帶來大自信！",
+  "小さな挑戦が大きな自信になります！"
+ ],
+ "작은 점수도 쌓아요": [
+  "Every point counts",
+  "累積分數",
+  "点数を積み重ねよう"
+ ],
+ "잠깐 쉬었다 와도 난 여기 있을게!": [
+  "Take a break, I'll be here when you come back!",
+  "暫時休息，你回來的時候我還會在這裡！",
+  "ちょっと休んで、あなたが帰ってくるまでここにいます！"
+ ],
+ "장": [
+  "cards",
+  "張",
+  "枚"
+ ],
+ "장 인정": [
+  "Accept",
+  "接受",
+  "承認する"
+ ],
+ "장 표시": [
+  "Show",
+  "顯示",
+  "表示"
+ ],
+ "장착 중": [
+  "Equipping",
+  "正在裝備",
+  "装着中"
+ ],
+ "장착하기": [
+  "Equip",
+  "裝備",
+  "装着する"
+ ],
+ "장착한 감정표현 슬롯": [
+  "Equipped Emotion Expression Slot",
+  "裝備的情緒表達槽",
+  "装備された感情表現スロット"
+ ],
+ "장착한 프레임": [
+  "Attached Frame",
+  "已裝備的框",
+  "装着されたフレーム"
+ ],
+ "재연결 중 · 무료 서버를 깨우는 데 잠시 걸릴 수 있어요": [
+  "Reconnecting · It may take a moment to break the free server.",
+  "重新連接 · 可能會花一點時間來斷開免費伺服器。",
+  "再接続中 · フリーサーバーを切断するのに少し時間がかかります。"
+ ],
+ "재접속 대기": [
+  "Reconnecting...",
+  "重新連接中",
+  "再接続中..."
+ ],
+ "재화": [
+  "Currency",
+  "遊戲幣",
+  "通貨"
+ ],
+ "저장": [
+  "Save",
+  "儲存",
+  "保存"
+ ],
+ "저장 공간 확인": [
+  "Check storage",
+  "檢查儲存空間",
+  "空き容量を確認"
+ ],
+ "전체": [
+  "All",
+  "全部",
+  "全部"
+ ],
+ "전체 1장,": [
+  "All 1 sheet,",
+  "全部 1張,",
+  "全体 1枚、"
+ ],
+ "전체 뒤집기": [
+  "Flip All",
+  "全部翻轉",
+  "すべてを反転"
+ ],
+ "전체 반복": [
+  "Repeat All",
+  "全部重複",
+  "全体を繰り返す"
+ ],
+ "전체 카드": [
+  "All Cards",
+  "全部卡",
+  "全部カード"
+ ],
+ "전체 학습": [
+  "All Learning",
+  "全部學習",
+  "全学習"
+ ],
+ "전치사": [
+  "Preposition",
+  "介系詞",
+  "前置詞"
+ ],
+ "점": [
+  "pts",
+  "分",
+  "点"
+ ],
+ "점 ·": [
+  "Point ·",
+  "點 ·",
+  "ポイント ·"
+ ],
+ "점 · 테스트 완료": [
+  "Dot · Test Completed",
+  "點 · 測試完成",
+  "ドット · テスト完了"
+ ],
+ "점 · 획득 포인트": [
+  "Dot · Earned Points",
+  "點 · 獲得點數",
+  "点 · 取得ポイント"
+ ],
+ "점수": [
+  "Score",
+  "分数",
+  "得点"
+ ],
+ "접속하기": [
+  "Sign in",
+  "登入",
+  "ログイン"
+ ],
+ "정관사": [
+  "Definite article",
+  "定冠詞",
+  "定冠詞"
+ ],
+ "정기적으로": [
+  "Regularly",
+  "定期性",
+  "定期的に"
+ ],
+ "정답": [
+  "Correct answer",
+  "正確答案",
+  "正解"
+ ],
+ "정답 제출 횟수": [
+  "Number of correct submission",
+  "正確回答提交次數",
+  "正解提出回数"
+ ],
+ "정답 횟수": [
+  "Correct answer count",
+  "正確答案次數",
+  "正解回数"
+ ],
+ "정말": [
+  "Really",
+  "真的",
+  "本当に"
+ ],
+ "정말 멋진 나날들이야!": [
+  "What wonderful days!",
+  "什麼美好的日子啊！",
+  "どんな素晴らしい日々だ！"
+ ],
+ "정말 신나는 하루야!": [
+  "What a fantastic day!",
+  "這真是令人興奮的一天！",
+  "これは素晴らしい一日だ！"
+ ],
+ "정책 안내": [
+  "Policy Guidance",
+  "政策說明",
+  "政策案内"
+ ],
+ "제거": [
+  "Remove",
+  "移除",
+  "削除"
+ ],
+ "제출 응답이 늦습니다. 다시 제출하거나 새로고침으로 복귀해 주세요.": [
+  "Your response is late. Please resubmit or refresh to return.",
+  "您的回覆已遲。請重新提交或刷新以返回。",
+  "応答が遅れています。再提出または再読み込みで戻してください。"
+ ],
+ "제한": [
+  "Locked",
+  "未開放",
+  "利用不可"
+ ],
+ "제한 시간 대기": [
+  "Waiting",
+  "等待中",
+  "待機中"
+ ],
+ "조동사": [
+  "Modal verb",
+  "助動詞",
+  "助動詞"
+ ],
+ "조용히": [
+  "Silently",
+  "靜靜地",
+  "静かに"
+ ],
+ "조합 · 득점": [
+  "Combination · Score",
+  "組合 · 得分",
+  "組み合わせ · スコア"
+ ],
+ "조회 중…": [
+  "Loading...",
+  "載入中...",
+  "読み中..."
+ ],
+ "종료된 시즌이 아직 없어요.": [
+  "No seasons have ended yet.",
+  "尚未有季節結束。",
+  "まだ終了したシーズンはいません。"
+ ],
+ "준비 중": [
+  "Preparing",
+  "準備中",
+  "準備中"
+ ],
+ "준비 중…": [
+  "Preparing...",
+  "準備中...",
+  "準備中..."
+ ],
+ "준비됐어? 신나는 한 판을 시작하자!": [
+  "Ready? Let's start an exciting match!",
+  "準備好了嗎？來開始一場令人興奮的對戰吧！",
+  "準備されている？楽しい一試を始めよう！"
+ ],
+ "줄 카드": [
+  "Line Card",
+  "列卡",
+  "ラインカード"
+ ],
+ "중복": [
+  "Duplicate",
+  "重複",
+  "重複"
+ ],
+ "지난 리그 시즌": [
+  "Past seasons",
+  "歷屆聯賽",
+  "過去のシーズン"
+ ],
+ "지난 미니게임 시즌": [
+  "Previous Mini Game Season",
+  "上一季的迷你遊戲",
+  "過去のミニゲームシーズン"
+ ],
+ "지난 플라이트 시즌": [
+  "Previous Flight Season",
+  "上一季的飛行賽季",
+  "過去のフライトシーズン"
+ ],
+ "진단 애니메이션 시간:": [
+  "Diagnosis Animation Time:",
+  "診断アニメーション時間:",
+  "診断アニメーション時間:"
+ ],
+ "진행": [
+  "Proceed",
+  "進行",
+  "進行する"
+ ],
+ "차감됩니다.": [
+  "Deducted.",
+  "扣除。",
+  "減算されます。"
+ ],
+ "참가자": [
+  "Participant",
+  "參與者",
+  "参加者"
+ ],
+ "참여 중": [
+  "Participating",
+  "參與中",
+  "参加中"
+ ],
+ "처리 결과를 기다리고 있어요. 잠시 후 다시 확인해 주세요.": [
+  "Waiting for processing result. Please check again shortly.",
+  "正在等待處理結果，請稍後再確認。",
+  "処理結果を待ちます。しばらく後に再度確認してください。"
+ ],
+ "처리 중…": [
+  "Processing...",
+  "處理中...",
+  "処理中..."
+ ],
+ "처음": [
+  "First",
+  "第一",
+  "最初"
+ ],
+ "천천히 생각하면 좋은 문장이 떠올라!": [
+  "A good sentence comes to mind if thought carefully!",
+  "一個好的句子若細心思考便會浮現！",
+  "ゆっくりと考えると良い文が浮かぶ！"
+ ],
+ "체험 종료": [
+  "Trial ends",
+  "試用結束",
+  "体験終了"
+ ],
+ "초": [
+  "s",
+  "秒",
+  "秒"
+ ],
+ "초 남음 ·": [
+  "Seconds left ·",
+  "秒數剩餘 ·",
+  "秒数残り ·"
+ ],
+ "초대": [
+  "Invite",
+  "邀請",
+  "招待"
+ ],
+ "초대받은 대전": [
+  "Invited PVP",
+  "邀請的對戰",
+  "招待されたPvP"
+ ],
+ "초대하기": [
+  "Invite",
+  "邀請",
+  "招待する"
+ ],
+ "최고": [
+  "Best",
+  "最好",
+  "最高"
+ ],
+ "최고 기록": [
+  "Best Record",
+  "最佳紀錄",
+  "最高記録"
+ ],
+ "최고 점수": [
+  "Highest score",
+  "最高得点",
+  "最高スコア"
+ ],
+ "최고점": [
+  "Highest score",
+  "最高得点",
+  "最高スコア"
+ ],
+ "최고점을 먼저 갱신하면 계속할지 결정해요. 카드는 자동으로 배분되며 모두 동의하면 먼저 받을 수 있어요. GET·ROB·EXCHANGE·PROTECT로 흐름을 바꿔 보세요.": [
+  "Set a new high score to decide whether to continue. Cards are dealt automatically or earlier if everyone agrees. Try GET, ROB, EXCHANGE and PROTECT.",
+  "刷新最高分就能決定是否繼續。系統會自動發牌，全員同意可提前發牌。善用 GET、ROB、EXCHANGE、PROTECT！",
+  "最高点を更新したら続けるか決めましょう。配札は自動で、全員の同意があれば早められます。GET・ROB・EXCHANGE・PROTECT を活用しましょう。"
+ ],
+ "취소": [
+  "Cancel",
+  "取消",
+  "キャンセル"
+ ],
+ "치장": [
+  "Cheating",
+  "作弊",
+  "詐欺"
+ ],
+ "치장 분류": [
+  "Classification",
+  "分類",
+  "分類"
+ ],
+ "친구": [
+  "Friends",
+  "好友",
+  "フレンド"
+ ],
+ "친구 목록": [
+  "Friend List",
+  "好友列表",
+  "友人リスト"
+ ],
+ "친구 초대": [
+  "Invite Friend",
+  "邀請好友",
+  "友達を招待する"
+ ],
+ "친구 초대하기": [
+  "Invite Friend",
+  "邀請好友",
+  "友達を招待する"
+ ],
+ "친구 추가": [
+  "Add Friend",
+  "加入好友",
+  "友達を追加する"
+ ],
+ "친구랑 함께하면 더 신나는 하루!": [
+  "Even more exciting when you play with friends!",
+  "和朋友一起玩，會讓每一天更精彩！",
+  "友達と一緒にすると、もっと楽しい一日になります！"
+ ],
+ "친구와 할 방 만들기": [
+  "Make a map with friends",
+  "和朋友一起製作地圖",
+  "友達と地図を作成する"
+ ],
+ "친구와 함께 플레이할 공간을 준비하고 있어요.": [
+  "Getting ready to play with friends.",
+  "正在準備和朋友一起遊戲的空間。",
+  "友達と一緒にプレイするスペースを準備しています。"
+ ],
+ "친구의 초대": [
+  "Friend's Invitation",
+  "朋友的邀請",
+  "友人の招待"
+ ],
+ "칭호": [
+  "Title",
+  "稱號",
+  "称号"
+ ],
+ "카드": [
+  "Card",
+  "卡",
+  "カード"
+ ],
+ "카드 2장 받기": [
+  "Draw 2 cards",
+  "抽 2 張牌",
+  "2枚引く"
+ ],
+ "카드 3장 받기": [
+  "Draw 3 cards",
+  "抽 3 張牌",
+  "3枚引く"
+ ],
+ "카드 검색": [
+  "Card Search",
+  "卡查詢",
+  "カード検索"
+ ],
+ "카드 교환 요청": [
+  "Request a swap",
+  "請求換牌",
+  "交換を申請"
+ ],
+ "카드 대전 참여하기": [
+  "Play a card match",
+  "參加卡牌對戰",
+  "カード対戦に参加"
+ ],
+ "카드 목록": [
+  "Card List",
+  "卡牌列表",
+  "カードリスト"
+ ],
+ "카드 배분": [
+  "Card Distribution",
+  "卡的分配",
+  "カードの配分"
+ ],
+ "카드 배분 대기": [
+  "Waiting for card distribution",
+  "等待發牌",
+  "配牌待ち"
+ ],
+ "카드 배분 동의": [
+  "Agree to card distribution",
+  "同意卡牌分配",
+  "カード配分に同意します"
+ ],
+ "카드 배분 동의 완료": [
+  "Card distribution agreement completed",
+  "卡的分配同意完成",
+  "カード配分同意完了"
+ ],
+ "카드 배분 중": [
+  "Dealing cards",
+  "分發卡牌",
+  "カード配布中"
+ ],
+ "카드 보관하기": [
+  "Save Card",
+  "儲存卡牌",
+  "カードを保存する"
+ ],
+ "카드 보관함": [
+  "Card Storage",
+  "卡牌儲存處",
+  "カードストア"
+ ],
+ "카드 보기": [
+  "Card View",
+  "查看卡片",
+  "カードを確認する"
+ ],
+ "카드 분류": [
+  "Card Classification",
+  "卡類分類",
+  "カード分類"
+ ],
+ "카드 뷰어": [
+  "Card Viewer",
+  "卡牌查看器",
+  "カードビュー"
+ ],
+ "카드 뺏기": [
+  "Card Steal",
+  "卡盜取",
+  "カードを奪う"
+ ],
+ "카드 상세": [
+  "Card Details",
+  "卡片詳細",
+  "カード詳細"
+ ],
+ "카드 선택": [
+  "Select Card",
+  "選擇卡片",
+  "カードを選択する"
+ ],
+ "카드 손패로 돌리기": [
+  "Rotate by hand card",
+  "由手牌旋轉",
+  "手牌で回転する"
+ ],
+ "카드 손패에 추가": [
+  "Add to hand card",
+  "加入手牌",
+  "カードを手牌に追加"
+ ],
+ "카드 앞면": [
+  "Card Front",
+  "卡正面",
+  "カードの表側"
+ ],
+ "카드 요청": [
+  "Draw",
+  "請求發牌",
+  "配札を希望"
+ ],
+ "카드 정보가 없어 제외한 기존 정답": [
+  "No card information; excluded previous correct answer",
+  "沒有卡牌資訊；排除舊正確答案",
+  "カード情報がなければ、以前の正解を除外した"
+ ],
+ "카드 학습 시간": [
+  "Card Study Time",
+  "卡牌學習時間",
+  "カード学習時間"
+ ],
+ "카드 확대": [
+  "Zoom card",
+  "放大卡片",
+  "カードを拡大"
+ ],
+ "카드 확대 보기": [
+  "Card Zoom View",
+  "卡牌放大查看",
+  "カードを拡大して確認"
+ ],
+ "카드당 1점": [
+  "1 point per card",
+  "每張卡1分",
+  "1ポイントずつ"
+ ],
+ "카드당 첫 학습 500 골드 · 복습 50 골드": [
+  "First learn 500 gold · Review 50 gold",
+  "第一學習500金幣 · 多次學習50金幣",
+  "第一學習500ゴールド · 多次學習50ゴールド"
+ ],
+ "카드를 2장 이상 올려야 합니다.": [
+  "You must raise at least 2 cards.",
+  "您必須至少舉起2張卡。",
+  "2枚以上のカードを上げてください。"
+ ],
+ "카드를 가져갔어요.": [
+  "You took the card.",
+  "你拿走了卡片。",
+  "カードを取りました。"
+ ],
+ "카드를 눌러 문장을 만들어 보세요": [
+  "Tap a card to create a sentence",
+  "點擊一張卡來組成一句話",
+  "カードをタップして文を作りましょう"
+ ],
+ "카드를 빼앗겼어요!": [
+  "You lost your card!",
+  "你失去了你的卡！",
+  "カードを奪われました！"
+ ],
+ "카드를 선택한 뒤 손패로 꺼내오세요.": [
+  "Select a card and then draw it into your hand.",
+  "選擇一張卡，然後把它放到手牌中。",
+  "カードを選択して、手牌に引き出してください。"
+ ],
+ "카드를 아래 보관 영역으로 옮겨 보세요.": [
+  "Move the card to the below storage area.",
+  "請將卡片移至下方儲存區。",
+  "カードを下側の貯蔵エリアへ移動してみてください。"
+ ],
+ "카드에 맞춘 예문": [
+  "Example sentences",
+  "卡牌例句",
+  "カードの例文"
+ ],
+ "카드예요.": [
+  "Card.",
+  "卡。",
+  "カードです。"
+ ],
+ "카우보이 트랜스": [
+  "Cowboy Trans",
+  "牛仔轉",
+  "カウボーイ・トランス"
+ ],
+ "캐릭터": [
+  "Character",
+  "角色",
+  "キャラクター"
+ ],
+ "캐릭터 변경하기": [
+  "Change your character",
+  "更換角色",
+  "キャラクターを変更"
+ ],
+ "캐릭터 선택": [
+  "Character Selection",
+  "角色選擇",
+  "キャラクター選択"
+ ],
+ "켜짐": [
+  "On",
+  "已啟用",
+  "オン"
+ ],
+ "코리쉬 대왕님, 잘 지내시겠지?": [
+  "King Koree, how are you?",
+  "國王 Koree，還好嗎？",
+  "王コリッシュ、お元気ですか？"
+ ],
+ "코리쉬 대왕이 참으로 듬직하지!": [
+  "King Ko-ri-lish is truly solid!",
+  "King Ko-ri-lish is truly solid!",
+  "コリッシュ大王は本当にしっかりしている！"
+ ],
+ "코리쉬님은 잘 지내시고 계신겠지?": [
+  "I hope you're doing well, Ko-ri-shi?",
+  "你一切安好嗎，Ko-ri-shi？",
+  "コリシさんは大丈夫ですか？"
+ ],
+ "코인 미션 준비 중": [
+  "Coin quests coming soon",
+  "金幣任務準備中",
+  "コインミッション準備中"
+ ],
+ "코인을 받는 중…": [
+  "Receiving coins...",
+  "正在接收硬幣...",
+  "コインを受領中..."
+ ],
+ "크게": [
+  "High",
+  "大",
+  "大"
+ ],
+ "탈퇴": [
+  "Delete account",
+  "刪除帳號",
+  "退会"
+ ],
+ "탐정 나로": [
+  "Detective Naro",
+  "偵探ナロ",
+  "探偵ナロ"
+ ],
+ "탐험가 버프": [
+  "Explorer Buff",
+  "探險家增強",
+  "探険家バフ"
+ ],
+ "탐험모 프로나운": [
+  "Proven",
+  "探險モ プロナウン",
+  "探険モ プロナウン"
+ ],
+ "터치해서 코인 받기": [
+  "Touch to receive coins",
+  "觸碰以獲得硬幣",
+  "タッチしてコインを入手する"
+ ],
+ "테스트 시작": [
+  "Test Start",
+  "測試開始",
+  "テスト開始"
+ ],
+ "튜토리얼": [
+  "Tutorial",
+  "教學",
+  "チュートリアル"
+ ],
+ "튜토리얼에서 작은 힌트를 찾아볼까?": [
+  "Try finding a small hint in the tutorial?",
+  "試著在教學中尋找一個小提示嗎？",
+  "チュートリアルで小さなヒントを探してみる？"
+ ],
+ "트랜스, 넌 정말 특별한 아이들이야.": [
+  "Trans, you're truly special kids.",
+  "轉，你們真是特別的孩兒。",
+  "トランス、あなたは本当に特別な子どもたちだ。"
+ ],
+ "틀려도 괜찮아, 다시 해 보면 돼!": [
+  "It's okay to be wrong, just try again!",
+  "錯了也沒關係，再試一次吧！",
+  "間違っていても大丈夫、もう一度やってみよう！"
+ ],
+ "티어 결과를 정리 중…": [
+  "Sorting tier results...",
+  "整理等級結果中…",
+  "階級結果を整理中…"
+ ],
+ "티켓": [
+  "Ticket",
+  "門票",
+  "チケット"
+ ],
+ "파란 깃털 기사 두두": [
+  "Blue Feather Knight Dudo",
+  "藍色羽毛騎士杜杜",
+  "青い羽の騎士 ドゥド"
+ ],
+ "판": [
+  "games",
+  "局",
+  "回"
+ ],
+ "판매 확인 필요": [
+  "Check availability",
+  "確認販售狀態",
+  "販売状況を確認"
+ ],
+ "판정 중…": [
+  "Judging...",
+  "判決中…",
+  "判定中…"
+ ],
+ "패배": [
+  "Defeat",
+  "失敗",
+  "敗北"
+ ],
+ "페이지 상태:": [
+  "Page status:",
+  "頁面狀態：",
+  "ページ状態："
+ ],
+ "편지": [
+  "Letter",
+  "書簡",
+  "手紙"
+ ],
+ "편집할 감정표현 슬롯": [
+  "Edit emotion expression slot",
+  "編輯情緒表達槽",
+  "編集する感情表現スロット"
+ ],
+ "포켓볼 안쪽이요? 엄청 럭셔리하답니다!": [
+  "Is the pocket billiards inner part? It's incredibly luxurious!",
+  "是台球內側嗎？真的非常豪華！",
+  "ポケットボールの内側ですか？とても高級ですね！"
+ ],
+ "포켓볼에 오래 갇혀있었더니 뻐근하네!": [
+  "I've been stuck in pocket ball for a long time, it's so boring!",
+  "我已經被困在口袋球裡很久了，真是無聊啊！",
+  "ポケットボールに長時間閉じ込められて、まったく面白いことないね！"
+ ],
+ "표시 중": [
+  "Marking",
+  "標記中",
+  "マーク中"
+ ],
+ "품사 조합": [
+  "Element Combination",
+  "元素組合",
+  "元素組合"
+ ],
+ "품사 조합 JSON 저장": [
+  "Item Combination JSON Save",
+  "品詞組合 JSON 保存",
+  "品詞組合 JSON 保存"
+ ],
+ "프레임": [
+  "Frame",
+  "框架",
+  "フレーム"
+ ],
+ "프레임 미리보기": [
+  "Frame Preview",
+  "預覽畫面",
+  "フレームプレビュー"
+ ],
+ "프레임 변경하기": [
+  "Change your frame",
+  "更換相框",
+  "フレームを変更"
+ ],
+ "프레임 크게 보기": [
+  "View in Large Frame",
+  "以大框觀看",
+  "フレームを大きく表示する"
+ ],
+ "프로나운 아저씨! 여기에요!!": [
+  "Mr. ProNown! Here I am!!",
+  "Mr. ProNown! 這裡我！",
+  "プロノウ、おじさん！ここにいます！！"
+ ],
+ "프로나운 아저씨! 저 이제 숙녀 다 됐죠?": [
+  "Mr. ProNown! I'm now a lady, right?",
+  "先生、プロナウン様！今、私は女性になりましたか？",
+  "プロナウン様！今、私は女性になりましたか？"
+ ],
+ "프로나운 얼굴": [
+  "Pronoun",
+  "代名詞",
+  "代名詞"
+ ],
+ "프로나운? 그 구닥다리 아저씨는 별로야~": [
+  "ProNoun? That old coot isn't very impressive~",
+  "ProNoun？那老傢伙根本沒什麼特別的～",
+  "プロナウ？その古びたおじさん、まったく無意味ですね～"
+ ],
+ "프로나운군 언제나 그대를 믿고있다네.": [
+  "ProNoun, I always believe in you.",
+  "ProNoun，我始終相信你。",
+  "プロノン、いつもあなたを信じている。"
+ ],
+ "프로나운군, 우리 아들 나로를 항상 대신해줘서 고맙다네.": [
+  "Pro Nawn, thank you so much for always representing my son, Naro.",
+  "親愛的普羅納文，謝謝你一直為我的兒子納羅代為出頭。",
+  "プロナウン、いつも息子のナロを代弁してくださって、本当にありがとう。"
+ ],
+ "프로나운님! 출발하시죠 트랜스!!": [
+  "Mr. ProNown! Let's go, Trans!!",
+  "Mr. ProNown! 開始吧，轉換！！",
+  "Mr. ProNown! トランス、出発せよ！！"
+ ],
+ "프로나운님~ 잘 지내고 있어요?": [
+  "Hi ProNown~ How have you been?",
+  "嗨 ProNown~ 你最近還好吧？",
+  "こんにちは ProNown～ お元気ですか？"
+ ],
+ "프로펠러 모자 두두": [
+  "Propeller Hat Dudo",
+  ".propeller hat dudo",
+  "プロペラーハット ドゥドー"
+ ],
+ "프로필": [
+  "Profile",
+  "個人檔案",
+  "プロフィール"
+ ],
+ "프로필 설정": [
+  "Edit profile",
+  "編輯個人檔案",
+  "プロフィール編集"
+ ],
+ "프로필에서 감정표현을 장착해 주세요.": [
+  "Please attach emotion expression from profile.",
+  "請從個人檔案中附加情緒表達。",
+  "プロフィールから感情表現を付与してください。"
+ ],
+ "프로필을 네 취향대로 꾸며 봐!": [
+  "Customize your profile the way you like!",
+  "自訂你的個人檔案！",
+  "プロフィールを、あなたが好きなようにカスタマイズしてみよう！"
+ ],
+ "프리미엄 구독": [
+  "Premium membership",
+  "訂閱進階方案",
+  "プレミアム登録"
+ ],
+ "프리미엄 이용 중": [
+  "Premium Usage",
+  "使用中",
+  "プレミアム利用中"
+ ],
+ "프리미엄 플랜": [
+  "Premium",
+  "進階方案",
+  "プレミアム"
+ ],
+ "프리미엄 플랜 · 무제한": [
+  "Premium · Unlimited",
+  "進階方案 · 無限次",
+  "プレミアム・無制限"
+ ],
+ "프리미엄 플랜 구독 시 사용 가능": [
+  "Available with Premium",
+  "訂閱進階方案即可使用",
+  "プレミアムで利用できます"
+ ],
+ "프린서플": [
+  "Prinseful",
+  "Prinseful",
+  "プリンセフル"
+ ],
+ "프린서플 영상 학습": [
+  "Principle videos",
+  "Principle 影片學習",
+  "プリンシプル動画"
+ ],
+ "프린서플 학습 카드 3개 완료": [
+  "Finish 3 Principle cards",
+  "完成 3 張 Principle 學習卡",
+  "プリンシプルカードを3枚完了"
+ ],
+ "플랜 변경": [
+  "Plans",
+  "變更方案",
+  "プラン変更"
+ ],
+ "플랜 안내": [
+  "Plan Guide",
+  "計畫說明",
+  "プランガイド"
+ ],
+ "플레이 기록": [
+  "Play Record",
+  "遊戲紀錄",
+  "プレイ記録"
+ ],
+ "플레이어": [
+  "Player",
+  "玩家",
+  "プレイヤー"
+ ],
+ "필드": [
+  "Field",
+  "場地",
+  "場地"
+ ],
+ "필드 카드를 누르면 손으로 · 끌어서 순서 변경": [
+  "Press the field card to drag and reorder by hand.",
+  "按場地卡拖曳並重新排序。",
+  "フィールドカードを押すと手で引っ張り順序を変更できます。"
+ ],
+ "필드에 놓기": [
+  "Place on field",
+  "放在場地",
+  "フィールドに配置する"
+ ],
+ "하나의 덱. 다섯 장의 시작. 다음 최고점은 누구?": [
+  "One deck. Five cards to start. Next highest score?",
+  "一個牌組。五張起始牌。下一個最高分是誰？",
+  "一つのデッキ。五枚のスタート。次の最高スコアは誰？"
+ ],
+ "하루 2회": [
+  "2 per day",
+  "每天 2 次",
+  "1日2回"
+ ],
+ "학사모 아리": [
+  "Professor Ari",
+  "學士模阿里",
+  "教授アリ"
+ ],
+ "학생": [
+  "Student",
+  "學生",
+  "生徒"
+ ],
+ "학습": [
+  "Study",
+  "學習",
+  "学習"
+ ],
+ "학습 기록 저장 중…": [
+  "Saving learning record...",
+  "儲存學習記錄中...",
+  "学習記録を保存中..."
+ ],
+ "학습 다시 시작": [
+  "Restart learning",
+  "重新學習",
+  "学習を再開する"
+ ],
+ "학습 설정": [
+  "Learning Settings",
+  "學習設定",
+  "学習設定"
+ ],
+ "학습 시작": [
+  "Start learning",
+  "開始學習",
+  "学習を開始する"
+ ],
+ "학습 완료": [
+  "Learning completed",
+  "學習完成",
+  "学習完了"
+ ],
+ "학습 완료 · +": [
+  "Learning complete · +",
+  "學習完成 · +",
+  "学習完了 · +"
+ ],
+ "학습 전": [
+  "Before learning",
+  "學習之前",
+  "学習前"
+ ],
+ "한 판씩 즐기다 보면 실력도 쑥쑥!": [
+  "Enjoy one round at a time, and your skills will grow rapidly!",
+  "一局ずつ楽しんで、スキルはどんどん上達します！",
+  "一局ずつ楽しんで、スキルはどんどん上達します！"
+ ],
+ "한국어 뜻도 읽기": [
+  "Read Korean meaning",
+  "閱讀韓語意思",
+  "閱讀韓語意味"
+ ],
+ "한국에서는 무료 체험 시작 후": [
+  "In Korea, after starting your trial, use",
+  "在韓國，試用開始後須在",
+  "韓国では無料体験開始後、"
+ ],
+ "한국에서는 스토어에서 첫 청구에 추가 동의해야 유료로 전환돼요. 결제 계정의 알림을 확인해 주세요.": [
+  "In South Korea, you need to give additional consent in the store for the first charge to switch to paid. Please check the payment account notifications.",
+  "在韓國，您需要在商店中為首次扣費提供額外同意，才能轉為付費。請檢查付款帳戶的提醒。",
+  "韓国では、初めての請求時にストアで追加の承認が必要で、有料に変更されます。決済アカウントの通知をご確認ください。"
+ ],
+ "한글 배우듯이 영어를 배울 수 있다면.. 얼마나 좋을까.": [
+  "If you can learn English as you would learn Korean, how wonderful that would be..",
+  "如果可以像學習韓語一樣學習英語，該有多好啊..",
+  "もし韓国語のように英語を学べば、どんなに素晴らしいことだろうか。"
+ ],
+ "한글·영문·숫자·공백·_ . -로 1~16자 입력해 주세요.": [
+  "Enter 1~16 characters including Korean, English, numbers, spaces, _, ., and -.",
+  "請輸入1~16個字符，包含韓文、英文、數字、空格、_、. 和 -。",
+  "半角英文字、数字、空白、_ . - を含めて1〜16文字で入力してください。"
+ ],
+ "한글과 영어의 합체! 코리쉬!!": [
+  "Korean and English combined! Koreish!!",
+  "韓文與英文的結合！韓式！！",
+  "韓国語と英語の融合！コリッシュ！！"
+ ],
+ "한스 대왕님을 위해!": [
+  "For King Hans!",
+  "為漢斯大王而戰！",
+  "ハンスの王のために！"
+ ],
+ "한스 대왕님의 자리를 이어야해..": [
+  "I have to take the place of King Hans...",
+  "我必須接下漢斯大王的位子...",
+  "私はハンス王の座を取らなければならない..."
+ ],
+ "한스대왕님이 오랜만에 보고 싶네!": [
+  "I miss King Hans so much!",
+  "我好想見到漢斯國王啊！",
+  "長い間、ハンス王を待ち望んでいます！"
+ ],
+ "함께 시작해요": [
+  "Ready to play?",
+  "準備開始吧！",
+  "一緒に始めよう"
+ ],
+ "함께하기": [
+  "Co-op",
+  "一起玩",
+  "合作"
+ ],
+ "함께한 플레이어": [
+  "Players you played with",
+  "你曾一起游玩的玩家",
+  "あなたが一緒にプレイしたプレイヤー"
+ ],
+ "함께한 플레이어 보기": [
+  "View Players I've Played With",
+  "查看我曾一起玩過的玩家",
+  "プレイしたプレイヤーを確認"
+ ],
+ "함께할 상대": [
+  "Partner",
+  "對手",
+  "相手"
+ ],
+ "항목을 선택해 주세요": [
+  "Please select an item",
+  "請選擇項目",
+  "アイテムを選択してください"
+ ],
+ "항복하고 결과 보기": [
+  "Surrender and view result",
+  "投降並觀看結果",
+  "降伏して結果を確認する"
+ ],
+ "항복하고 결과를 볼까요?": [
+  "Give up and view the result?",
+  "是否投降並查看結果？",
+  "surrender して結果を確認しますか？"
+ ],
+ "항복하기": [
+  "Surrender",
+  "投降",
+  "降参する"
+ ],
+ "항상 맑은 날일 순 없지~ 그치 버프야?": [
+  "It's not going to be a clear day every day, huh~? Shouldn't this buff end?",
+  "那不會每天都是晴天吧～這增益該結束了嗎？",
+  "それは毎日が晴れの日とは限らないね～このバフは終わらねばならない？"
+ ],
+ "해당 분류": [
+  "This category",
+  "此分類",
+  "この分類"
+ ],
+ "해당 스토어의 최신 앱에서 구독할 수 있어요.": [
+  "Update the app in your store to subscribe.",
+  "請更新至最新版本以訂閱。",
+  "ストアで最新版に更新してから登録してください。"
+ ],
+ "해적 버프": [
+  "Pirate Buff",
+  "海盜增益",
+  "海賊バフ"
+ ],
+ "해적 프로나운": [
+  "Pirate ProNown",
+  "海盜 ProNown",
+  "海賊 プロナウン"
+ ],
+ "해지 시 결제한 기간까지 이용할 수 있어요. 환불은 결제한 스토어에 요청해 주세요.": [
+  "After cancellation, access continues until the paid period ends. Request refunds from your store.",
+  "取消後仍可使用至付費期滿。退款請向原購買平台申請。",
+  "解約後も支払い済みの期間は利用できます。返金は購入したストアに申請してください。"
+ ],
+ "현재": [
+  "Now",
+  "目前",
+  "現在"
+ ],
+ "현재 경기는 패배로 처리됩니다.": [
+  "The current game will be marked as a loss.",
+  "目前的遊戲將被視為失敗。",
+  "現在のゲームは敗北と扱われます。"
+ ],
+ "현재 닉네임과 다른 이름을 입력해 주세요.": [
+  "Please enter a name different from your current nickname.",
+  "請輸入與您目前昵稱不同的名字。",
+  "現在のニックネームと異なる名前を入力してください。"
+ ],
+ "현재 방에서 나온 뒤 탈퇴해 주세요.": [
+  "Leave the room before deleting your account.",
+  "請先離開房間再刪除帳號。",
+  "ルームを退出してから退会してください。"
+ ],
+ "형! 같이 가! 나는 다 따라하지 못한단 말이야!": [
+  "Bro! Let's go! I can't possibly follow you!",
+  "哥哥！一起走吧！我根本追不上你！",
+  "兄さん！行ってみよう！私はまったくついていけない！"
+ ],
+ "형식": [
+  "Format",
+  "格式",
+  "形式"
+ ],
+ "형식 문장": [
+  "Template sentence",
+  "範本句子",
+  "テンプレート文"
+ ],
+ "형용사": [
+  "Adjective",
+  "形容詞",
+  "形容詞"
+ ],
+ "홈": [
+  "Home",
+  "首頁",
+  "ホーム"
+ ],
+ "홈 메뉴": [
+  "Home Menu",
+  "首頁選項",
+  "ホームメニュー"
+ ],
+ "홈 배경": [
+  "Home Background",
+  "首頁背景",
+  "ホーム背景"
+ ],
+ "홈 설정 열기": [
+  "Home settings",
+  "首頁設定",
+  "ホーム設定"
+ ],
+ "홈 캐릭터 선택": [
+  "Home Character Selection",
+  "首頁角色選擇",
+  "ホームキャラクター選択"
+ ],
+ "화가 아리": [
+  "Artistic Ari",
+  "藝術之 Ari",
+  "アーティスティック・アリ"
+ ],
+ "화관 아리": [
+  "Hwa-gon Ari",
+  "化官 Ari",
+  "化官 アリ"
+ ],
+ "확률": [
+  "Probability",
+  "機率",
+  "確率"
+ ],
+ "확인": [
+  "Confirm",
+  "確認",
+  "確認"
+ ],
+ "확인을 위해 ‘탈퇴’를 입력해 주세요.": [
+  "Type “탈퇴” to confirm.",
+  "請輸入「탈퇴」確認。",
+  "確認のため「탈퇴」と入力してください。"
+ ],
+ "활성화 일수": [
+  "Days played",
+  "活躍天數",
+  "プレイ日数"
+ ],
+ "황금 날개 트랜스": [
+  "Golden Wing Trans",
+  "黃金之翼轉",
+  "黄金の翼トランス"
+ ],
+ "황금 왕관 프로나운": [
+  "Golden Crown Pro Crown",
+  "黃金王冠PRO冠",
+  "黄金王冠プロカrown"
+ ],
+ "회": [
+  "times",
+  "次",
+  "回"
+ ],
+ "회 ·": [
+  "Round ·",
+  "回合 ·",
+  "回·"
+ ],
+ "회 · 최대 간격": [
+  "Round · Max Gap",
+  "回合 · 最大間隔",
+  "回合 · 最大間隔"
+ ],
+ "회 오픈": [
+  "Round Open",
+  "回合開啟",
+  "回合開設"
+ ],
+ "회원 탈퇴": [
+  "Delete account",
+  "刪除帳號",
+  "アカウント削除"
+ ],
+ "획득": [
+  "Obtained",
+  "取得",
+  "取得"
+ ],
+ "획득 코인": [
+  "Coins earned",
+  "獲得金幣",
+  "獲得コイン"
+ ],
+ "획득한 아이템으로 내 모습을 꾸밀 공간이에요.": [
+  "You can customize your appearance with the items you've obtained.",
+  "你可以使用獲得的物品來打造自己的外貌。",
+  "あなたが獲得したアイテムを使って、自分の外見をカスタマイズできます。"
+ ],
+ "효과음": [
+  "Sound effects",
+  "音效",
+  "効果音"
+ ],
+ "효과음 단계": [
+  "Sound effect stage",
+  "音效階段",
+  "効果音ステージ"
+ ],
+ "후 무료 오픈": [
+  "Later free open",
+  "後免費開放",
+  "後無料オープン"
+ ],
+ "히어로 프로나운": [
+  "Hero Pronown",
+  "英雄專屬",
+  "ヒーロー プロナウン"
+ ],
+ "힘 싸움하면 나지!": [
+  "Win with strength!",
+  "以力量獲勝！",
+  "力で勝利を！"
+ ],
+ "＋ 방 만들기": [
+  "+ Create Room",
+  "+ 創建房間",
+  "＋ 開設部屋"
+ ]
+}

@@ -1,3 +1,4 @@
+import {useLocale} from "./Language.js";
 import {Learning,PlanCover,Plans,OnlineFriends} from './PlanPanels.js';
 import {hasPlan} from '../shared/plans.js';
 import {dailyQuest} from '../shared/dailyQuests.js';
@@ -53,6 +54,7 @@ export function GameHub(p:Props){
  useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMailOpen(false);setPublicVideos(false);setTab(current=>current==='ranking'?'home':current);if(!tutorialRequired)setTutorialStep(null);setDialog(null);setEditProfile(false);setRoomsOpen(false);setCharacterPicker(false);}};addEventListener('keydown',close);return()=>removeEventListener('keydown',close)},[tutorialRequired]);
  const update=(next:HubSave)=>{setSave(next);try{localStorage.setItem(key,JSON.stringify(next));}catch{setDialog({title:'저장 공간 확인',body:'기기 저장 공간이 부족해 설정을 저장하지 못했어요.'});}};
  const leaguePoints=p.community?.leaguePoints?.silver??0,character=COSMETICS.find(c=>c.id===save.character)!,background=COSMETICS.find(c=>c.id===save.background)!,frame=COSMETICS.find(c=>c.id===save.frame);
+ const locale=useLocale();
  const [speech,setSpeech]=useState(()=>({text:pickHomeDialogue(character.id),serial:0,characterId:character.id}));
  const speak=()=>setSpeech(old=>({text:pickHomeDialogue(character.id,old.text),serial:old.serial+1,characterId:character.id}));
  useEffect(()=>{setSpeech(old=>old.characterId===character.id?old:{text:pickHomeDialogue(character.id,old.text),serial:old.serial+1,characterId:character.id});},[character.id]);
@@ -111,7 +113,7 @@ export function GameHub(p:Props){
       <OnlineFriends community={p.community} send={p.send} connected={p.connected}/>
       <button type="button" className="hub-ranking-trigger" aria-label="랭킹" aria-haspopup="dialog" onClick={()=>switchTab('ranking')}><ControlIcon name="ranking"/></button>
      </div>
-     <HomeCharacter key={character.id} character={character} speech={speech} onInteract={speak}/>
+     <HomeCharacter key={character.id+locale} character={character} speech={locale==="ko"?speech:{...speech,text:homeGreetings[locale][speech.serial%3]}} onInteract={speak}/>
      <div className="hub-play">
       <button type="button" className="current-plan" onClick={openPlans}>{subscribed?'프리미엄 플랜':'무료 플랜'} ›</button>
       <div className="session-quick">
@@ -155,3 +157,9 @@ export function GameHub(p:Props){
   {editProfile&&<div className="hub-modal-backdrop" onClick={()=>setEditProfile(false)}><section className="hub-modal" role="dialog" aria-modal="true" aria-label="프로필 설정" onClick={e=>e.stopPropagation()}><h2>나의 프로필</h2>{p.community?.superUser&&<small>슈퍼계정</small>}<Avatar kind={p.profile.avatar} profileId={save.profile} frameId={save.frame}/><NicknameChange name={p.name} coins={p.profile.coins} revision={save.revision??0} free={p.community?.superUser===true} connected={p.connected} result={p.nicknameResult??null} send={p.send}/><div className="profile-picker" role="group" aria-label="보유 프로필">{COSMETICS.filter(c=>c.type==='profile'&&save.owned.includes(c.id)).map(c=><button key={c.id} aria-label={c.name+' 선택'} aria-pressed={save.profile===c.id} disabled={!p.connected} onClick={()=>equip(c.id)}><img src={c.image} alt={c.name}/></button>)}</div></section></div>}
  </main>;
 }
+
+const homeGreetings={
+ en:["Ready to play?","Let's build a sentence!","Try a new card combination!"],
+ ja:["準備はいい？","一緒に英文を作ろう！","新しいカードの組み合わせを試そう！"],
+ 'zh-TW':["準備好了嗎？","一起造英文句子吧！","試試新的卡牌組合！"]
+};
