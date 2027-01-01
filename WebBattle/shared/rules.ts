@@ -1,8 +1,9 @@
+import {nonfinite} from './nonfinite.js';
 import {cardSentenceExample} from './card-sentence-example.js';
 import { CheckPlayableSegment, LearningPosType, type LearningGrammarCheckResult } from './LearningLocalGrammarChecker.js';
 import {parseToInfinitive} from './to-infinitive-grammar.js';
 // Rendering identifiers map explicitly to the original numeric Unity POS enum.
-export type Kind = 'pronoun' | 'proper' | 'count' | 'mass' | 'article' | 'indefinite' | 'possessive' | 'verb' | 'be' | 'do' | 'modal' | 'not' | 'frequency' | 'adverb' | 'preposition' | 'very' | 'to-infinitive' | 'adjective' | 'get2' | 'get3' | 'rob' | 'exchange' | 'protect' | 'nothing';
+export type Kind = 'pronoun' | 'proper' | 'count' | 'mass' | 'article' | 'indefinite' | 'possessive' | 'verb' | 'be' | 'do' | 'modal' | 'not' | 'frequency' | 'adverb' | 'preposition' | 'very' | 'gerund' | 'to-infinitive' | 'adjective' | 'get2' | 'get3' | 'rob' | 'exchange' | 'protect' | 'nothing';
 export type Card = { id: string; kind: Kind; variant?: string };
 export const CATALOG: Record<Kind, { name: string; symbol: string; example: string; sheet: number; col: number; row: number; tone: string; source?:string }> = {
  indefinite: { name: '부정관사', symbol: 'A', example: 'a · an', sheet: 2, col: 0, row: 2, tone: 'gold' },
@@ -13,6 +14,7 @@ export const CATALOG: Record<Kind, { name: string; symbol: string; example: stri
  adverb: { name: '부사', symbol: 'ADV', example: 'now · then · soon', sheet: 5, col: 1, row: 2, tone: 'pink' },
  preposition: { name: '전치사', symbol: 'PREP', example: 'in · on · at · by · to', sheet: 4, col: 1, row: 1, tone: 'gold' },
  very: { name: 'Very', symbol: 'VERY', example: 'very', sheet: 5, col: 3, row: 2, tone: 'pink' },
+ gerund:{name:'동명사',symbol:'ING',example:'reading · swimming',sheet:8,col:0,row:0,tone:'green'},
  'to-infinitive': { name: 'To부정사', symbol: 'TO', example: 'to + 동사 한 장 · 명사적/형용사적/부사적 용법 · 뒤에 목적어 가능', sheet: 6, col: 0, row: 0, tone: 'green' },
  pronoun: { name: '대명사', symbol: 'P', example: 'I · you · we', sheet: 1, col: 2, row: 0, tone: 'coral' },
  proper: { name: '고유명사', symbol: 'PROPN', example: 'Naro', sheet: 2, col: 2, row: 0, tone: 'blue' },
@@ -33,7 +35,8 @@ export const CATALOG: Record<Kind, { name: string; symbol: string; example: stri
 export const CARD_POS: Record<Kind, LearningPosType | null> = {
  indefinite: LearningPosType.DT_AN, do: LearningPosType.DO, modal: LearningPosType.MODAL,
  not: LearningPosType.RB_NOT, frequency: LearningPosType.RB_FREQ, adverb: LearningPosType.RB,
- preposition: LearningPosType.IN, very: LearningPosType.RB, 'to-infinitive': LearningPosType.TO_VB,
+ preposition: LearningPosType.IN, very: LearningPosType.RB, gerund: LearningPosType.CC, // boundary in the legacy parser, scored by the phrase parser below
+  'to-infinitive': LearningPosType.TO_VB,
  pronoun: LearningPosType.PRP, possessive: LearningPosType.PRP_POS,
  proper: LearningPosType.PROPN,
  mass: LearningPosType.NNU, count: LearningPosType.NNC, article: LearningPosType.DT_THE,
@@ -57,6 +60,8 @@ export const VARIANTS: Record<string, { kind: Kind; sheet: number; col: number; 
  'frequency-thirteen': { kind:'frequency',sheet:5,col:1,row:1,multiply:1,add:0 },
  'adverb-plus2': { kind:'adverb',sheet:5,col:0,row:2,multiply:1,add:2 },
  'very-plus3': { kind:'very',sheet:5,col:2,row:2,multiply:1,add:3 },
+ 'gerund-plus2':{kind:'gerund',sheet:8,col:0,row:0,multiply:1,add:2},
+ 'gerund-x2':{kind:'gerund',sheet:8,col:1,row:0,multiply:2,add:0},
  'to-infinitive-plus2': { kind:'to-infinitive',sheet:6,col:1,row:0,multiply:1,add:2 },
  'to-infinitive-x2': { kind:'to-infinitive',sheet:6,col:2,row:0,multiply:2,add:0 },
  'to-infinitive-div2': { kind:'to-infinitive',sheet:6,col:3,row:0,multiply:0.5,add:0 },
@@ -95,13 +100,9 @@ export const EXTRA_DECK_COPIES: Partial<Record<Kind,number>> = {
  adjective:1,adverb:1,preposition:1,get3:1
 };
 export const DECK_FACES: Omit<Card,'id'>[] = [
- ...(Object.keys(CATALOG) as Kind[]).filter(kind=>kind!=='very'&&kind!=='to-infinitive'&&kind!=='proper').map(kind=>({kind})),
- ...Object.entries(VARIANTS).filter(([,face])=>face.kind!=='very'&&face.kind!=='to-infinitive'&&face.add!==-2).map(([variant,face])=>({kind:face.kind,variant})),
+ ...(Object.keys(CATALOG) as Kind[]).filter(kind=>kind!=='very'&&kind!=='gerund'&&kind!=='to-infinitive'&&kind!=='proper').map(kind=>({kind})),
+ ...Object.entries(VARIANTS).filter(([,face])=>face.kind!=='very'&&(face.kind!=='to-infinitive'||(face.sheet===6&&face.multiply>=1))&&face.add!==-2).map(([variant,face])=>({kind:face.kind,variant})),
  ...Object.entries(EXTRA_DECK_COPIES).flatMap(([kind,count])=>Array.from({length:count!},()=>({kind:kind as Kind})))
-];
-export const ADVANCED_DECK_FACES: Omit<Card,'id'>[] = [
- {kind:'to-infinitive'},
- ...Object.entries(VARIANTS).filter(([,face])=>face.kind==='to-infinitive'&&face.sheet===6&&face.multiply>=1).map(([variant])=>({kind:'to-infinitive' as const,variant}))
 ];
 export const faceKey = (card: Card | Omit<Card,'id'>) => `${card.kind}:${card.variant??'base'}`;
 export function cardEffect(card: Card) { const effect = card.variant ? VARIANTS[card.variant] : undefined; return effect?.kind === card.kind ? effect : { multiply:1, add:0 }; }
@@ -116,15 +117,16 @@ export function judge(kinds: Kind[]): Judgment {
  let adjectiveRun=0,adverbRun=0;
  for(const kind of kinds){adjectiveRun=kind==='adjective'?adjectiveRun+1:0;adverbRun=['adverb','frequency','very'].includes(kind)?adverbRun+1:0;const message=adjectiveRun>3?'형용사는 연속 3장까지 사용할 수 있습니다.':adverbRun>2?'부사는 연속 2장까지 사용할 수 있습니다.':'';if(message)return {valid:false,patternType:1,message,debugLog:'[BattleSyntax] modifier chain limit',usedStartIndex:0,usedLength:0,points:0,reason:message,spans:[]};}
  let result = CheckPlayableSegment(positions as LearningPosType[], false, true, true);
- if(kinds.includes('to-infinitive')){
+ if(kinds.includes('to-infinitive')||kinds.includes('gerund')){
   // Keep longest playable segment semantics while accepting the three infinitive uses.
   for(let length=Math.min(15,kinds.length);length>=1;length--){
    if(result.valid&&length<result.usedLength)break;
    let found=false;
    for(let start=0;start+length<=kinds.length;start++){
-    const parsed=parseToInfinitive(kinds.slice(start,start+length));
+    const seq=kinds.slice(start,start+length);
+    const parsed=nonfinite(seq)??parseToInfinitive(seq);
     if(!parsed)continue;
-    result={valid:true,patternType:parsed.pattern as LearningGrammarCheckResult['patternType'],message:`${parsed.pattern}형식 문장`,usedStartIndex:start,usedLength:length,debugLog:'[BattleSyntax] to-infinitive '+parsed.use};
+    result={valid:true,patternType:parsed.pattern as LearningGrammarCheckResult['patternType'],message:`${parsed.pattern}형식 문장`,usedStartIndex:start,usedLength:length,debugLog:'[BattleSyntax] '+('use' in parsed?'to-infinitive '+parsed.use:'nonfinite '+parsed.source)};
     found=true;break;
    }
    if(found)break;

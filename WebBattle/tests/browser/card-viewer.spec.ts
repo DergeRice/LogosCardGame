@@ -1,13 +1,15 @@
 import {guestContext} from './fixtures.js';
 import {test,expect} from './fixtures.js';
 
-test('card viewer lists the active deck without temporarily removed grammar cards',async({page})=>{
+test('card viewer lists the active deck including both nonfinite pairs',async({page})=>{
  await page.goto('/cards');
  await expect(page.getByRole('heading',{name:'카드 뷰어'})).toBeVisible();
- await expect(page.locator('.viewer-tile')).toHaveCount(71);
+ await expect(page.locator('.viewer-tile')).toHaveCount(75);
  await expect(page.getByRole('button',{name:/Very 카드 보기/})).toHaveCount(0);
  await page.getByRole('searchbox',{name:'카드 검색'}).fill('to부정사');
- await expect(page.locator('.viewer-tile')).toHaveCount(0);
+ await expect(page.locator('.viewer-tile')).toHaveCount(2);
+ await page.getByRole('searchbox',{name:'카드 검색'}).fill('동명사');
+ await expect(page.locator('.viewer-tile')).toHaveCount(2);
  await page.getByRole('searchbox',{name:'카드 검색'}).fill('일반동사');
  await page.getByRole('button',{name:'일반동사 카드 보기'}).first().click();
  await expect(page.getByRole('dialog',{name:'일반동사 카드 상세'})).toBeVisible();
@@ -31,7 +33,7 @@ test('card viewer scrolls through the full deck in landscape',async({browser,bro
  const phone=await context.newPage();
  try{
   await phone.goto('/cards');
-   await expect(phone.locator('.viewer-tile')).toHaveCount(71);
+   await expect(phone.locator('.viewer-tile')).toHaveCount(75);
   const before=await phone.evaluate(()=>({height:document.scrollingElement!.scrollHeight,top:scrollY,visible:innerHeight}));
   expect(before.height).toBeGreaterThan(before.visible);
   await phone.mouse.move(400,220);

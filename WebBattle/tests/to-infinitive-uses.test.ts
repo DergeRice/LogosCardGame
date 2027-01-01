@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ADVANCED_DECK_FACES, judgeCards, type Kind} from '../shared/rules.js';
+import {DECK_FACES, judgeCards, type Kind} from '../shared/rules.js';
 import {cardSentenceExample} from '../shared/card-sentence-example.js';
 
 test('To infinitive noun, adjective and adverb uses include an optional object',()=>{
@@ -16,5 +16,5 @@ test('To infinitive noun, adjective and adverb uses include an optional object',
   assert.equal(judgment.valid,true,kinds.join(' '));assert.equal(judgment.usedLength,kinds.length);assert.equal(judgment.patternType,form);
   const example=cardSentenceExample(cards,judgment).example!;assert.equal(example.english,english);assert.deepEqual(example.parts.map(p=>p.cardId),cards.map(c=>c.id));
  }
- assert.deepEqual(ADVANCED_DECK_FACES.map(c=>c.variant??'base'),['base','to-infinitive-plus2','to-infinitive-x2']);
+ assert.deepEqual(DECK_FACES.filter(c=>c.kind==='to-infinitive').map(c=>c.variant??'base'),['to-infinitive-plus2','to-infinitive-x2']);
 });

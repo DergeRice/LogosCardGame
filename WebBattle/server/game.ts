@@ -23,7 +23,7 @@ import {fieldCards,canTransferCard} from '../shared/cardViews.js';
 import { randomInt, randomUUID, randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 export interface GameSocket { readonly readyState: number; readonly bufferedAmount: number; send(data: string): void; close(code?: number, reason?: string): void; terminate(): void; }
 type WebSocket = GameSocket;
-import { judgeCards, DECK_FACES, ADVANCED_DECK_FACES, RULES, EXCHANGE_REPLIES, type Card, type Kind, type Difficulty, type Judgment, type RoomView, type RoomListing, type Decision, type ExchangeRequest, type Reaction, type DrawVote, type RobNotice } from '../shared/rules.js';
+import { judgeCards, DECK_FACES, RULES, EXCHANGE_REPLIES, type Card, type Kind, type Difficulty, type Judgment, type RoomView, type RoomListing, type Decision, type ExchangeRequest, type Reaction, type DrawVote, type RobNotice } from '../shared/rules.js';
 import { chooseMove, thinkMs } from './ai.js';
 import {kstDay,type DailyUserStats} from './userStats.js';
 
@@ -373,7 +373,7 @@ export class Game {
    bot.rating=Math.max(range.floor,Math.min(range.ceiling??Infinity,candidate));
   });
   r.countdownStartedAt=undefined;r.countdownVersion=1;r.forfeiterId=undefined;r.resultPlayers=undefined;r.rulesVersion=6;r.goTarget=undefined;r.startedAt=0; r.phase = 'reveal'; r.matchId = randomUUID(); r.stageEndsAt = Date.now() + this.revealMs; r.endsAt = 0; r.finalRound=false; r.goCount = 0; r.highScore = 0; r.highHitScore=0; r.leaderId=undefined; r.drawVote=undefined; r.nextDrawRequestAt=0; r.testMode = false; r.decision = undefined; r.exchange=undefined; r.winner = undefined; r.reason = undefined; r.dealSerial = 0; r.log = []; r.discard = [];
-  const deckFaces=r.players.some(p=>p.ai==='hard'||p.ai==='veryHard')?[...DECK_FACES,...ADVANCED_DECK_FACES]:DECK_FACES;r.deckTotal=deckFaces.length;r.deck = shuffle(deckFaces.map(face=>({...face,id:randomUUID()}))); r.dealCursor=randomInt(r.players.length);
+  const deckFaces=DECK_FACES;r.deckTotal=deckFaces.length;r.deck = shuffle(deckFaces.map(face=>({...face,id:randomUUID()}))); r.dealCursor=randomInt(r.players.length);
   for (const p of r.players) this.resetPlayer(p);
   r.expiresAt = this.durationMs > 0 ? Date.now() + this.revealMs + this.dealingMs + this.durationMs + this.resultMs + 60_000 : 0;
   this.log(r, `${r.players.length}인 매칭 성사! 하나의 덱에서 카드를 나눕니다.`); this.broadcast(r);

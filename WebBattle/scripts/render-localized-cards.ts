@@ -6,7 +6,7 @@ import {copy,scenes} from './localized-card-copy.js';
 import {bubbles} from './comic-lettering.js';
 
 const langs=['en','ja','zh-TW'];
-if(bubbles.length!==order.length||scenes.length!==order.length||Object.keys({...CATALOG,...VARIANTS}).some(n=>!order.includes(n)))throw Error('Card artwork manifest mismatch');
+if(bubbles.length!==order.length||scenes.length!==order.length||Object.keys({...CATALOG,...VARIANTS}).some(n=>!n.startsWith('gerund')&&!order.includes(n)))throw Error('Card artwork manifest mismatch');
 for(const lang of langs)await mkdir('public/cards/'+lang,{recursive:true});
 const samples:Record<string,string>={
  count:'pen, book, doll, cat, girl, apple, desk',adjective:'big, old, kind, cold, red, rich, happy',mass:'water, milk, salt, bread, sand',frequency:'always, usually, often, sometimes, never',possessive:'my, your, his, her, our, their, its',pronoun:'you, he, we, me, us, him, mine, his',preposition:'in, on, at, by, to, for, with, about',adverb:'now, then, there, soon, early, away','to-infinitive':'to + verb'

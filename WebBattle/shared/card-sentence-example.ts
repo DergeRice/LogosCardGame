@@ -1,3 +1,4 @@
+import {nonfinite,nonfiniteExample} from './nonfinite.js';
 import {type Card,type Judgment,type Kind,CATALOG} from './rules.js';
 import {type SentenceExample,type ExampleRole} from './sentence-examples.js';
 import {parseToInfinitive,toInfinitiveExample} from './to-infinitive-grammar.js';
@@ -15,6 +16,7 @@ export function cardSentenceExample(cards:Card[],judgment:Judgment,index=0):Card
  const fail=(reason:string):CardExampleResult=>({example:null,reason,positions:seq});
  let contractedNegativeQuestion=false;
  if(!judgment.valid||!end)return fail('인정된 문장 구간이 없습니다.');
+ const frame=nonfinite(seq);if(frame)return {positions:seq,example:nonfiniteExample(used,frame)};
  const toParsed=parseToInfinitive(seq);
  if(toParsed)return {positions:seq,example:toInfinitiveExample(used,toParsed)};
  const adv=(k:Kind)=>k==='adverb'||k==='frequency';
@@ -195,6 +197,7 @@ export function cardSentenceExample(cards:Card[],judgment:Judgment,index=0):Card
  }
  for(let i=0;i<end;i++)if(words[i]==='a'&&/^[aeiou]/i.test(words[i+1]??''))words[i]='an';
  const parts=used.map((c,i)=>({text:i===0?words[i][0].toUpperCase()+words[i].slice(1):words[i],role:roles[i],kind:c.kind,cardId:c.id,gloss:gloss[i]}));
+ if(imperative&&seq[main]==='be'&&seq.includes('to-infinitive'))return fail('BE 명령문은 To부정사를 직접 보어로 쓸 수 없습니다.');
  const english=parts.map(p=>p.text).join(' ').replace(/ n't\b/g,"n't")+(question?'?':imperative?'!':'.');
  return {positions:seq,example:{id:`cards-${used.map(c=>c.id).join('-')}-${index}`,patternType:pattern,parts,english,korean:koreanSentence(),imperative,cardAligned:true}};
 }

@@ -1,12 +1,13 @@
+import {translate} from './localize.js';
 import {cardArt} from './cardArt.js';
 import {useLocale} from './Language.js';
 import {useEffect,useMemo,useState} from 'react';
-import {CATALOG,DECK_FACES,ADVANCED_DECK_FACES,cardFace,effectLabel,type Card,type Kind} from '../shared/rules.js';
+import {CATALOG,DECK_FACES,cardFace,effectLabel,type Card,type Kind} from '../shared/rules.js';
 import './card-viewer.css';
 
 type Group='all'|'grammar'|'special';
 const special=new Set<Kind>(['get2','get3','rob','exchange','protect','nothing']);
-const cards:Card[]=[...DECK_FACES,...ADVANCED_DECK_FACES].map((face,index)=>({...face,id:`viewer-${index}`}));
+const cards:Card[]=DECK_FACES.map((face,index)=>({...face,id:`viewer-${index}`}));
 
 
 export function CardViewer(){
@@ -18,8 +19,8 @@ export function CardViewer(){
   if(group==='grammar'&&special.has(card.kind))return false;
   if(group==='special'&&!special.has(card.kind))return false;
   const face=cardFace(card);
-  return `${face.name} ${face.symbol} ${face.example} ${card.variant??''} ${effectLabel(card)}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
- }),[group,query]);
+  return `${translate(face.name,lang)} ${face.name} ${face.symbol} ${face.example} ${card.variant??''} ${effectLabel(card)}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+ }),[group,query,lang]);
  useEffect(()=>{if(!selected)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setSelected(null)};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close)},[selected]);
  return <main className="viewer-page">
   <header className="viewer-header"><a className="viewer-brand" href="/">◇ LOGOS <span>CARD BATTLE</span></a><a className="viewer-back" href="/">게임으로 돌아가기 ↗</a></header>

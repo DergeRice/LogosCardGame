@@ -12,7 +12,7 @@ export function parseToInfinitive(kinds:readonly Kind[]):Parsed|null {
  const noun=(at:number):Noun|null=>{
   if(at>=end)return null;
   if(['pronoun','proper','mass'].includes(k[at]))return {start:at,end:at+1,head:at};
-  if(['article','indefinite','possessive'].includes(k[at])){let i=at+1;while(k[i]==='adjective')i++;if(k[i]==='count'||k[i]==='mass')return {start:at,end:i+1,head:i};}
+  if(['article','indefinite','possessive'].includes(k[at])){let i=at+1;while(k[i]==='adjective')i++;if(k[i]==='count'||(k[i]==='mass'&&k[at]!=='indefinite'))return {start:at,end:i+1,head:i};}
   return null;
  };
  const phrase=(at:number):ToPhrase|null=>{

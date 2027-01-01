@@ -12,8 +12,8 @@ import {cardSentenceExample} from '../shared/card-sentence-example.js';
 import {NineSlicePanel} from './BrandSprites.js';
 import {COSMETICS,readHubSave} from '../shared/store.js';
 
-const supplies:Kind[]=['pronoun','proper','count','mass','article','indefinite','possessive','verb','be','do','modal','not','adjective','adverb','frequency','preposition','very','to-infinitive'];
-const card=(kind:Kind):Card=>({id:crypto.randomUUID(),kind});
+const supplies:Kind[]=['pronoun','proper','count','mass','article','indefinite','possessive','verb','be','do','modal','not','adjective','adverb','frequency','preposition','very','to-infinitive','gerund'];
+const card=(kind:Kind):Card=>({id:crypto.randomUUID(),kind,...(kind==='gerund'||kind==='to-infinitive'?{variant:kind+'-plus2'}:{})});
 
 export function PracticeMode(){
  const guest=localStorage.getItem('logos-guest-name')??sessionStorage.getItem('logos-name')??'',saved=readHubSave('logos-hub-demo-v1:'+encodeURIComponent(guest));

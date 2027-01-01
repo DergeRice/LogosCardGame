@@ -17,7 +17,7 @@ export function observedSentence(result:AuditEvent,earlier?:AuditEvent):Observed
  if(!Number.isInteger(start)||!Number.isInteger(length)||!Number.isInteger(pattern)||Number(start)<0||Number(length)<1||Number(pattern)<1||Number(pattern)>5||Number(start)+Number(length)>cards.length)return null;
  const used=cards.slice(Number(start),Number(start)+Number(length)),positions=used.map(c=>CARD_POS[c.kind]);
  if(positions.some(p=>p===null||p===undefined))return null;
- const names=positions.map(p=>LearningPosType[p!]);
+ const names=positions.map((p,i)=>used[i].kind==='gerund'?'VBG':LearningPosType[p!]);
  return {key:names.join(' '),patternType:Number(pattern),positions:names,kinds:used.map(c=>c.kind),cards:used,time:result.time,accepted:result.details.accepted===true,ai:typeof result.details.actorAI==='boolean'?result.details.actorAI:null};
 }
 export type SentenceCombo={key:string;patternType:number;positions:string[];kinds:Kind[];count:number;scoredCount:number;aiCount:number;unknownActorCount:number;firstAt:number;lastAt:number};

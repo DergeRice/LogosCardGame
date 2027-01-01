@@ -8,7 +8,7 @@ import {ART} from '../src/theme.js';
 // and lets the browser scale each face directly, without atlas offsets.
 const output=join(process.cwd(),'public','cards');
 await mkdir(output,{recursive:true});
-const faces=[...Object.entries(CATALOG),...Object.entries(VARIANTS)].filter(([name])=>!name.startsWith('to-infinitive'));
+const faces=[...Object.entries(CATALOG),...Object.entries(VARIANTS)].filter(([name])=>!name.startsWith('to-infinitive')&&!name.startsWith('gerund'));
 // Match the printed card outline; remove the JPEG sheet behind its corners.
 const mask=Buffer.from(`<svg width="${ART.crop.width}" height="${ART.crop.height}"><rect width="${ART.crop.width}" height="${ART.crop.height}" rx="44" ry="44" fill="white"/></svg>`);
 for(const [name,face] of faces){
@@ -38,3 +38,4 @@ for(const [name,left] of toFaces){
  await sharp(toSheet).extract({...toCrop,left}).ensureAlpha().composite([{input:toMask,blend:'dest-in'}]).resize(488,693,{fit:'fill'}).webp({lossless:true,effort:5}).toFile(filename);
 }
 console.log(`Generated ${faces.length+toFaces.length} card faces to ${output}`);
+await import('./render-gerund.js');
