@@ -127,3 +127,5 @@
 
 /* Latin letters and numerals use the local Changa face; Korean falls back to the UI font. */
 .result-stage .result-heading h1,.result-stage .result-tier-name,.result-stage .result-rank>strong,.result-stage .result-rank>small,.result-stage .result-gold-origin>b,.result-stage .result-wallet>span,.result-stage .result-actions>button{font-family:'Changa',system-ui,sans-serif}
+
+.shell:has(.result-stage) > .toast.error { z-index: 240; }

@@ -18,6 +18,12 @@ for(const [mobile,practice] of [[false,false],[true,false],[true,true]]) test(`r
    await expect(page.getByRole('button',{name:'터치해서 코인 받기'})).toHaveCount(0);
    const home=page.getByRole('button',{name:'시작화면으로'});
    await expect(home).toBeInViewport();
+   await page.getByRole('button',{name:'다시 하기'}).click();
+   await expect.poll(()=>sent.some(m=>m.type==='retryMatch'&&m.matchId===room.matchId)).toBe(true);
+   socket.send(JSON.stringify({type:'error',message:'오늘 무료 대전을 모두 사용했어요.'}));
+   const notice=page.getByRole('alert');
+   await expect(notice).toBeVisible();
+   await notice.getByRole('button').click();
    await home.click();
    await expect.poll(()=>sent.some(m=>m.type==='leave')).toBe(true);
    return;

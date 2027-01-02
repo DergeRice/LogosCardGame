@@ -45,7 +45,8 @@ export function PersonalResult({player,room,connected,retry,home,children}:{play
   <p className="result-match-summary">경기 점수 {player.score.toLocaleString()}점 · 획득 포인트 {player.reward.toLocaleString()}{practice&&` · 골드 ${reward.toLocaleString()}`}</p>
   {!practice&&<><div className="result-gold-origin" ref={origin} aria-label={`획득 코인 ${reward}`}><CurrencyIcon currency="coin"/><b>+{reward.toLocaleString()}</b></div>
   <button className="result-tap" disabled={phase!=='ready'} onClick={e=>{e.stopPropagation();collect()}}>{phase==='rank'?'티어 결과를 정리 중…':phase==='ready'?'터치해서 코인 받기':phase==='flight'?'코인을 받는 중…':'보상 받음'}</button></>}
-  <div className="result-actions" onClick={e=>e.stopPropagation()}><button className="primary" disabled={!connected||Boolean(room.custom&&player.rematch)} onClick={retry}>다시 하기</button><button className="secondary" disabled={!connected} onClick={home}>시작화면으로</button></div>
+  {!connected&&<p role="status">재연결 중이에요. 시작화면으로 돌아갈 수 있어요.</p>}
+  <div className="result-actions" onClick={e=>e.stopPropagation()}><button className="primary" disabled={!connected||Boolean(room.custom&&player.rematch)} onClick={retry}>다시 하기</button><button className="secondary" onClick={home}>시작화면으로</button></div>
   {room.custom&&player.rematch&&<p className="result-wait" role="status">다른 플레이어를 기다리는 중</p>}
   {peopleOpen&&<section className="result-people-panel" role="dialog" aria-label="함께한 플레이어" onClick={event=>event.stopPropagation()}><header><b>함께한 플레이어</b></header>{children}</section>}
   {phase==='flight'&&<PixiResultGold origin={origin} target={wallet} onArrival={arrive}/>}

@@ -68,6 +68,25 @@ export class Game {
  rooms = new Map<string, Room>(); sessions = new Map<string, Player>();
  accounts = new Map<string,Account>(); accountSessions = new Map<string,AccountSession>();
  userStats = new Map<string,DailyUserStats>(); userStatsSince=Date.now();
+ roomResetDone=false;
+ closeAllRooms(){
+  for(const room of [...this.rooms.values()]){
+   if(room.phase==='result'||room.phase==='lobby'){
+    for(const player of [...room.players])if(!player.ai)this.leave(player);
+    this.rooms.delete(room.code);
+   }else this.cancel(room,'대전이 종료되어 홈으로 이동했어요.');
+  }
+  for(const player of this.sessions.values())if(player.room)this.leave(player);
+  this.publishRoomList();
+  this.roomResetDone=true;
+ }
+ private accountInBattle(previous?:Player){
+  if(!previous?.room)return false;
+  const room=this.rooms.get(previous.room);
+  if(room&&room.phase!=='result')return true;
+  this.leave(previous);
+  return false;
+ }
  welcomeRewardBackfillDone=false;
  durationMs: number; reconnectMs: number; lobbyMs: number; resultMs: number; matchingMs: number; revealMs: number; dealingMs: number; dealMs: number; decisionMs: number; humanDecisionMs:number;
  constructor(options: Options = {}) { this.unifiedPlay=options.unifiedPlay??false;this.planGate=options.planGate??this.unifiedPlay;this.planStores=options.planStores??[];this.ticketEconomy=options.ticketEconomy??false;this.membershipSales=options.membershipSales??false; this.adRewardsEnabled=options.adRewardsEnabled??false;this.purgePlayerAudit=options.purgePlayerAudit; this.auditSink=options.auditSink; this.minimumPlayers = options.minimumPlayers ?? RULES.minPlayers; this.durationMs = options.durationMs ?? RULES.matchSeconds * 1000; this.reconnectMs = options.reconnectMs ?? RULES.reconnectSeconds * 1000; this.lobbyMs = options.lobbyMs ?? 15 * 60_000; this.resultMs = options.resultMs ?? 30 * 60_000; this.matchingMs = options.matchingMs ?? RULES.matchingMs; this.revealMs = options.revealMs ?? RULES.revealMs; this.dealingMs = options.dealingMs ?? RULES.dealingMs; this.dealMs = options.dealMs ?? RULES.dealMs; this.decisionMs = options.decisionMs ?? RULES.decisionMs;this.humanDecisionMs=options.humanDecisionMs??RULES.humanDecisionSeconds*1000; }
@@ -146,7 +165,7 @@ export class Game {
    account.failedLogins=0;account.lockedUntil=0;
    const accountId=account.id;
    const previous=[...this.sessions.values()].find(other=>other!==p&&other.accountId===accountId);
-   if(previous?.room)return this.fail(p,'이 계정은 다른 대전에서 사용 중이에요.');
+   if(this.accountInBattle(previous))return this.fail(p,'이 계정은 다른 대전에서 사용 중이에요.');
    if(previous){previous.socket?.close(4001,'다른 창에서 계정에 로그인했습니다.');this.sessions.delete(previous.token);}
    if(p.accountId&&p.accountId!==account.id)return this.fail(p,'현재 계정에서 로그아웃한 뒤 다시 로그인해 주세요.');
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
@@ -188,7 +207,7 @@ export class Game {
    this.accounts.set(`google:${subHash}`,account);this.trackNewUser('newAccounts');
   }else{
    const previous=[...this.sessions.values()].find(other=>other!==p&&other.accountId===account!.id);
-   if(previous?.room)return this.fail(p,'이 Google 계정은 다른 대전에서 사용 중이에요.');
+   if(this.accountInBattle(previous))return this.fail(p,'이 Google 계정은 다른 대전에서 사용 중이에요.');
    if(previous){previous.socket?.close(4001,'다른 창에서 Google 계정에 로그인했습니다.');this.sessions.delete(previous.token);}
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
@@ -212,7 +231,7 @@ export class Game {
   }else{
    const accountId=account.id;
    const previous=[...this.sessions.values()].find(other=>other!==p&&other.accountId===accountId);
-   if(previous?.room)return this.fail(p,'이 Apple 계정은 다른 대전에서 사용 중이에요.');
+   if(this.accountInBattle(previous))return this.fail(p,'이 Apple 계정은 다른 대전에서 사용 중이에요.');
    if(previous){previous.socket?.close(4001,'다른 창에서 Apple 계정에 로그인했습니다.');this.sessions.delete(previous.token);}
    p.avatar=account.avatar??p.avatar;p.rating=account.rating;p.points=account.points;p.coins=account.coins??0;
   }
