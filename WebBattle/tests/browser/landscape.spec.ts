@@ -8,8 +8,8 @@ function fixture():RoomView{
  const players=Array.from({length:4},(_,i)=>({id:`player-${i}`,name:`게스트 ${1000+i}`,avatar:['pronoun','verb','adjective','count'][i] as 'pronoun'|'verb'|'adjective'|'count',rating:1000,ratingDelta:0,points:0,reward:0,score:i*3,ready:true,connected:true,handCount:5,handPreview:DECK_FACES.slice(i*5,i*5+5).map((c,j)=>({...c,id:`preview-${i}-${j}`})),draftPreview:DECK_FACES.slice(i*5,i*5+1).map((c,j)=>({...c,id:`draft-${i}-${j}`})),playedSentences:[DECK_FACES.slice(i*5,i*5+2).map((c,j)=>({...c,id:`played-${i}-${j}`}))],rematch:false,ai:false}));
  return {code:'123456',phase:'battle',matchId:'landscape-fixture',players,you:players[0].id,hand:DECK_FACES.slice(0,5).map((c,i)=>({...c,id:`landscape-${i}`})),handVersion:1,endsAt:0,stageEndsAt:0,nextDealAt:0,dealSerial:1,deckCount:19,deckTotal:39,usedCards:[],dealIntervalMs:0,goCount:0,multiplier:1,highScore:0,serverNow:Date.now(),actionAt:0,exchangeAt:0,reconnectMs:30000,durationMs:0,log:[],expiresAt:0};
 }
-test('short landscape opponent preview keeps cards and close button inside screen',async({browser})=>{
- const size={width:667,height:320};const context=await guestContext(browser,{viewport:size,isMobile:true,hasTouch:true,deviceScaleFactor:2});const page=await context.newPage();
+for(const size of [{width:667,height:320},{width:320,height:568},{width:390,height:844}])test("opponent "+size.width+" preview keeps cards and close button inside screen",async({browser})=>{
+ const context=await guestContext(browser,{viewport:size,isMobile:true,hasTouch:true,deviceScaleFactor:2});const page=await context.newPage();
  try{
   await page.routeWebSocket('**/socket',ws=>{ws.onMessage(()=>{ws.send(JSON.stringify({type:'session',token:'landscape-fixture',name:'게스트 1000',avatar:'pronoun',rating:1000,points:0}));ws.send(JSON.stringify({type:'state',room:fixture()}));});});
   await page.addInitScript(()=>sessionStorage.setItem('logos-entry','guest'));await page.goto('/',{waitUntil:'domcontentloaded'});await expect(page.locator('.battle')).toBeVisible();
@@ -18,7 +18,15 @@ test('short landscape opponent preview keeps cards and close button inside scree
   await expect(dialog.locator('.opponent-preview-cards img')).toHaveCount(8);
   const [d,x,h,c]=await Promise.all([dialog.boundingBox(),close.boundingBox(),heading.boundingBox(),cards.boundingBox()]);expect(d&&x&&h&&c).toBeTruthy();
   expect(d!.x).toBeGreaterThanOrEqual(0);expect(d!.x+d!.width).toBeLessThanOrEqual(size.width);expect(x!.x).toBeGreaterThanOrEqual(d!.x);expect(x!.x+x!.width).toBeLessThanOrEqual(d!.x+d!.width);expect(c!.y).toBeGreaterThanOrEqual(h!.y+h!.height-1);
+  expect(d!.y).toBeGreaterThan(0);
+  expect(d!.y+d!.height).toBeLessThan(size.height);
   await close.tap();await expect(dialog).toHaveCount(0);
+  if(size.width<size.height){
+   await page.getByRole('button',{name:/보관함 열기/}).tap();
+   await page.getByRole('button',{name:'보관함 닫기'}).tap();
+   await page.getByRole('button',{name:'설정 열기'}).tap();
+   await page.getByRole('button',{name:'설정 닫기'}).tap();
+  }
  }finally{await context.close();}
 });
 for(const size of [{width:667,height:320},{width:844,height:390},{width:932,height:430},{width:1024,height:768},{width:1920,height:1080}])test(`mobile landscape ${size.width}x${size.height}: board and hand fit, fullscreen can be tested`,async({browser})=>{

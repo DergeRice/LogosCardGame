@@ -101,7 +101,7 @@ export const EXTRA_DECK_COPIES: Partial<Record<Kind,number>> = {
 };
 export const DECK_FACES: Omit<Card,'id'>[] = [
  ...(Object.keys(CATALOG) as Kind[]).filter(kind=>kind!=='very'&&kind!=='gerund'&&kind!=='to-infinitive'&&kind!=='proper').map(kind=>({kind})),
- ...Object.entries(VARIANTS).filter(([,face])=>face.kind!=='very'&&(face.kind!=='to-infinitive'||(face.sheet===6&&face.multiply>=1))&&face.add!==-2).map(([variant,face])=>({kind:face.kind,variant})),
+ ...Object.entries(VARIANTS).filter(([,face])=>face.kind!=='very'&&face.kind!=='gerund'&&face.kind!=='to-infinitive'&&face.add!==-2).map(([variant,face])=>({kind:face.kind,variant})),
  ...Object.entries(EXTRA_DECK_COPIES).flatMap(([kind,count])=>Array.from({length:count!},()=>({kind:kind as Kind})))
 ];
 export const faceKey = (card: Card | Omit<Card,'id'>) => `${card.kind}:${card.variant??'base'}`;

@@ -264,3 +264,70 @@ body {
     padding-top: max(8px, var(--game-safe-top));
   }
 }
+
+.opponent-preview-backdrop .opponent-field-preview {
+  height: auto;
+  max-height: min(680px, 86%);
+  width: min(640px, 100%);
+  box-shadow: 0 8px 24px #14392955;
+}
+
+.opponent-preview-backdrop {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.opponent-preview-heading {
+  padding-right: 60px;
+  min-height: 56px;
+}
+
+.opponent-preview-heading button,
+.card-inspect-dialog > button,
+.card-storage-dialog > header > button,
+.settings-heading > button[aria-label="설정 닫기"] {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e5efdf;
+  color: #23482c;
+  font-size: 26px;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.card-inspect-dialog > button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+}
+
+.card-inspect-dialog {
+  width: min(488px, 86%, calc((var(--game-height, 100dvh) - 80px) * 488 / 693));
+}
+
+.opponent-preview-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (orientation: portrait) {
+  .opponent-preview-backdrop {
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .opponent-preview-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .clean-settings.game-settings, .special-dialog.card-storage-dialog {
+    max-height: calc(var(--game-height, 100dvh) - 48px);
+    overflow-y: auto;
+  }
+}
