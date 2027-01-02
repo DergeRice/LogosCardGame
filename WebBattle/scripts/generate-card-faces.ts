@@ -38,4 +38,4 @@ for(const [name,left] of toFaces){
  await sharp(toSheet).extract({...toCrop,left}).ensureAlpha().composite([{input:toMask,blend:'dest-in'}]).resize(488,693,{fit:'fill'}).webp({lossless:true,effort:5}).toFile(filename);
 }
 console.log(`Generated ${faces.length+toFaces.length} card faces to ${output}`);
-await import('./render-gerund.js');
+// Use the checked-in localized gerund artwork. Server fonts differ across build hosts.
